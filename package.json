@@ -1,6 +1,6 @@
 {
   "name": "moera-client-react",
-  "version": "0.19.4-SNAPSHOT",
+  "version": "0.19.4",
   "private": true,
   "packageManager": "npm@10.8.2",
   "engines": {
@@ -33,13 +33,13 @@
     "general-category": "^1.6.0",
     "html-entities": "^2.6.0",
     "html-react-parser": "^5.2.17",
-    "i18next": "^25.10.10",
+    "i18next": "^27.2.10",
     "i18next-icu": "^2.4.3",
     "intl-messageformat": "^11.1.2",
     "is-hotkey": "^0.2.0",
     "katex": "^0.18.2",
     "lodash.clonedeep": "^4.5.0",
-    "markdown-it": "^14.3.1",
+    "markdown-it": "^14.3.3",
     "markdown-it-deflist": "^3.0.0",
     "markdown-it-emoji": "^3.0.0",
     "markdown-it-sub": "^2.0.0",
