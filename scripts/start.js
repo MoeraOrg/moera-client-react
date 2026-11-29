@@ -19,7 +19,6 @@ const chalk = require('react-dev-utils/chalk');
 const webpack = require('webpack');
 const WebpackDevServer = require('webpack-dev-server');
 const clearConsole = require('react-dev-utils/clearConsole');
-const checkRequiredFiles = require('react-dev-utils/checkRequiredFiles');
 const {
   choosePort,
   createCompiler,
@@ -33,6 +32,7 @@ const configFactory = require('../config/webpack.config');
 const createDevServerConfig = require('../config/webpackDevServer.config');
 const getClientEnvironment = require('../config/env');
 const react = require(require.resolve('react', { paths: [paths.appPath] }));
+const checkRequiredFiles = require('./lib/check-required-files');
 const {writeBuildRevision} = require('./moera-utils');
 
 const env = getClientEnvironment(paths.publicUrlOrPath.slice(0, -1));
