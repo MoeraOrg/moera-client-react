@@ -13,7 +13,10 @@ import { UI_EVENT_COMMENT_QUOTE, UiEventCommentQuote } from "ui/ui-events";
 import { TextareaAutosize } from "ui/control";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
 import MarkdownPasteDialog, { RichTextPasteMode } from "ui/control/richtexteditor/markdown/MarkdownPasteDialog";
-import { useRichTextEditorMedia } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
+import {
+    useRichTextEditorMedia,
+    useStickerInput
+} from "ui/control/richtexteditor/media/rich-text-editor-media-context";
 import { htmlToMarkdown } from "ui/control/richtexteditor/markdown/markdown-html";
 import { extractUrls, replaceSmileys } from "util/text";
 import { containsTags, safeImportHtml, strikeoutToHtml } from "util/html";
@@ -58,6 +61,7 @@ export default function MarkdownArea(
     const {pasteMedia} = useRichTextEditorMedia();
 
     const textArea = useRef<HTMLTextAreaElement>(null);
+    useStickerInput(textArea);
 
     const sentenceInput = useRef<boolean>(false);
     const spaceInput = useRef<boolean>(false);

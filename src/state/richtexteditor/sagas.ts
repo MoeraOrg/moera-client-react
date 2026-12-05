@@ -75,7 +75,10 @@ async function richTextEditorMediaUpload(
 
 function richTextEditorMediaUploadSaga(action: WithContext<RichTextEditorMediaUploadAction>): void {
     for (let i = 0; i < action.payload.files.length; i++) {
-        void richTextEditorMediaUpload(action, i);
+        void richTextEditorMediaUpload(action, i).catch(error => {
+            action.payload.onFailure(i);
+            dispatch(errorThrown(error));
+        });
     }
 }
 

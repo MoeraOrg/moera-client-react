@@ -10,6 +10,7 @@ interface AndroidUploadRecoveryOptions {
     draftId: string | null;
     draftReady: boolean;
     draftMediaIds: readonly string[];
+    sources: ReadonlyMap<string, AndroidMedia>;
     onRestoreMedia: (files: AndroidMedia[]) => void;
     onAcknowledge: (id: string) => void;
 }
@@ -29,6 +30,7 @@ export function useAndroidUploadRecovery({
     draftId,
     draftReady,
     draftMediaIds,
+    sources,
     onRestoreMedia,
     onAcknowledge
 }: AndroidUploadRecoveryOptions): AndroidUploadRecoveryHandle {
@@ -103,14 +105,22 @@ export function useAndroidUploadRecovery({
     }, [completed, draftId, restoreQueue, restoreTimeout, restored]);
 
     useEffect(() => {
-        if (!enabled || !draftReady) {
+        if (!enabled) {
             return;
         }
-        if (draftId != null) {
-            window.Android!.assignMediaUploadsToDraft(draftId);
+        const android = window.Android!;
+        if (draftId != null && android.getApiVersion() >= 4 && android.assignMediaUploadToDraft) {
+            for (const id of sources.keys()) {
+                android.assignMediaUploadToDraft(id, draftId);
+            }
         }
-        window.Android!.requestMediaUploadStates();
-    }, [draftId, draftReady, enabled]);
+        if (draftReady) {
+            if (draftId != null) {
+                android.assignMediaUploadsToDraft(draftId);
+            }
+            android.requestMediaUploadStates();
+        }
+    }, [draftId, draftReady, enabled, sources]);
 
     return useMemo(() => ({observe, forget}), [forget, observe]);
 }

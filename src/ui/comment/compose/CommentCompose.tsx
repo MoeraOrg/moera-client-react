@@ -74,6 +74,7 @@ function CommentCompose(props: Props) {
                 }
                 <CommentComposeRepliedTo disabled={!ready || beingPosted}/>
                 <RichTextField
+                    key={JSON.stringify([receiverName, receiverPostingId, formId])}
                     name="body"
                     rows={2}
                     minHeight="4em"

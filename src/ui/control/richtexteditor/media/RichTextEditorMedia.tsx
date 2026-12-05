@@ -1,7 +1,7 @@
-import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useDropzone } from 'react-dropzone';
-import * as immutable from 'object-path-immutable';
+import { FormikContext } from 'formik';
 
 import { MediaAttachment, MediaCaption, PostingFeatures, PrivateMediaFileInfo, SourceFormat } from "api";
 import {
@@ -10,6 +10,7 @@ import {
     MediaUploadSource
 } from "state/mediaupload/media-source";
 import { ClientState } from "state/state";
+import { errorThrown } from "state/error/actions";
 import { getSetting, getSettingNode } from "state/settings/selectors";
 import { richTextEditorMediaRename, richTextEditorMediaUpload } from "state/richtexteditor/actions";
 import { useAndroidUploader, useDispatcher } from "ui/hook";
@@ -19,8 +20,7 @@ import {
     AttachmentType,
     OnInsertHandler,
     RichTextEditorMediaContext,
-    UploadProgress,
-    UploadStatus
+    UploadProgress
 } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
 import { RichTextEditorDialogSubmit } from "ui/control/richtexteditor/dialog/rich-text-editor-dialog";
 import { RichTextImageStandardSize } from "ui/control/richtexteditor/media/rich-text-image";
@@ -37,9 +37,8 @@ import { RelNodeName } from "util/rel-node-name";
 import { extension, isImageType } from "util/mime-type";
 import { arrayMove, notNull } from "util/misc";
 
-function updateStatus(progress: UploadProgress[], index: number, status: UploadStatus): UploadProgress[] {
-    const updated = immutable.set(progress, [index, "status"], status);
-    return updated.some(p => p.status === "loading") ? updated : [];
+interface UploadingFile extends UploadProgress {
+    media: MediaWithCaption | null;
 }
 
 const isAllUploaded = (media: (MediaWithCaption | null)[]): media is MediaWithCaption[] =>
@@ -48,10 +47,12 @@ const isAllUploaded = (media: (MediaWithCaption | null)[]): media is MediaWithCa
 type ChangeHandler = (value: (MediaWithCaption | null)[]) => void;
 
 interface Props {
+    name?: string;
     value: (MediaWithCaption | null)[];
     features: PostingFeatures | null;
     nodeName: RelNodeName | string;
     noMedia?: boolean | null;
+    disabled?: boolean;
     srcFormat: SourceFormat;
     draftId?: string | null;
     draftReady?: boolean;
@@ -61,7 +62,8 @@ interface Props {
 }
 
 export default function RichTextEditorMedia({
-    value, features, nodeName, noMedia, srcFormat, draftId = null, draftReady = false, draftMedia, onChange, children
+    name, value, features, nodeName, noMedia, disabled, srcFormat, draftId = null, draftReady = false, draftMedia,
+    onChange, children
 }: Props) {
     const mediaMaxSize = useSelector((state: ClientState) => getSettingNode(state, "media.max-size") as number);
     const compressImages = useSelector((state: ClientState) =>
@@ -71,14 +73,20 @@ export default function RichTextEditorMedia({
     const dispatch = useDispatcher();
 
     const [attachmentType, setAttachmentType] = useState<AttachmentType>("image");
-    const uploadedImagesRef = useRef<(MediaWithCaption | null)[]>([]);
-    // Refs are needed here, because callbacks passed to richTextEditorImagesUpload() cannot be changed, while
-    // value and onChange may change
-    const valueRef = useRef<(MediaWithCaption | null)[]>(null);
+    const [batches] = useState(() => new Set<UploadingFile[]>());
+    const [uploadProgress, setUploadProgress] = useState<UploadProgress[]>([]);
+    // Upload callbacks outlive the render that dispatched them.
+    const valueRef = useRef(value);
     valueRef.current = value;
     const onChangeRef = useRef<ChangeHandler | undefined>(undefined);
     onChangeRef.current = onChange;
 
+    const mediaChanged = useCallback((media: (MediaWithCaption | null)[]) => {
+        valueRef.current = media;
+        onChangeRef.current?.(media);
+    }, []);
+
+    const imageFormats = useMemo(() => features?.imageFormats.filter(isImageType) ?? [], [features]);
     const draftMediaIds = useMemo(
         () => draftMedia
             ?.map(attachment => attachment.media?.id ?? attachment.remoteMedia?.mediaId)
@@ -90,9 +98,22 @@ export default function RichTextEditorMedia({
         draftId,
         draftReady,
         draftMediaIds,
+        stickerAccept: disabled || noMedia ? "" : imageFormats.filter(type => !type.includes("*")).join(","),
         onSelectedMedia: openUploadImages,
-        onRestoreMedia: files => uploadImages(files, false)
+        onAttachMedia: files => uploadImages(files, false),
+        onStickerError: error => dispatch(errorThrown(error))
     });
+
+    useLayoutEffect(() => () => batches.clear(), [batches]);
+
+    const {registerField, unregisterField} = useContext(FormikContext) ?? {};
+    useEffect(() => {
+        if (name && !noMedia && registerField != null) {
+            const field = `${name}.media`;
+            registerField(field, {validate: () => batches.size > 0 ? "uploading-files" : undefined});
+            return () => unregisterField(field);
+        }
+    }, [batches, name, noMedia, registerField, unregisterField]);
 
     const onMediaCompressed = useCallback((event: UiEventMediaCompressed) => {
         const replaceMedia = (media: MediaWithCaption | null): MediaWithCaption | null => {
@@ -103,9 +124,13 @@ export default function RichTextEditorMedia({
             return new MediaWithCaption(event.detail.media, media.remoteMedia, undefined, caption);
         };
 
-        uploadedImagesRef.current = uploadedImagesRef.current.map(replaceMedia);
-        onChangeRef.current?.((valueRef.current ?? []).map(replaceMedia));
-    }, []);
+        for (const batch of batches) {
+            for (const file of batch) {
+                file.media = replaceMedia(file.media);
+            }
+        }
+        mediaChanged(valueRef.current.map(replaceMedia));
+    }, [batches, mediaChanged]);
 
     useEffect(() => {
         // @ts-ignore
@@ -116,47 +141,7 @@ export default function RichTextEditorMedia({
         }
     }, [onMediaCompressed]);
 
-    const onImageUploadSuccess = useCallback((
-        onInsert?: OnInsertHandler,
-        standardSize?: RichTextImageStandardSize,
-        customWidth?: number | null,
-        customHeight?: number | null,
-        caption?: string
-    ) => (index: number, mediaFile: MediaWithCaption) => {
-        setUploadProgress(progress => updateStatus(progress, index, "success"));
-
-        uploadedImagesRef.current[index] = mediaFile;
-
-        if (isAllUploaded(uploadedImagesRef.current)) {
-            const existing = new Set((valueRef.current ?? []).map(media => media?.mediaId));
-            const additions = uploadedImagesRef.current.filter(media => {
-                if (existing.has(media.mediaId)) {
-                    return false;
-                }
-                existing.add(media.mediaId);
-                return true;
-            });
-            if (additions.length > 0) {
-                onChangeRef.current?.((valueRef.current ?? []).concat(additions));
-            }
-            if (onInsert != null && additions.length > 0) {
-                onInsert(additions, standardSize ?? "large", customWidth, customHeight, caption);
-            }
-        }
-    }, []);
-
-    const onImageUploadFailure = useCallback(() => (index: number) => {
-        setUploadProgress(progress => updateStatus(progress, index, "failure"));
-    }, []);
-
-    const [uploadProgress, setUploadProgress] = useState<UploadProgress[]>([]);
-
-    const onImageUploadProgress = useCallback(() =>
-        (index: number, loaded: number, total: number) => {
-            setUploadProgress(progress => immutable.assign(progress, [index], {loaded, total}));
-        }, []);
-
-    const uploadImages = useCallback((
+    function uploadImages(
         files: MediaUploadSource[],
         compress: boolean,
         onInsert?: OnInsertHandler,
@@ -164,26 +149,59 @@ export default function RichTextEditorMedia({
         customWidth?: number | null,
         customHeight?: number | null,
         caption?: string
-    ) => {
-        if (files.length > 0) {
-            setUploadProgress(files.map(file =>
-                ({status: "loading", loaded: 0, total: typeof file === "string" ? 100 : file.size})
-            ));
-            uploadedImagesRef.current = new Array(files.length).fill(null);
-            dispatch(richTextEditorMediaUpload(
-                nodeName,
-                files,
-                androidUploader.upload,
-                compress,
-                onImageUploadSuccess(onInsert, standardSize, customWidth, customHeight, caption),
-                onImageUploadFailure(),
-                onImageUploadProgress(),
-                null,
-                srcFormat
-            ));
+    ) {
+        if (files.length === 0) {
+            return;
         }
-    }, [androidUploader.upload, dispatch, nodeName, onImageUploadFailure, onImageUploadProgress,
-        onImageUploadSuccess, srcFormat]);
+        const batch: UploadingFile[] = files.map(file => ({
+            status: "loading", loaded: 0, total: typeof file === "string" ? 100 : file.size, media: null
+        }));
+        batches.add(batch);
+        const refreshProgress = () => setUploadProgress([...batches].flat());
+        refreshProgress();
+
+        const update = (index: number, fields: Partial<UploadingFile>) => {
+            if (!batches.has(batch)) {
+                return;
+            }
+            batch[index] = {...batch[index], ...fields};
+            if (fields.status == null || batch.some(file => file.status === "loading")) {
+                refreshProgress();
+                return;
+            }
+            batches.delete(batch);
+            refreshProgress();
+
+            const uploaded = batch.map(file => file.media);
+            if (!isAllUploaded(uploaded)) {
+                return;
+            }
+
+            const existing = new Set(valueRef.current.map(file => file?.mediaId));
+            const additions = uploaded.filter(file => {
+                if (existing.has(file.mediaId)) {
+                    return false;
+                }
+                existing.add(file.mediaId);
+                return true;
+            });
+            if (additions.length > 0) {
+                mediaChanged(valueRef.current.concat(additions));
+                onInsert?.(additions, standardSize ?? "large", customWidth, customHeight, caption);
+            }
+        };
+        dispatch(richTextEditorMediaUpload(
+            nodeName,
+            files,
+            androidUploader.upload,
+            compress,
+            (index, media) => update(index, {status: "success", media}),
+            index => update(index, {status: "failure"}),
+            (index, loaded, total) => update(index, {loaded, total}),
+            null,
+            srcFormat
+        ));
+    }
 
     const compressDefault = useRef<boolean>(compressImages);
     const onInsertRef = useRef<OnInsertHandler | undefined>(undefined);
@@ -230,11 +248,6 @@ export default function RichTextEditorMedia({
             }
         );
     }
-
-    const imageFormats = useMemo(
-        () => features?.imageFormats.filter(isImageType) ?? [],
-        [features]
-    );
 
     const mediaTypes = useMemo(
         () => Object.fromEntries(
@@ -361,7 +374,7 @@ export default function RichTextEditorMedia({
         const media = (valueRef.current ?? []).map(m =>
             m == null || m.mediaId !== info.id ? m : m.withTitle(info.title)
         );
-        onChangeRef.current?.(media);
+        mediaChanged(media);
     }
 
     const onRenameMediaFailure = () => {
@@ -387,6 +400,7 @@ export default function RichTextEditorMedia({
 
     return (
         <RichTextEditorMediaContext.Provider value={{
+            bindStickerInput: androidUploader.bindStickerInput,
             getRootProps, isDragAccept, isDragReject, openLocalFiles, uploadProgress, deleteMedia, reorderMedia,
             pasteMedia, showImageDialog, copyImage, attachmentType, setAttachmentType, renameMedia, setMediaCaption,
             discardOpenFiles: androidUploader.discard

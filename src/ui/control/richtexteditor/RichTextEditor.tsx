@@ -63,10 +63,12 @@ export function RichTextEditor({
         <div className={cx("rich-text-editor", className)}>
             <RichTextEditorDialogs>
                 <RichTextEditorMedia
+                    name={name}
                     value={value.media ?? []}
                     features={features}
                     nodeName={nodeName}
                     noMedia={noMedia}
+                    disabled={disabled}
                     srcFormat={format}
                     draftId={draftId}
                     draftReady={draftReady}

@@ -13,6 +13,7 @@ import {
     UiEventOpenMention
 } from "ui/ui-events";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
+import { useStickerInput } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
 import { safeImportScripture } from "ui/control/richtexteditor/visual/scripture-html";
 import VisualRenderElement from "ui/control/richtexteditor/visual/VisualRenderElement";
 import VisualRenderLeaf from "ui/control/richtexteditor/visual/VisualRenderLeaf";
@@ -55,6 +56,7 @@ export default function VisualTextArea({
 }: VisualTextAreaProps) {
     const editor = useSlateStatic() as ReactEditor;
     const textArea = useRef<HTMLDivElement>(null);
+    useStickerInput(textArea);
     const {
         inBlockquote, inList, headingLevel, inVoid, inCodeBlock, inFormula, inImageEmbedded, inImageAttached,
         focus, formatMention, formatFormula, formatImage, replaceMedia, handleHotKeys,

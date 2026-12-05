@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, RefObject, useContext, useEffect } from 'react';
 import { DropzoneRootProps } from 'react-dropzone';
 
 import { MediaCaption } from "api";
@@ -27,6 +27,7 @@ export type OnInsertHandler = (
 export type AttachmentType = "image" | "file";
 
 export interface RichTextEditorMediaInterface {
+    bindStickerInput?: (input: HTMLElement) => (() => void) | undefined;
     getRootProps: (props?: DropzoneRootProps) => DropzoneRootProps;
     isDragAccept: boolean;
     isDragReject: boolean;
@@ -67,3 +68,12 @@ export const RichTextEditorMediaContext = createContext<RichTextEditorMediaInter
 });
 
 export const useRichTextEditorMedia = (): RichTextEditorMediaInterface => useContext(RichTextEditorMediaContext);
+
+export function useStickerInput(input: RefObject<HTMLElement | null>) {
+    const {bindStickerInput} = useRichTextEditorMedia();
+    useEffect(() => {
+        if (input.current != null) {
+            return bindStickerInput?.(input.current);
+        }
+    }, [bindStickerInput, input]);
+}

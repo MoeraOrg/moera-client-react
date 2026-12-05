@@ -1,9 +1,11 @@
 import React, { act, useState } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import { Formik, FormikProps } from 'formik';
 
 import { PostingFeatures, PrivateMediaFileInfo } from "api";
 import { LocalMediaUploadSource } from "state/mediaupload/media-source";
 import { RichTextEditorMediaUploadAction } from "state/richtexteditor/actions";
+import type { useAndroidUploader } from "ui/hook/android-uploader";
 import RichTextEditorMedia from "ui/control/richtexteditor/media/RichTextEditorMedia";
 import { RichTextImageValues } from "ui/control/richtexteditor/media/RichTextImageDialog";
 import {
@@ -18,7 +20,7 @@ interface ImageDialogProps {
 }
 
 let mockImageDialogProps: ImageDialogProps | undefined;
-let mockAndroidSelection: (files: LocalMediaUploadSource[]) => void;
+let mockAndroid: Parameters<typeof useAndroidUploader>[0];
 const mockDispatch = jest.fn();
 const mockOnChange = jest.fn();
 const mockAndroidUploader = {upload: jest.fn(), discard: jest.fn(), expectSelection: jest.fn()};
@@ -29,7 +31,7 @@ jest.mock('react-redux', () => ({
 jest.mock('mime', () => ({
     getExtension: (type: string) => {
         const extensions: Record<string, string> = {
-            "image/png": "png", "image/svg+xml": "svg", "video/mp4": "mp4", "application/mp4": "mp4"
+            "image/png": "png", "image/webp": "webp", "image/svg+xml": "svg", "video/mp4": "mp4", "application/mp4": "mp4"
         };
         return extensions[type];
     }
@@ -38,8 +40,8 @@ jest.mock("state/settings/selectors", () => ({getSetting: () => true, getSetting
 jest.mock("ui/browser", () => ({isDevMode: () => true}));
 jest.mock("ui/hook", () => ({
     useDispatcher: () => mockDispatch,
-    useAndroidUploader: ({onSelectedMedia}: {onSelectedMedia: typeof mockAndroidSelection}) => {
-        mockAndroidSelection = onSelectedMedia;
+    useAndroidUploader: (props: typeof mockAndroid) => {
+        mockAndroid = props;
         return mockAndroidUploader;
     }
 }));
@@ -52,7 +54,7 @@ jest.mock("ui/control/richtexteditor/dialog/RichTextRenameMediaDialog", () => ()
 jest.mock("ui/imageeditdialog/ImageEditDialog", () => () => null);
 
 const features = {
-    imageFormats: ["image/png", "image/svg+xml"], videoFormats: ["video/mp4", "application/mp4"]
+    imageFormats: ["image/png", "image/webp", "image/svg+xml"], videoFormats: ["video/mp4", "application/mp4"]
 } as PostingFeatures;
 let controls: RichTextEditorMediaInterface;
 let root: Root;
@@ -63,10 +65,15 @@ function Controls() {
     return <output>{controls.attachmentType}</output>;
 }
 
-function Editor({postingFeatures = features}: {postingFeatures?: PostingFeatures | null}) {
+function Editor({postingFeatures = features, disabled, noMedia}: {
+    postingFeatures?: PostingFeatures | null;
+    disabled?: boolean;
+    noMedia?: boolean;
+}) {
     const [value, setValue] = useState<(MediaWithCaption | null)[]>([]);
     return (
         <RichTextEditorMedia value={value} features={postingFeatures} nodeName="home" srcFormat="markdown"
+                             disabled={disabled} noMedia={noMedia}
                              onChange={media => {setValue(media); mockOnChange(media);}}>
             <Controls/>
         </RichTextEditorMedia>
@@ -120,6 +127,84 @@ const documents = [
     {name: "notes.txt", type: ""}
 ];
 
+test("accepts keyboard stickers only for the supported images in a writable media editor", () => {
+    expect(mockAndroid.stickerAccept).toBe("image/png,image/webp");
+    act(() => root.render(<Editor disabled/>));
+    expect(mockAndroid.stickerAccept).toBe("");
+    act(() => root.render(<Editor noMedia/>));
+    expect(mockAndroid.stickerAccept).toBe("");
+    act(() => root.render(<Editor postingFeatures={null}/>));
+    expect(mockAndroid.stickerAccept).toBe("");
+});
+
+test("attaches two keyboard stickers alongside an ordinary image with its chosen compression", () => {
+    const photo = new File(["photo"], "photo.png", {type: "image/png"});
+    const sticker = {id: "one", name: "wave.webp", type: "image/webp", size: 120, thumbnail: null};
+    const second = {...sticker, id: "two", name: "smile.webp"};
+    const onInsert = jest.fn();
+    act(() => controls.openLocalFiles(onInsert));
+    act(() => mockAndroid.onSelectedMedia([photo]));
+    act(() => mockAndroid.onAttachMedia([sticker]));
+    expect(mockImageDialogProps!.files).toEqual([photo]);
+    act(() => mockImageDialogProps!.onSubmit(true, {files: [photo], compress: true}));
+    act(() => mockAndroid.onAttachMedia([second]));
+    const requests = mockDispatch.mock.calls.map(([action]: RichTextEditorMediaUploadAction[]) => action.payload);
+    expect(requests.map(({files, compress}: RichTextEditorMediaUploadAction["payload"]) => [files, compress])).toEqual([
+        [[sticker], false], [[photo], true], [[second], false]
+    ]);
+    expect(controls.uploadProgress).toHaveLength(3);
+    const media = [uploaded(sticker.id, sticker.type, false), uploaded("photo", photo.type, false),
+        uploaded(second.id, second.type, false)];
+    act(() => {
+        requests[2].onSuccess(0, media[2]);
+        requests[1].onSuccess(0, media[1]);
+        requests[0].onSuccess(0, media[0]);
+    });
+    expect(mockOnChange.mock.lastCall![0]).toHaveLength(3);
+    expect(mockOnChange).toHaveBeenLastCalledWith(expect.arrayContaining(media));
+    expect(onInsert).toHaveBeenCalledWith([media[1]], "large", undefined, undefined, undefined);
+    expect(controls.uploadProgress).toHaveLength(0);
+});
+
+test("an upload that finishes after the editor is replaced leaves the new body alone", () => {
+    const file = {id: "old", name: "old.webp", type: "image/webp", size: 90, thumbnail: null};
+    act(() => mockAndroid.onAttachMedia([file]));
+    const request = uploadRequest();
+    act(() => root.render(<Editor key="next"/>));
+    mockOnChange.mockClear();
+    act(() => request.onSuccess(0, uploaded("late", "image/webp", false)));
+    expect(mockOnChange).not.toHaveBeenCalled();
+});
+
+test.each(["success", "failure"])("submit waits for an attachment, then sends the body after %s", async (outcome: string) => {
+    const initialValues = {body: {value: "Existing text", media: [] as (MediaWithCaption | null)[]}};
+    const form = React.createRef<FormikProps<typeof initialValues>>();
+    const onSubmit = jest.fn();
+    act(() => root.render(
+        <Formik initialValues={initialValues} innerRef={form} onSubmit={onSubmit}>
+            {({values, setFieldValue}: FormikProps<typeof initialValues>) => (
+                <RichTextEditorMedia name="body" value={values.body.media} features={features} nodeName="home"
+                                     srcFormat="markdown"
+                                     onChange={(media: typeof initialValues.body.media) => setFieldValue("body.media", media)}>
+                    <Controls/>
+                </RichTextEditorMedia>
+            )}
+        </Formik>
+    ));
+    act(() => controls.setAttachmentType("file"));
+    act(() => mockAndroid.onSelectedMedia([new File(["photo"], "photo.png", {type: "image/png"})]));
+    const request = uploadRequest();
+    await act(async () => {await form.current!.submitForm();});
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    const media = uploaded("photo", "image/png", false);
+    await act(async () => {
+        outcome === "success" ? request.onSuccess(0, media) : request.onFailure(0);
+    });
+    await act(async () => {await form.current!.submitForm();});
+    expect(onSubmit.mock.calls[0][0].body).toEqual({value: "Existing text", media: outcome === "success" ? [media] : []});
+});
+
 test.each(documents)("uploads $name ($type) through the document picker", async ({name, type}) => {
     const file = new File(["content"], name, {type});
     act(() => controls.setAttachmentType("file"));
@@ -148,7 +233,7 @@ test.each(documents)("uploads Android document $name ($type) without image setti
     const file = {id: "document", name, type, size: 100};
     act(() => controls.setAttachmentType("file"));
 
-    act(() => mockAndroidSelection([file]));
+    act(() => mockAndroid.onSelectedMedia([file]));
 
     const request = uploadRequest();
     expect(request.files).toEqual([file]);

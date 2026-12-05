@@ -134,6 +134,7 @@ function ComposePageInner(props: Props) {
                             <InputField name="subject" title="Title" disabled={!ready}/>
                         }
                         <RichTextField
+                            key={ready ? formId : "loading"}
                             name="body"
                             placeholder={t("whats-new")}
                             disabled={!ready || beingPosted}

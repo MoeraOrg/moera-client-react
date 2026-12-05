@@ -21,6 +21,7 @@ import type {
 import { validateSchema } from "api/node/safe";
 import { useAndroidMessages, useAndroidUploadRecovery } from "ui/hook";
 import * as Browser from "ui/browser";
+import { randomId } from "util/ui";
 
 interface PendingUpload {
     promise: Promise<PrivateMediaFileInfo>;
@@ -40,6 +41,7 @@ interface StoredUploadState {
 
 export interface AndroidUploaderHandle {
     readonly enabled: boolean;
+    bindStickerInput(input: HTMLElement): (() => void) | undefined;
     expectSelection(): () => void;
     upload: AndroidMediaUploadHandler;
     cancel(id: string): void;
@@ -50,19 +52,26 @@ interface AndroidUploaderProps {
     draftId: string | null;
     draftReady: boolean;
     draftMediaIds: readonly string[];
+    stickerAccept: string;
+    onStickerError: (error: AndroidMediaUploadError) => void;
     onSelectedMedia: (files: LocalMediaUploadSource[]) => void;
-    onRestoreMedia: (files: AndroidMedia[]) => void;
+    onAttachMedia: (files: AndroidMedia[]) => void;
 }
 
 export function useAndroidUploader({
     draftId,
     draftReady,
     draftMediaIds,
+    stickerAccept,
+    onStickerError,
     onSelectedMedia,
-    onRestoreMedia
+    onAttachMedia
 }: AndroidUploaderProps): AndroidUploaderHandle {
     const [enabled, setEnabled] = useState(false);
+    const [editorId] = useState(randomId);
 
+    const currentDraft = useRef(draftId);
+    currentDraft.current = draftId;
     const lifecycleGenerationRef = useRef(0);
     const selectionExpectedRef = useRef(false);
     const [sources] = useState(() => new Map<string, AndroidMedia>());
@@ -76,7 +85,7 @@ export function useAndroidUploader({
         }
         try {
             window.Android.setWebClientCapabilities(JSON.stringify({
-                nativeMediaUpload: 1,
+                nativeMediaUpload: window.Android.getApiVersion() >= 4 && window.Android.assignMediaUploadToDraft ? 2 : 1,
                 clientId: Browser.clientId
             }));
             setEnabled(true);
@@ -97,6 +106,26 @@ export function useAndroidUploader({
         };
     }, [pendingUploads, sources, states]);
 
+    const bindStickerInput = useCallback((input: HTMLElement) => {
+        const android = window.Android;
+        if (!enabled || !stickerAccept || android == null || android.getApiVersion() < 4) {
+            return;
+        }
+
+        const focus = () => android.setStickerInput(editorId, stickerAccept);
+        const blur = () => android.setStickerInput(editorId, "");
+        input.addEventListener("focus", focus);
+        input.addEventListener("blur", blur);
+        if (input === document.activeElement) {
+            focus();
+        }
+        return () => {
+            input.removeEventListener("focus", focus);
+            input.removeEventListener("blur", blur);
+            blur();
+        };
+    }, [editorId, enabled, stickerAccept]);
+
     const removeCore = useCallback((id: string) => {
         sources.delete(id);
         states.delete(id);
@@ -108,7 +137,8 @@ export function useAndroidUploader({
         draftReady,
         draftId,
         draftMediaIds,
-        onRestoreMedia,
+        sources,
+        onRestoreMedia: onAttachMedia,
         onAcknowledge: removeCore
     });
 
@@ -188,10 +218,6 @@ export function useAndroidUploader({
         }
     }, [pendingUploads, recovery, sources, states]);
 
-    const accepts = useCallback((id: string, messageDraftId: string | null): boolean => {
-        return pendingUploads.has(id) || messageDraftId === draftId;
-    }, [draftId, pendingUploads]);
-
     const onAndroidMessage = useCallback((message: AndroidMessage) => {
         if (message.action === "content-selected") {
             if (enabled || !selectionExpectedRef.current || message.uris == null) {
@@ -219,13 +245,22 @@ export function useAndroidUploader({
         }
 
         if (message.action === "media-selected") {
-            if (!selectionExpectedRef.current) {
+            const fromKeyboard = message.stickerEditorId != null;
+            if (fromKeyboard ? message.stickerEditorId !== editorId : !selectionExpectedRef.current) {
                 return;
             }
-            selectionExpectedRef.current = false;
             const items = message.items.map(androidSelectionToMedia);
             items.forEach(item => sources.set(item.id, item));
-            onSelectedMedia(items);
+            if (fromKeyboard) {
+                onAttachMedia(items);
+            } else {
+                selectionExpectedRef.current = false;
+                onSelectedMedia(items);
+            }
+            return;
+        }
+        if (message.action === "media-selection-failed" && message.stickerEditorId === editorId) {
+            onStickerError(new AndroidMediaUploadError(message.error.code, message.error.message));
             return;
         }
 
@@ -238,7 +273,11 @@ export function useAndroidUploader({
             return;
         }
 
-        if (!accepts(message.id, message.draftId)) {
+        // Another editor in the same WebView can have a file waiting for its first draft save.
+        if (message.draftId == null && message.clientId === Browser.clientId && !sources.has(message.id)) {
+            return;
+        }
+        if (!pendingUploads.has(message.id) && (!draftReady || message.draftId !== draftId)) {
             return;
         }
 
@@ -283,8 +322,8 @@ export function useAndroidUploader({
                 break;
         }
     }, [
-        accepts, enabled, handleCompleted, handleFailed, onSelectedMedia, pendingUploads, recovery, sources, states,
-        storeCompleted
+        draftId, draftReady, editorId, enabled, handleCompleted, handleFailed, onSelectedMedia, onStickerError,
+        onAttachMedia, pendingUploads, recovery, sources, states, storeCompleted
     ]);
 
     useAndroidMessages(onAndroidMessage);
@@ -297,6 +336,7 @@ export function useAndroidUploader({
             ));
         }
 
+        const draftId = currentDraft.current;
         sources.set(source.id, source);
         const state = states.get(source.id);
         if (state?.draftId === draftId && state.state === "COMPLETED" && state.media != null) {
@@ -327,7 +367,7 @@ export function useAndroidUploader({
             window.Android!.startMediaUpload(source.id, downsize, draftId);
         }
         return promise;
-    }, [draftId, enabled, pendingUploads, sources, states]);
+    }, [enabled, pendingUploads, sources, states]);
 
     const expectSelection = useCallback(() => {
         selectionExpectedRef.current = true;
@@ -356,11 +396,12 @@ export function useAndroidUploader({
 
     return useMemo<AndroidUploaderHandle>(() => ({
         enabled,
+        bindStickerInput,
         expectSelection,
         upload,
         cancel,
         discard
-    }), [cancel, discard, enabled, expectSelection, upload]);
+    }), [bindStickerInput, cancel, discard, enabled, expectSelection, upload]);
 }
 
 async function validatePrivateMedia(media: unknown): Promise<PrivateMediaFileInfo> {

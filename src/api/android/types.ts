@@ -7,6 +7,7 @@ export type AndroidAppFlavor = "google-play" | "apk";
 export interface AndroidJsInterface {
     acknowledgeMediaUpload(id: string): void;
     abandonDraft(draftId: string): void;
+    assignMediaUploadToDraft?(id: string, draftId: string): void;
     assignMediaUploadsToDraft(draftId: string): void;
     back(): void;
     cancelMediaUpload(id: string): void;
@@ -28,6 +29,7 @@ export interface AndroidJsInterface {
     requestMediaUploadStates(): void;
     saveFile(url: string, fileName: string, mimeType: string): void;
     saveImage(url: string, mimeType: string): void;
+    setStickerInput(editorId: string, accept: string): void;
     setSwipeRefreshEnabled(enabled: boolean): void;
     setWebClientCapabilities(json: string): void;
     share(url: string, title: string): void;
@@ -80,39 +82,42 @@ export type AndroidMediaUploadState =
 export interface AndroidMessageMediaSelected {
     source: string;
     action: "media-selected";
+    stickerEditorId?: string;
     items: AndroidMediaSelectionItem[];
 }
 
-export interface AndroidMessageMediaUploadProgress {
+export interface AndroidMessageMediaSelectionFailed {
     source: string;
-    action: "media-upload-progress";
+    action: "media-selection-failed";
+    stickerEditorId?: string;
+    error: Pick<AndroidMediaUploadErrorInfo, "code" | "message">;
+}
+
+interface AndroidMessageUpload {
+    source: string;
     id: string;
     draftId: string | null;
+    clientId?: string;
+}
+
+export interface AndroidMessageMediaUploadProgress extends AndroidMessageUpload {
+    action: "media-upload-progress";
     loaded: number;
     total: number;
 }
 
-export interface AndroidMessageMediaUploadCompleted {
-    source: string;
+export interface AndroidMessageMediaUploadCompleted extends AndroidMessageUpload {
     action: "media-upload-completed";
-    id: string;
-    draftId: string | null;
     media: PrivateMediaFileInfo;
 }
 
-export interface AndroidMessageMediaUploadFailed {
-    source: string;
+export interface AndroidMessageMediaUploadFailed extends AndroidMessageUpload {
     action: "media-upload-failed";
-    id: string;
-    draftId: string | null;
     error: AndroidMediaUploadErrorInfo;
 }
 
-export interface AndroidMessageMediaUploadState {
-    source: string;
+export interface AndroidMessageMediaUploadState extends AndroidMessageUpload {
     action: "media-upload-state";
-    id: string;
-    draftId: string | null;
     state: AndroidMediaUploadState;
     name: string;
     mimeType: string;
@@ -129,6 +134,7 @@ export type AndroidMessage =
     | AndroidMessageNetworkChanged
     | AndroidMessageContentSelected
     | AndroidMessageMediaSelected
+    | AndroidMessageMediaSelectionFailed
     | AndroidMessageMediaUploadProgress
     | AndroidMessageMediaUploadCompleted
     | AndroidMessageMediaUploadFailed

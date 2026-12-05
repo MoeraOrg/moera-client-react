@@ -99,6 +99,7 @@ function CommentDialogInner(props: Props) {
                                   linked={false} popup={false}/>
                     </div>
                     <RichTextField
+                        key={commentId}
                         name="body"
                         rows={5}
                         maxHeight="max(100vh - 45rem)"
