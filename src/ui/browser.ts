@@ -151,11 +151,11 @@ export async function changeLanguage(lang: string | null | undefined): Promise<v
 }
 
 export function disableBodyScroll(): void {
-    document.body.classList.add("no-scroll");
+    document.documentElement.classList.add("no-scroll");
 }
 
 export function enableBodyScroll(): void {
-    document.body.classList.remove("no-scroll");
+    document.documentElement.classList.remove("no-scroll");
 }
 
 export function getRootLocation(): string {

@@ -31,6 +31,10 @@ HTML {
     height: 100%;
 }
 
+:root.no-scroll {
+    overflow: hidden;
+}
+
 BODY {
     background-color: var(--body-bg);
     padding-bottom: 2rem;
@@ -41,10 +45,6 @@ BODY {
     BODY .dropdown-menu {
         --bs-dropdown-font-size: 1.1rem;
     }
-}
-
-BODY.no-scroll {
-    overflow: hidden;
 }
 
 #app-root {
