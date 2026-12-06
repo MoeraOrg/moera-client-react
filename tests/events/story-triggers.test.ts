@@ -1,11 +1,12 @@
 import { describe, expect, jest, test } from '@jest/globals';
 
 import { FeedReference, PostingInfo, StoryInfo } from "api";
-import { eventAction } from "api/events";
+import { eventAction, EventSource } from "api/events";
 import { ClientAction } from "state/action";
 import { ActionContext } from "state/action-types";
 import { emptyFeed } from "state/feeds/empty";
 import feedReducer from "state/feeds/reducer";
+import { FeedsState } from "state/feeds/state";
 import feedTriggers from "state/feeds/triggers";
 import reducer from "state/postings/reducer";
 import { PostingsState } from "state/postings/state";
@@ -21,6 +22,8 @@ jest.mock("util/text", () => ({}));
 jest.mock("ui/instant/instant-types", () => ({getInstantSummary: () => "", getInstantTypeDetails: () => null}));
 
 const triggers = collectTriggers(feedTriggers);
+const home = {root: {api: "https://reader.example/moera/api"}};
+const node = {root: {api: "https://author.example/moera/api"}};
 const context: ActionContext = {
     ownerName: "author", ownerNameOrUrl: "author", ownerFullName: null, ownerSourceUri: null,
     homeOwnerName: "reader", homeOwnerNameOrUrl: "reader", homeOwnerFullName: null,
@@ -40,7 +43,7 @@ const otherReference: FeedReference = {
 function applyEvent(state: PostingsState, event: ClientAction): PostingsState {
     let updated = reducer(state, {...event, context});
     invokeTriggers(triggers, {...event, context}, {
-        getState: () => ({postings: updated}) as ClientState,
+        getState: () => ({home, node, postings: updated}) as ClientState,
         dispatch: <T extends ClientAction>(action: T): T => {
             updated = reducer(updated, {...action, context});
             return action;
@@ -48,6 +51,44 @@ function applyEvent(state: PostingsState, event: ClientAction): PostingsState {
     });
     return updated;
 }
+
+test.each(["reader_0", null])("counts each news story above a shared slice once (%s)", (sourceNode: string | null) => {
+    const feedNode = sourceNode ?? "https://reader.example";
+    const sharedContext = {
+        ...context,
+        ownerName: sourceNode, ownerNameOrUrl: feedNode,
+        homeOwnerName: sourceNode, homeOwnerNameOrUrl: feedNode
+    };
+    let feeds: FeedsState = {[feedNode]: {news: {...emptyFeed, after: 0, before: 50}}};
+    const store = {
+        getState: () => ({home, node: home, feeds}) as ClientState,
+        dispatch: <T extends ClientAction>(action: T): T => {
+            feeds = feedReducer(feeds, {...action, context: sharedContext});
+            return action;
+        }
+    };
+    function deliver(actionFor: (source: EventSource) => ClientAction): void {
+        for (const source of ["HOME", "NODE"] as const) {
+            invokeTriggers(triggers, {...actionFor(source), context: sharedContext}, store);
+        }
+    }
+
+    const story = {
+        sourceNode, id: "story-1", storyType: "posting-added" as const, feedName: "news", postingId: "post-1",
+        publishedAt: 100, pinned: false, moment: 100
+    };
+    deliver(source => eventAction({...story, type: "STORY_ADDED" as const}, source));
+    expect(feeds[feedNode]?.news).toMatchObject({totalInFuture: 1, status: {total: 1}});
+
+    deliver(source => eventAction({
+        sourceNode, type: "FEED_STATUS_UPDATED" as const, feedName: "news",
+        status: {total: 1, totalPinned: 0, notViewed: 1}
+    }, source));
+    expect(feeds[feedNode]?.news).toMatchObject({totalInFuture: 1, status: {notViewed: 1}});
+
+    deliver(source => eventAction({...story, type: "STORY_DELETED" as const}, source));
+    expect(feeds[feedNode]?.news).toMatchObject({totalInFuture: 0, status: {total: 0}});
+});
 
 interface StoryEventSource {
     source: "NODE" | "HOME";
@@ -175,14 +216,14 @@ describe.each([
                 {feedName: "timeline", storyId: "repost", publishedAt: 200, moment: 200000}
             ]
         };
-        let state = {
+        let state: Pick<ClientState, "postings" | "feeds"> = {
             postings: initialState(post.feedReferences),
             feeds: {
                 [nodeName]: {
                     timeline: {...emptyFeed, before: 400000, after: 0, stories: [repost, original]}
                 }
             }
-        } as ClientState;
+        };
         state.postings[nodeName]!["post-1"]!.posting = post;
         const otherPostings = state.postings[otherNodeName];
         const event = eventAction({
@@ -190,7 +231,7 @@ describe.each([
             moment: publishedAt * 1000, pinned: false
         }, source);
         invokeTriggers(triggers, {...event, context}, {
-            getState: () => state,
+            getState: () => ({home, node, ...state}) as ClientState,
             dispatch: <T extends ClientAction>(action: T): T => {
                 state = {
                     ...state,

@@ -1,4 +1,4 @@
-import { disj, trigger } from "state/trigger";
+import { disj, inv, trigger } from "state/trigger";
 import { updateLocation } from "state/navigation/actions";
 import {
     isAtDetailedPostingPage,
@@ -42,7 +42,7 @@ import {
     SubscriptionUpdatedEvent
 } from "api/events";
 import { isConnectedToHome } from "state/home/selectors";
-import { getOwnerName } from "state/node/selectors";
+import { getOwnerName, isAtHomeNode } from "state/node/selectors";
 import { storyAdded, storyDeleted, storyUpdated } from "state/stories/actions";
 import { postingSubscriptionSet, remotePostingSubscriptionSet } from "state/postings/actions";
 import { isPostingsMediaExpiring } from "state/postings/selectors";
@@ -127,19 +127,19 @@ export default [
     ),
     trigger(
         "EVENT_NODE_STORY_ADDED",
-        true,
+        inv(isAtHomeNode),
         (signal: EventAction<StoryAddedEvent>) => storyAdded(REL_CURRENT, toStory(signal.payload))
     ),
     trigger(
         "EVENT_NODE_STORY_DELETED",
-        true,
+        inv(isAtHomeNode),
         (signal: EventAction<StoryDeletedEvent>) => storyDeleted(
             REL_CURRENT, toStory(signal.payload), signal.payload.feedName, signal.payload.postingId ?? null
         )
     ),
     trigger(
         "EVENT_NODE_STORY_UPDATED",
-        true,
+        inv(isAtHomeNode),
         (signal: EventAction<StoryUpdatedEvent>) => storyUpdated(REL_CURRENT, toStory(signal.payload))
     ),
     trigger(
