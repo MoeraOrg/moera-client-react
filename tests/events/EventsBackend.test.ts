@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 test("reconnects when a dialog reopens on the same node", async () => {
-    const backend = new EventsBackend();
+    const backend = new EventsBackend(jest.fn());
     await backend.setup("wss://author.example/moera/api/events", null, "carte", "RECEIVER", "author");
     const firstClient = jest.mocked(Client).mock.results[0].value;
 
@@ -39,7 +39,7 @@ test.each([
     "POSTING_REACTIONS_CHANGED", "POSTING_REACTION_ADDED", "POSTING_REACTION_DELETED",
     "COMMENT_REACTIONS_CHANGED", "COMMENT_REACTION_ADDED", "COMMENT_REACTION_DELETED"
 ])("delivers %s originating from this client", async (type: string) => {
-    const backend = new EventsBackend();
+    const backend = new EventsBackend(jest.fn());
     backend.setClientId("client-1");
     await backend.setup("wss://author.example/moera/api/events", null, "carte", "RECEIVER", "author");
     const client = jest.mocked(Client).mock.results[0].value;

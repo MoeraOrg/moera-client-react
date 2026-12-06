@@ -1,6 +1,7 @@
 import { EventSource } from "api/events";
 import EventsBackend from "events/EventsBackend";
 import { EventsConnection } from "events/message-types";
+import { wakeUp } from "state/navigation/actions";
 
 interface ConnectionBackend {
     connection: EventsConnection;
@@ -47,6 +48,7 @@ export default class EventsConnections {
 
     private clientId: string = "";
     private backends: ConnectionBackend[] = [];
+    private lastWakeUp: number | null = null;
 
     public setClientId(clientId: string) {
         this.clientId = clientId;
@@ -60,7 +62,7 @@ export default class EventsConnections {
             const matches = [...unused].filter(item => isSameNode(item.connection, connection));
             let existing = matches.find(item => item.active) ?? matches[0];
             if (existing == null) {
-                existing = {connection, backend: new EventsBackend(), active: true};
+                existing = {connection, backend: new EventsBackend(this.dispatchWakeUp), active: true};
                 this.backends.push(existing);
             }
             unused.delete(existing);
@@ -88,5 +90,15 @@ export default class EventsConnections {
     public wakeUp() {
         this.backends.forEach(({backend}) => backend.wakeUp());
     }
+
+    private dispatchWakeUp = () => {
+        const time = Date.now();
+        if (this.lastWakeUp != null && time - this.lastWakeUp <= 10 * 60 * 1000) {
+            return;
+        }
+        this.lastWakeUp = time;
+        const {causedBy, ...action} = wakeUp();
+        postMessage(action);
+    };
 
 }

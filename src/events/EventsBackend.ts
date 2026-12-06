@@ -1,13 +1,11 @@
 import { Client, IMessage, StompHeaders } from '@stomp/stompjs';
 import URI from 'fast-uri';
-import { addMinutes, isBefore } from 'date-fns';
 
 import { formatSchemaErrors } from "api/error";
 import { eventAction, EventSource } from "api/events";
 import { EVENT_VALIDATORS } from "api/events/api-validators";
 import { ALLOWED_SELF_EVENTS } from "api/events/self-events";
 import { ActionWithoutPayload } from "state/action-types";
-import { wakeUp } from "state/navigation/actions";
 import { now } from "util/misc";
 
 export default class EventsBackend {
@@ -21,13 +19,13 @@ export default class EventsBackend {
     private sourceNode: string | null = null;
     private seen: string | null = null;
     private lastEventSentAt: number | null = null;
-    private lastWakeUp: Date = new Date();
+    private readonly startedAt: number = Date.now();
     private pingReceived: boolean = true;
     private readonly pingTimer: ReturnType<typeof setInterval>;
     private restarting: Promise<void> = Promise.resolve();
     private connectionGeneration: number = 0;
 
-    public constructor() {
+    public constructor(private readonly requestWakeUp: () => void) {
         this.pingTimer = setInterval(this.onPingCheck, 65000);
     }
 
@@ -63,7 +61,7 @@ export default class EventsBackend {
         if (packet.event.type === "PING") {
             this.pingReceived = true;
         } else if (packet.event.type === "WAKE_UP") {
-            this.dispatchWakeUp();
+            this.requestWakeUp();
         } else if (ALLOWED_SELF_EVENTS.has(packet.event.type) || packet.cid !== this.clientId) {
             const event = {
                 ...packet.event,
@@ -181,17 +179,10 @@ export default class EventsBackend {
             return;
         }
 
-        const sleepTime = now() - this.lastEventSentAt; // we really were sleeping
-        if (sleepTime > 10 * 60) { // 10 minutes
-            if (isBefore(addMinutes(this.lastWakeUp, 10), new Date())) { // do not wake up too often
-                this.dispatchWakeUp();
-            }
+        // A newly opened connection may receive old events during replay.
+        if (now() - this.lastEventSentAt > 10 * 60 && Date.now() - this.startedAt > 10 * 60 * 1000) {
+            this.requestWakeUp();
         }
-    }
-
-    private dispatchWakeUp() {
-        this.lastWakeUp = new Date();
-        this.dispatch(wakeUp());
     }
 
     private onPingCheck = () => {

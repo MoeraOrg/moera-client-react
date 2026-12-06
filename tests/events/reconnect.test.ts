@@ -33,7 +33,6 @@ beforeEach(() => {
         sockets.push(socket);
         return socket as unknown as WebSocket;
     });
-    jest.spyOn(globalThis, "postMessage").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -42,8 +41,10 @@ afterEach(() => {
     jest.useRealTimers();
 });
 
-async function connect(seen?: string, prefix: "HOME" | "NODE" = "HOME"): Promise<EventsBackend> {
-    const backend = new EventsBackend();
+async function connect(
+    seen?: string, prefix: "HOME" | "NODE" = "HOME", requestWakeUp: () => void = jest.fn()
+): Promise<EventsBackend> {
+    const backend = new EventsBackend(requestWakeUp);
     await backend.setup("wss://author.example/moera/api/events", "token", null, prefix, "author");
     sockets[0].receive("CONNECTED\nversion:1.2\nheart-beat:0,0\n" + (seen ? `seen:${seen}\n` : "") + "\n");
     return backend;
@@ -65,13 +66,13 @@ test.each([undefined, "invalid"])("can subscribe without a usable CONNECTED curs
     expect(frame).not.toContain("seen:");
 });
 
-test("immediately wakes the UI for a gap reported by a remote node and resumes from the marker", async () => {
-    await connect("100,4", "NODE");
+test("requests wake-up for a gap reported by a remote node and resumes from the marker", async () => {
+    const requestWakeUp = jest.fn();
+    await connect("100,4", "NODE", requestWakeUp);
     sockets[0].receive("MESSAGE\nsubscription:sub-0\nmessage-id:1\n\n" + JSON.stringify({
         queueStartedAt: 200, ordinal: 10, event: {type: "WAKE_UP"}
     }));
-    expect(postMessage).toHaveBeenCalledTimes(1);
-    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({type: "WAKE_UP"}));
+    expect(requestWakeUp).toHaveBeenCalledTimes(1);
 
     sockets[0].finishClosing();
     await jest.advanceTimersByTimeAsync(5000);

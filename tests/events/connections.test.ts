@@ -42,7 +42,7 @@ async function setup(connections: EventsConnection[]): Promise<void> {
 
 function subscribe(client: Client) {
     client.onConnect({headers: {}} as IFrame);
-    const onMessage = jest.mocked(client.subscribe).mock.calls[0][1];
+    const onMessage = jest.mocked(client.subscribe).mock.lastCall![1];
     return (event: {type: string; [key: string]: unknown}, ordinal: number, cid?: string, sentAt?: number) => {
         onMessage({body: JSON.stringify({queueStartedAt: 1, ordinal, cid, sentAt, event})} as IMessage);
     };
@@ -309,4 +309,35 @@ test("wakes up only through a connection that currently serves HOME", async () =
     jest.setSystemTime(Date.now() + 11 * 60 * 1000);
     globalThis.onmessage!({data: eventsWakeUpMessage()} as MessageEvent);
     expect(globalThis.postMessage).not.toHaveBeenCalled();
+});
+
+test.each([
+    {node: "HOME", serverFirst: false},
+    {node: "NODE", serverFirst: false},
+    {node: "NODE", serverFirst: true}
+])("coalesces wake-up requests from the tab and $node (server first: $serverFirst)", async ({node, serverFirst}) => {
+    await setup([connection("HOME"), connection("NODE", "other")]);
+    const sendHome = subscribe(clients[0]);
+    const sendGap = node === "HOME" ? sendHome : subscribe(clients[1]);
+    sendHome({type: "PING"}, 1, undefined, Math.floor(Date.now() / 1000));
+    jest.setSystemTime(Date.now() + 11 * 60 * 1000);
+
+    if (serverFirst) {
+        sendGap({type: "WAKE_UP"}, 2, undefined, Math.floor(Date.now() / 1000));
+        expect(deliveredTypes()).toEqual(["WAKE_UP"]);
+    }
+    globalThis.onmessage!({data: eventsWakeUpMessage()} as MessageEvent);
+    if (!serverFirst) {
+        sendGap({type: "WAKE_UP"}, 2, undefined, Math.floor(Date.now() / 1000));
+    }
+
+    expect(deliveredTypes()).toEqual(["WAKE_UP"]);
+
+    const gapClient = clients[node === "HOME" ? 0 : 1];
+    const sendAfterReconnect = subscribe(gapClient);
+    expect(gapClient.subscribe).toHaveBeenLastCalledWith("/user/queue", expect.any(Function), {seen: "1,2"});
+
+    jest.setSystemTime(Date.now() + 11 * 60 * 1000);
+    sendAfterReconnect({type: "WAKE_UP"}, 3, undefined, Math.floor(Date.now() / 1000));
+    expect(deliveredTypes()).toEqual(["WAKE_UP", "WAKE_UP"]);
 });
