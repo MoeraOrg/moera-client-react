@@ -68,7 +68,7 @@ const ACTION_SWIPE = 2;
 const ACTION_PINCH = 3;
 
 // Minimal swipe distance
-const MIN_SWIPE_DISTANCE = 200;
+const MIN_SWIPE_DISTANCE = 100;
 const TAP_TOLERANCE = 5;
 
 const KEY_REPEAT_KEYUP_BONUS_MS = 40;
