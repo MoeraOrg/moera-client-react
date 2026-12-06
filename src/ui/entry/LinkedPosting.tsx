@@ -10,7 +10,6 @@ import { Icon, msClose } from "ui/material-symbols";
 import PostingAvatar from "ui/posting/PostingAvatar";
 import PostingOwner from "ui/posting/PostingOwner";
 import PostingDate from "ui/posting/PostingDate";
-import PostingUpdated from "ui/posting/PostingUpdated";
 import PostingVisibility from "ui/posting/PostingVisibility";
 import PostingSubject from "ui/posting/PostingSubject";
 import PostingPreviewContent from "ui/posting/PostingPreviewContent";
@@ -64,13 +63,6 @@ export default function LinkedPosting({preview, parentNodeName, compact, editing
                     <PostingOwner posting={posting}/>
                     <br/>
                     <PostingDate posting={posting}/>
-                    {posting.totalRevisions > 1 &&
-                        <PostingUpdated
-                            createdAt={posting.createdAt}
-                            editedAt={posting.editedAt}
-                            publishedAt={posting.createdAt}
-                        />
-                    }
                     {cachedPosting?.posting && <PostingVisibility posting={posting} story={null}/>}
                 </div>
             </div>

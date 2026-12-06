@@ -13,7 +13,6 @@ import { getFeedProperties } from "ui/feed/feeds";
 import PostingMenu from "ui/posting/PostingMenu";
 import StoryBadges from "ui/story/StoryBadges";
 import PostingDate from "ui/posting/PostingDate";
-import PostingUpdated from "ui/posting/PostingUpdated";
 import PostingVisibility from "ui/posting/PostingVisibility";
 import PostingAvatar from "ui/posting/PostingAvatar";
 import PostingSource from "ui/posting/PostingSource";
@@ -72,13 +71,6 @@ export default function FeedPosting({nodeName, posting, feedName, story}: FeedPo
                     }
                     <br/>
                     <PostingDate posting={posting}/>
-                    {posting.totalRevisions > 1 &&
-                        <PostingUpdated
-                            createdAt={posting.createdAt}
-                            editedAt={posting.editedAt}
-                            publishedAt={story.publishedAt}
-                        />
-                    }
                     <PostingVisibility posting={posting} story={story}/>
                 </div>
             </div>

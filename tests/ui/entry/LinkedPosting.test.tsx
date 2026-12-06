@@ -21,7 +21,6 @@ jest.mock("ui/entry/EntryLinkPreview", () => ({EntryLinkPreview: () => null}));
 jest.mock("ui/posting/PostingAvatar", () => () => null);
 jest.mock("ui/posting/PostingOwner", () => () => null);
 jest.mock("ui/posting/PostingDate", () => () => null);
-jest.mock("ui/posting/PostingUpdated", () => () => null);
 jest.mock("ui/posting/PostingVisibility", () => () => null);
 jest.mock("ui/posting/PostingSubject", () => () => null);
 jest.mock("ui/entry/EntryAttachments", () => () => null);

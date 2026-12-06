@@ -11,7 +11,6 @@ import { useDispatcher } from "ui/hook";
 import PostingMenu from "ui/posting/PostingMenu";
 import StoryBadges from "ui/story/StoryBadges";
 import PostingDate from "ui/posting/PostingDate";
-import PostingUpdated from "ui/posting/PostingUpdated";
 import PostingVisibility from "ui/posting/PostingVisibility";
 import PostingDeleting from "ui/posting/PostingDeleting";
 import PostingAvatar from "ui/posting/PostingAvatar";
@@ -81,13 +80,6 @@ export default function DetailedPosting({feedName, story, posting, deleting}: Pr
                     }
                     <br/>
                     <PostingDate posting={posting}/>
-                    {posting.totalRevisions > 1 &&
-                        <PostingUpdated
-                            createdAt={posting.createdAt}
-                            editedAt={posting.editedAt}
-                            publishedAt={story != null ? story.publishedAt : posting.createdAt}
-                        />
-                    }
                     <PostingVisibility posting={posting} story={story}/>
                 </div>
             </div>
