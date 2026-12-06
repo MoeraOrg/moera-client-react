@@ -122,6 +122,7 @@ test.each([
     "https://moera.page/post/post-1",
     "https://moera.page/@/alice.example/post/post-1",
     "https://moera.page/@alice/~/post/",
+    "https://moera.page/@alice/~/post/post-1%",
     "https://moera.page/@%E0%A4%A/~/post/post-1"
 ])("keeps ordinary preview loading for %s", async (url: string) => {
     const {action, finished} = load(url);

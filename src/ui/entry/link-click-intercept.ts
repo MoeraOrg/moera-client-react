@@ -1,5 +1,5 @@
 import React from 'react';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { dispatch, select } from "state/store-sagas";
 import { jumpFar } from "state/navigation/actions";
@@ -17,7 +17,7 @@ export function interceptLinkClick(event: MouseEvent | React.MouseEvent): void {
         return;
     }
     const parts = URI.parse(URI.normalize(href));
-    if (parts.scheme !== "https" || parts.host == null) {
+    if (parts.error != null || parts.scheme !== "https" || parts.host == null) {
         openLink(href);
         return;
     }

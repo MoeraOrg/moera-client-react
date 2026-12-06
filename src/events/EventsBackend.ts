@@ -1,5 +1,5 @@
 import { Client, IMessage, StompHeaders } from '@stomp/stompjs';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 import { addMinutes, isBefore } from 'date-fns';
 
 import { formatSchemaErrors } from "api/error";

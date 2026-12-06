@@ -1,4 +1,4 @@
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { saga } from "state/saga";
 import { Node } from "api";

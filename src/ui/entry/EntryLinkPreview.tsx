@@ -1,6 +1,6 @@
 import React, { MouseEventHandler, useState } from 'react';
 import { useSelector } from 'react-redux';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 import cx from 'classnames';
 import { format, fromUnixTime } from 'date-fns';
 import { TFunction } from 'i18next';

@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { Storage } from "storage";
 import { Node, VisitDetails } from "api";

@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useField } from 'formik';
 import deepEqual from 'react-fast-compare';
 import * as immutable from 'object-path-immutable';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { LinkPreview } from "api";
 import { ClientState } from "state/state";

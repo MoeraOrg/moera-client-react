@@ -1,5 +1,5 @@
 import { addMinutes } from 'date-fns';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { saga } from "state/saga";
 import { Node, NodeApiError, TooManyRequestsError } from "api";

@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { CausedError, NameResolvingError, NodeApiError, NodeConnectionError, VerboseError } from "api";
 import { Storage } from "storage";

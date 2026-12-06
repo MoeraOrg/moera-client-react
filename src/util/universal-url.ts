@@ -1,4 +1,4 @@
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { NodeName } from "api";
 import { PostingReference } from "state/postings/state";
@@ -118,9 +118,10 @@ export function parseUniversalPostingUrl(url: string | null | undefined): Postin
     }
 
     try {
-        const {scheme, host, path, query, fragment} = URI.parse(url);
+        const {scheme, host, path, query, fragment, error} = URI.parse(url);
         if (
-            (scheme !== "http" && scheme !== "https")
+            error != null
+            || (scheme !== "http" && scheme !== "https")
             || host == null
             || !UNIVERSAL_URL_DOMAINS.includes(host.toLowerCase())
         ) {

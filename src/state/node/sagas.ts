@@ -1,4 +1,4 @@
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 import i18n from 'i18next';
 
 import { Node, NodeApiError, NodeName } from "api";

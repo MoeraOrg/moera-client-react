@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import * as URI from 'uri-js';
+import URI from 'fast-uri';
 
 import { ClientState } from "state/state";
 import { getNamingNameDetails } from "state/naming/selectors";
