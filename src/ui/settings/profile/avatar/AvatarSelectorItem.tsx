@@ -1,6 +1,7 @@
 import React from 'react';
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useDragOperation } from '@dnd-kit/react';
+import { useSortable } from '@dnd-kit/react/sortable';
+import cx from 'classnames';
 
 import { AvatarInfo } from "api";
 import { Avatar } from "ui/control";
@@ -9,31 +10,33 @@ import { Icon, msClose12 } from "ui/material-symbols";
 interface Props {
     nodeName: string | null,
     avatar: AvatarInfo;
-    onSelect: ((avatar: AvatarInfo) => void) | null;
-    onDelete: ((id: string) => void) | null;
+    index: number;
+    active: boolean;
+    onSelect: (avatar: AvatarInfo) => void;
+    onDelete: (id: string) => void;
 }
 
-export default function AvatarSelectorItem({nodeName, avatar, onSelect, onDelete}: Props) {
-    const sortable = useSortable({id: avatar.id});
-    const sortableStyle = {
-        transform: CSS.Transform.toString(sortable.transform),
-        transition: sortable.transition ?? undefined,
+export default function AvatarSelectorItem({nodeName, avatar, index, active, onSelect, onDelete}: Props) {
+    const {ref, handleRef} = useSortable({id: avatar.id, index});
+    const {source} = useDragOperation();
+
+    const onClick = () => {
+        if (source == null) {
+            onSelect(avatar);
+        }
     };
 
-    const onClick = () => onSelect && onSelect(avatar);
-    const onDeleteClick = () => onDelete && onDelete(avatar.id);
-
     return (
-        <>
-            {onDelete &&
-                <button type="button" className="menu" onClick={onDeleteClick}>
+        <div className={cx("item", {active: active && source == null})} ref={ref}>
+            {source == null &&
+                <button type="button" className="menu" onClick={() => onDelete(avatar.id)}>
                     <Icon icon={msClose12} size={12}/>
                 </button>
             }
-            <div ref={sortable.setNodeRef} style={sortableStyle} {...sortable.attributes} {...sortable.listeners}>
+            <div ref={handleRef}>
                 <Avatar avatar={avatar} ownerName={nodeName} size={100} shape="design" draggable={false}
                         onClick={onClick}/>
             </div>
-        </>
+        </div>
     );
 }

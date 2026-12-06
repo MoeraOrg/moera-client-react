@@ -1,21 +1,11 @@
-import React, { useState } from 'react';
-import ReactDOM from 'react-dom';
-import {
-    DndContext,
-    DragEndEvent,
-    DragOverlay,
-    DragStartEvent,
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-} from '@dnd-kit/core';
-import { SortableContext, } from '@dnd-kit/sortable';
-import { restrictToFirstScrollableAncestor } from '@dnd-kit/modifiers';
-import cx from 'classnames';
+import React, { useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { DragDropProvider, DragEndEvent, DragOverlay } from '@dnd-kit/react';
+import { RestrictToElement } from '@dnd-kit/dom/modifiers';
 
 import { AvatarInfo } from "api";
 import { Avatar, Button, Loading } from "ui/control";
+import { getSortableReorder, sortableSensors } from "ui/control/sortable";
 import { Icon, msAdd } from "ui/material-symbols";
 import AvatarSelectorItem from "ui/settings/profile/avatar/AvatarSelectorItem";
 import "./AvatarSelector.css";
@@ -35,63 +25,50 @@ interface Props {
 export default function AvatarSelector({
     nodeName, loaded, loading, avatars, active, onSelect, onNew, onDelete, onReorder
 }: Props) {
-    const mouseSensor = useSensor(PointerSensor, {
-        activationConstraint: {
-            distance: 10
-        }
-    });
-    const keyboardSensor = useSensor(KeyboardSensor);
+    const container = useRef<HTMLDivElement>(null);
+    const modifiers = useMemo(() => [RestrictToElement.configure({element: () => container.current})], []);
 
-    const sensors = useSensors(
-        mouseSensor,
-        keyboardSensor,
-    );
-
-    const [dragged, setDragged] = useState<AvatarInfo | null>(null);
-    const onDragStart = ({active}: DragStartEvent) =>
-        setDragged(avatars.find(avatar => avatar.id === active.id) ?? null);
-    const onDragEnd = ({active, over}: DragEndEvent) => {
-        if (over != null && active.id !== over.id) {
-            onReorder(String(active.id), String(over.id));
+    const onDragEnd = (event: DragEndEvent) => {
+        const reorder = getSortableReorder(event, avatars, avatar => avatar.id);
+        if (reorder != null) {
+            onReorder(...reorder);
         }
-        setDragged(null);
     };
-    const onDragCancel = () => setDragged(null);
-
-    const avatarIds = avatars.map(avatar => avatar.id);
 
     return (
-        <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
-            <SortableContext items={avatarIds}>
-                <div className="avatar-selector">
-                    {loaded ?
-                        <>
-                            <Button variant="primary" className="create" onClick={onNew}>
-                                <Icon icon={msAdd} size="5em"/>
-                            </Button>
-                            {avatars.map(avatar =>
-                                <div key={avatar.id}
-                                     className={cx("item", {"active": active && !dragged && avatar.id === active.id})}>
-                                    <AvatarSelectorItem nodeName={nodeName} avatar={avatar}
-                                                        onSelect={!dragged ? onSelect: null}
-                                                        onDelete={!dragged ? onDelete: null}/>
-                                </div>
-                            )}
-                        </>
-                    :
-                        loading && <Loading/>
-                    }
-                </div>
-            </SortableContext>
-            {ReactDOM.createPortal(
-                <DragOverlay zIndex={1080} dropAnimation={null}
-                             modifiers={[restrictToFirstScrollableAncestor]}>
-                    {dragged &&
-                        <Avatar avatar={dragged} ownerName={nodeName} size={100} shape="design" draggable={false}/>
-                    }
+        <DragDropProvider sensors={sortableSensors} modifiers={modifiers} onDragEnd={onDragEnd}>
+            <div className="avatar-selector" ref={container}>
+                {loaded ?
+                    <>
+                        <Button variant="primary" className="create" onClick={onNew}>
+                            <Icon icon={msAdd} size="5em"/>
+                        </Button>
+                        {avatars.map((avatar, index) =>
+                            <AvatarSelectorItem
+                                key={avatar.id}
+                                nodeName={nodeName}
+                                avatar={avatar}
+                                index={index}
+                                active={avatar.id === active?.id}
+                                onSelect={onSelect}
+                                onDelete={onDelete}
+                            />
+                        )}
+                    </>
+                :
+                    loading && <Loading/>
+                }
+            </div>
+            {createPortal(
+                <DragOverlay style={{zIndex: 1080}} dropAnimation={null}>
+                    {source => {
+                        const avatar = avatars.find(avatar => avatar.id === source.id);
+                        return avatar != null &&
+                            <Avatar avatar={avatar} ownerName={nodeName} size={100} shape="design" draggable={false}/>;
+                    }}
                 </DragOverlay>,
                 document.querySelector("#modal-root")!
             )}
-        </DndContext>
+        </DragDropProvider>
     );
 }

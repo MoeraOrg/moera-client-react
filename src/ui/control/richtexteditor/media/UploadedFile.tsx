@@ -1,7 +1,6 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useSortable } from '@dnd-kit/react/sortable';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
@@ -16,23 +15,19 @@ import { REL_CURRENT } from "util/rel-node-name";
 
 interface Props {
     media: MediaWithCaption;
-    dragged?: boolean | null;
+    index: number;
 }
 
-export default function UploadedFile({media, dragged = false}: Props) {
+export default function UploadedFile({media, index}: Props) {
     const atHomeNode = useSelector(isAtHomeNode);
     const homeOwnerName = useSelector(getHomeOwnerName);
 
-    const sortable = useSortable({id: media.mediaId ?? ""});
-    const sortableStyle = {
-        transform: CSS.Transform.toString(sortable.transform),
-        transition: sortable.transition ?? undefined,
-    };
+    const {ref, isDragSource} = useSortable({id: media.mediaId ?? "", index});
     const {deleteMedia, renameMedia} = useRichTextEditorMedia();
     const {t} = useTranslation();
 
     const onRename = () => {
-        if (!dragged && media.mediaId != null) {
+        if (!isDragSource && media.mediaId != null) {
             renameMedia(media.mediaId, media.title ?? "");
         }
     }
@@ -41,8 +36,7 @@ export default function UploadedFile({media, dragged = false}: Props) {
     const fileLabel = media.size != null ? `${fileName}, ${formatFileSize(media.size)}` : fileName;
 
     return (
-        <div className={cx("attached-file", {"dragged": dragged})} ref={sortable.setNodeRef}
-             style={sortableStyle} {...sortable.attributes} {...sortable.listeners}>
+        <div className={cx("attached-file", {"dragged": isDragSource})} ref={ref}>
             <DropdownMenu items={[
                 {
                     title: t("rename"),
@@ -61,7 +55,7 @@ export default function UploadedFile({media, dragged = false}: Props) {
                     onClick: () => media.mediaId && deleteMedia(media.mediaId),
                     show: true
                 }
-            ]} menuContainer={document.getElementById("modal-root")} disabled={dragged ?? false}/>
+            ]} menuContainer={document.getElementById("modal-root")} disabled={isDragSource}/>
             <div className="file-name" onClick={onRename}>{fileLabel}</div>
         </div>
     );

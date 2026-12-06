@@ -1,7 +1,6 @@
 import React from 'react';
-
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useDragOperation } from '@dnd-kit/react';
+import { useSortable } from '@dnd-kit/react/sortable';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
@@ -19,17 +18,24 @@ import "./UploadedImage.css";
 interface Props {
     media: MediaWithCaption;
     nodeName: RelNodeName | string;
-    dragged?: boolean | null;
-    showMenu?: boolean | null;
+    dragged?: boolean;
+    showMenu?: boolean;
+    ref?: React.Ref<HTMLDivElement>;
+    handleRef?: React.Ref<HTMLDivElement>;
     noEmbeddedMedia?: boolean | null;
 }
 
-export default function UploadedImage({media, nodeName, dragged = false, showMenu = true, noEmbeddedMedia}: Props) {
-    const sortable = useSortable({id: media.mediaId ?? ""});
-    const sortableStyle = {
-        transform: CSS.Transform.toString(sortable.transform),
-        transition: sortable.transition ?? undefined,
-    };
+export function SortableUploadedImage({index, ...props}: Props & {index: number}) {
+    const {ref, handleRef, isDragSource} = useSortable({
+        id: props.media.mediaId ?? "", index, disabled: props.media.mediaId == null
+    });
+    const {source} = useDragOperation();
+    return <UploadedImage {...props} ref={ref} handleRef={handleRef} dragged={isDragSource} showMenu={source == null}/>;
+}
+
+export default function UploadedImage({
+    media, nodeName, dragged = false, showMenu = true, noEmbeddedMedia, ref, handleRef
+}: Props) {
     const {deleteMedia} = useRichTextEditorMedia();
     const {embedImage} = useRichTextEditorCommands();
     const dispatch = useDispatcher();
@@ -44,7 +50,7 @@ export default function UploadedImage({media, nodeName, dragged = false, showMen
     }
 
     return (
-        <div className={cx("rich-text-editor-uploaded-image", {"dragged": dragged})}>
+        <div className={cx("rich-text-editor-uploaded-image", {dragged})} ref={ref}>
             {showMenu &&
                 <DropdownMenu items={[
                     {
@@ -75,7 +81,7 @@ export default function UploadedImage({media, nodeName, dragged = false, showMen
                     <Icon icon={msMoreVert12} size={12}/>
                 </DropdownMenu>
             }
-            <div ref={sortable.setNodeRef} style={sortableStyle} {...sortable.attributes} {...sortable.listeners}>
+            <div ref={handleRef}>
                 <AttachedImage media={media} nodeName={nodeName} onClick={onEdit}/>
             </div>
         </div>
