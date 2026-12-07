@@ -70,6 +70,7 @@ const ACTION_PINCH = 3;
 // Minimal swipe distance
 const MIN_SWIPE_DISTANCE = 100;
 const TAP_TOLERANCE = 5;
+const IGNORE_CLICK_DURATION_MS = 100;
 
 const KEY_REPEAT_KEYUP_BONUS_MS = 40;
 const KEY_REPEAT_LIMIT_MS = 180;
@@ -116,6 +117,7 @@ export default function LightboxWindow({
 
     const preventInnerCloseTimeout = useManagedTimeout();
     const ignoreImageClickTimeout = useManagedTimeout();
+    const ignoreNavClickTimeout = useManagedTimeout();
     const resetScrollTimeout = useManagedTimeout();
     const wheelActionTimeout = useManagedTimeout();
 
@@ -284,12 +286,14 @@ export default function LightboxWindow({
                 break;
             case ACTION_PINCH:
                 handlePinchEnd();
+                ignoreNavClickTimeout.set(noop, IGNORE_CLICK_DURATION_MS);
                 break;
             default:
                 break;
         }
         if (didDragRef.current) {
-            ignoreImageClickTimeout.set(noop, 100);
+            ignoreNavClickTimeout.set(noop, IGNORE_CLICK_DURATION_MS);
+            ignoreImageClickTimeout.set(noop, IGNORE_CLICK_DURATION_MS);
             didDragRef.current = false;
         }
     };
@@ -302,11 +306,15 @@ export default function LightboxWindow({
         }
     };
 
-    const multiPointerStart = (event: LightboxTriggerEvent): void => {
+    const multiPointerStart = (event: LightboxTriggerEvent, isNavButton: boolean): void => {
         handleEnd(null);
         switch (pointerListRef.current.length) {
             case 1:
-                event.preventDefault();
+                if (isNavButton) {
+                    ignoreNavClickTimeout.clear();
+                } else {
+                    event.preventDefault();
+                }
                 decideMoveOrSwipe(pointerListRef.current[0]);
                 break;
             case 2:
@@ -387,15 +395,17 @@ export default function LightboxWindow({
     const hasPointer = (pointer: InputPointer): boolean =>
         pointerListRef.current.some(({id}) => id === pointer.id);
 
-    const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const handlePointerDown = (event: React.PointerEvent<HTMLElement>): void => {
+        const isNavButton = event.currentTarget instanceof HTMLButtonElement;
         const videoSurface = event.target instanceof Element
             && event.target.matches(".lightbox-video-main :is(video, .lightbox-video-player)")
             && document.fullscreenElement?.closest(".lightbox-video-main") == null;
-        if (event.button === 0
-            && (isTargetMainImage(event.target) || videoSurface || pointerListRef.current.length > 0)
+        if (
+            event.button === 0
+            && (isNavButton || isTargetMainImage(event.target) || videoSurface || pointerListRef.current.length > 0)
         ) {
             addPointer(parsePointerEvent(event));
-            multiPointerStart(event);
+            multiPointerStart(event, isNavButton);
         }
     };
 
@@ -433,6 +443,13 @@ export default function LightboxWindow({
             window.removeEventListener("pointercancel", handlePointerEnd);
         };
     }, [handlePointerMove, handlePointerEnd]);
+
+    const handleNavClick = (event: React.MouseEvent<HTMLButtonElement>, direction: MoveDirection): void => {
+        // Keyboard activation does not dispatch a pointerdown.
+        if (event.detail === 0 || !ignoreNavClickTimeout.isActive()) {
+            requestMove(direction);
+        }
+    };
 
     const handleImageClick = (): void => {
         if (ignoreImageClickTimeout.isActive()) {
@@ -614,7 +631,8 @@ export default function LightboxWindow({
                         key="prev"
                         title={t("previous-image")}
                         icon={msChevronLeft}
-                        onClick={() => requestMove("prev")}
+                        onClick={event => handleNavClick(event, "prev")}
+                        onPointerDown={handlePointerDown}
                     />
                 }
 
@@ -624,7 +642,8 @@ export default function LightboxWindow({
                         key="next"
                         title={t("next-image")}
                         icon={msChevronRight}
-                        onClick={() => requestMove("next")}
+                        onClick={event => handleNavClick(event, "next")}
+                        onPointerDown={handlePointerDown}
                     />
                 }
 

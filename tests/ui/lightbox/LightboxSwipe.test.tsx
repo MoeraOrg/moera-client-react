@@ -59,6 +59,7 @@ afterEach(() => {
     act(() => root.unmount());
     modal.remove();
     jest.restoreAllMocks();
+    jest.useRealTimers();
 });
 
 function image(section: "prev" | "main" | "next"): HTMLImageElement {
@@ -99,6 +100,54 @@ test.each<[string, "prev" | "next", number]>([
     expect(image("main")).toBe(neighbor);
     expect(xPosition(neighbor)).toBe(0);
     expect(neighbor.style.transition).toContain("transform");
+});
+
+test.each<[string, "prev" | "next", number]>([
+    ["touch", "next", -240],
+    ["mouse", "prev", 240]
+])("%s drag from the %s button moves the gallery", (device, direction, delta) => {
+    act(() => root.render(<Gallery/>));
+    const button = modal.querySelector<HTMLButtonElement>(`.lightbox-nav-button-${direction}`)!;
+    const current = image("main");
+    const neighbor = image(direction);
+    const neighborStart = xPosition(neighbor);
+    const x = direction === "prev" ? 30 : window.innerWidth - 30;
+    pointer("pointerdown", x, 300, device, 1, button.firstElementChild!);
+    pointer("pointermove", x + delta, 300, device);
+
+    expect(xPosition(current)).toBe(delta);
+    expect(xPosition(neighbor)).toBe(neighborStart + delta);
+
+    pointer("pointerup", x + delta, 300, device);
+    expect(image("main")).toBe(neighbor);
+});
+
+test.each(["a fresh tap", "the suppression timeout"])("a navigation button responds after %s", recovery => {
+    jest.useFakeTimers();
+    act(() => root.render(<Gallery/>));
+    const button = modal.querySelector<HTMLButtonElement>(".lightbox-nav-button-next")!;
+    const current = image("main");
+    const next = image("next");
+    const x = window.innerWidth - 30;
+    const click = () => act(() => {
+        button.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, detail: 1}));
+    });
+
+    pointer("pointerdown", x, 300, "mouse", 1, button);
+    pointer("pointermove", x - 60, 300, "mouse");
+    pointer("pointermove", x, 300, "mouse");
+    pointer("pointerup", x, 300, "mouse", 1, button);
+    click();
+    expect(image("main")).toBe(current);
+
+    if (recovery === "a fresh tap") {
+        pointer("pointerdown", x, 300, "mouse", 1, button);
+        pointer("pointerup", x, 300, "mouse", 1, button);
+    } else {
+        act(() => jest.advanceTimersByTime(100));
+    }
+    click();
+    expect(image("main")).toBe(next);
 });
 
 test.each<[string, number, number]>([

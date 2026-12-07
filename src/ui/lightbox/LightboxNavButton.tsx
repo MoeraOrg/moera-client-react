@@ -10,9 +10,10 @@ interface Props {
     icon: MaterialSymbol;
     className?: string;
     onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    onPointerDown?: (event: React.PointerEvent<HTMLButtonElement>) => void;
 }
 
-const LightboxNavButton = ({title, icon, className, onClick}: Props) => {
+const LightboxNavButton = ({title, icon, className, onClick, onPointerDown}: Props) => {
     const {animating} = useLightbox();
 
     return (
@@ -22,6 +23,7 @@ const LightboxNavButton = ({title, icon, className, onClick}: Props) => {
             title={title}
             className={cx("lightbox-nav-buttons", className)}
             onClick={onClick}
+            onPointerDown={onPointerDown}
             disabled={animating}
         >
             <Icon icon={icon} size={40}/>
