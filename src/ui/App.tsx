@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 import { ClientState } from "state/state";
 import { isAtNode, isNodeIntroduced } from "state/node/selectors";
@@ -35,6 +36,13 @@ export default function App() {
 
     const atGlobalPage = useSelector((state: ClientState) => GLOBAL_PAGES.includes(state.navigation.page));
     const atNewsPage = useSelector(isAtNewsPage);
+
+    const {i18n} = useTranslation();
+    const dir = new Intl.Locale(i18n.language).getTextInfo?.().direction;
+
+    useEffect(() => {
+        document.documentElement.dir = dir ?? "ltr"
+    }, [dir]);
 
     return (
         // FIXME React.CSSProperties does not include CSS variables

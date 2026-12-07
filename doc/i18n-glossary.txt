@@ -1,29 +1,215 @@
 en: repost
+he: פרסום מחדש
 pl: repost
 ru: репост
 uk: репост
 
 en: share
+he: לשתף
 pl: udostępnić
 ru: поделиться
 uk: поділитися
 
 en: share & write
+he: לשתף ולכתוב
 pl: udostępnić i napisać
 ru: поделиться и написать
 uk: поділитися й написати
 
 en: mention
+he: להזכיר
 pl: wspomnieć
 ru: упомянуть
 uk: згадати
 
 en: quote & reply
+he: לצטט ולהגיב
 pl: zacytować i odpowiedzieć
 ru: процитировать и ответить
 uk: процитувати й відповісти
 
 en: reply to the post
+he: תגובה לפוסט
 pl: odpowiedź na post
 ru: ответ на пост
 uk: відповідь на пост
+
+en: attachment
+he: קובץ מצורף
+pl: załącznik
+ru: вложение
+uk: вкладення
+
+en: authentication token
+he: אסימון אימות
+pl: token autoryzacyjny
+ru: токен для аутентификации
+uk: токен для автентифікації
+
+en: avatar
+he: תמונת פרופיל
+pl: awatar
+ru: аватарка
+uk: аватар
+
+en: blog
+he: בלוג
+pl: blog
+ru: блог
+uk: блог
+
+en: comment
+he: תגובה
+pl: komentarz
+ru: комментарий
+uk: коментар
+
+en: complaint
+he: תלונה
+pl: skarga
+ru: жалоба
+uk: скарга
+
+en: draft
+he: טיוטה
+pl: szkic
+ru: черновик
+uk: чернетка
+
+en: email
+he: דוא״ל
+pl: e-mail
+ru: электронная почта
+uk: електронна пошта
+
+en: feed
+he: פיד
+pl: kanał
+ru: лента
+uk: стрічка
+
+en: fold
+he: קיפול
+pl: zwinąć
+ru: свернуть
+uk: згорнути
+
+en: friend group
+he: קבוצת חברים
+pl: grupa znajomych
+ru: группа друзей
+uk: група друзів
+
+en: home server
+he: שרת הבית
+pl: serwer domowy
+ru: домашний сервер
+uk: домашній сервер
+
+en: link preview
+he: תצוגה מקדימה של קישור
+pl: podgląd linku
+ru: предпросмотр ссылки
+uk: перегляд посилання
+
+en: newsfeed
+he: פיד החדשות
+pl: kanał aktualności
+ru: лента новостей
+uk: стрічка новин
+
+en: node
+he: צומת
+pl: węzeł
+ru: узел
+uk: вузол
+
+en: notification
+he: התראה
+pl: powiadomienie
+ru: уведомление
+uk: повідомлення
+
+en: oppose
+he: נגד
+pl: sprzeciwiać się
+ru: возражаю
+uk: заперечую
+
+en: pin
+he: לנעוץ
+pl: przypiąć
+ru: прикрепить
+uk: прикріпити
+
+en: post
+he: פוסט
+pl: post
+ru: пост
+uk: пост
+
+en: profile
+he: פרופיל
+pl: profil
+ru: профиль
+uk: профіль
+
+en: provider
+he: ספק שירות
+pl: dostawca
+ru: провайдер
+uk: провайдер
+
+en: reaction
+he: ריאקציה
+pl: reakcja
+ru: реакция
+uk: реакція
+
+en: safe search
+he: חיפוש בטוח
+pl: bezpieczne wyszukiwanie
+ru: безопасный поиск
+uk: безпечний пошук
+
+en: search engine
+he: מנוע חיפוש
+pl: wyszukiwarka
+ru: поисковая система
+uk: пошукова система
+
+en: sheriff
+he: שריף
+pl: szeryf
+ru: шериф
+uk: шериф
+
+en: sheriff order
+he: צו השריף
+pl: rozkaz szeryfa
+ru: приказ шерифа
+uk: наказ шерифа
+
+en: story
+he: ידיעה
+pl: historia
+ru: история
+uk: історія
+
+en: subscriber
+he: מנוי
+pl: subskrybent
+ru: подписчик
+uk: підписник
+
+en: subscription
+he: מינוי
+pl: subskrypcja
+ru: подписка
+uk: підписка
+
+en: timeline
+he: ציר הזמן
+pl: kronika
+ru: хроника
+uk: хроніка

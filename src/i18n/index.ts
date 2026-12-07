@@ -4,6 +4,7 @@ import ICU from 'i18next-icu';
 import { titleCase } from 'title-case';
 
 import message_en from "i18n/locales/en/message.json";
+import message_he from "i18n/locales/he/message.json";
 import message_pl from "i18n/locales/pl/message.json";
 import message_ru from "i18n/locales/ru/message.json";
 import message_uk from "i18n/locales/uk/message.json";
@@ -13,6 +14,9 @@ import message_uk from "i18n/locales/uk/message.json";
 const LANGUAGE_RESOURCES = {
     en: {
         message: message_en
+    },
+    he: {
+        message: message_he
     },
     pl: {
         message: message_pl
@@ -25,7 +29,7 @@ const LANGUAGE_RESOURCES = {
     }
 };
 
-const LANGUAGES_SUPPORTED: string[] = ["en", "pl", "ru", "uk"];
+const LANGUAGES_SUPPORTED: string[] = ["en", "he", "pl", "ru", "uk"];
 
 export function findPreferredLanguage(): string {
     for (const language of navigator.languages) {

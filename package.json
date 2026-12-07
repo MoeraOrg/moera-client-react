@@ -245,6 +245,7 @@
       "filesTemplate": "./src/i18n/locales/{languageTag}/message.json",
       "language": [
         "en",
+        "he",
         "pl",
         "ru",
         "uk"

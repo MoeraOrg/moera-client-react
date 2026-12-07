@@ -52,6 +52,10 @@ const META: ClientSettingMetaInfo[] = [
                     value: "en"
                 },
                 {
+                    title: "עברית",
+                    value: "he"
+                },
+                {
                     title: "Polski",
                     value: "pl"
                 },
