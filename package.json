@@ -91,7 +91,7 @@
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
     "@csstools/postcss-global-data": "^4.0.0",
-    "@pmmmwh/react-refresh-webpack-plugin": "^0.6.2",
+    "@pmmmwh/react-refresh-webpack-plugin": "^0.6.3",
     "@svgr/webpack": "^8.1.0",
     "@types/autosize": "^4.0.1",
     "@types/is-hotkey": "^0.1.10",
@@ -152,7 +152,7 @@
     "ts-loader": "^9.5.4",
     "typescript": "^6.0.3",
     "webpack": "^5.105.4",
-    "webpack-dev-server": "^5.2.6",
+    "webpack-dev-server": "^6.2.0",
     "webpack-manifest-plugin": "^6.0.1",
     "workbox-webpack-plugin": "^7.4.1"
   },
