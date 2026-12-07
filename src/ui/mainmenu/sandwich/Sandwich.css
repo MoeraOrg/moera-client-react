@@ -8,8 +8,9 @@
     background-color: transparent;
 }
 
-.offcanvas {
-    border-radius: 0 1rem 1rem 0;
+.offcanvas.offcanvas-start {
+    border-start-end-radius: 1rem;
+    border-end-end-radius: 1rem;
 }
 
 .offcanvas-header {

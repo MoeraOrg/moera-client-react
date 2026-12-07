@@ -24,13 +24,12 @@
 
 .comment-compose-panel .submit .title {
     display: none;
-    padding-left: .5rem;
-    padding-right: .325rem;
+    padding-inline: .5rem .325rem;
 }
 
 @media only screen and (width >= 410px) {
     .comment-compose-panel .submit:not(:disabled) {
-        padding-right: .3em;
+        padding-inline-end: .3em;
     }
 
     .comment-compose-panel .submit:not(:disabled) .title {

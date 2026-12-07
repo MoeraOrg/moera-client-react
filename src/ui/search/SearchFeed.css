@@ -27,5 +27,5 @@
 
 .search-page .comment > .menu {
     top: 1.55rem;
-    right: 1.25rem;
+    inset-inline-end: 1.25rem;
 }

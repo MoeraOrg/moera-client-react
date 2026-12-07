@@ -6,7 +6,7 @@
 @media only screen and (--mobile) {
     .settings-tabs {
         padding-top: 0;
-        padding-left: 1rem;
+        padding-inline-start: 1rem;
         margin-bottom: 1.5rem;
     }
 }

@@ -1,19 +1,18 @@
 .comment .reactions {
     flex: none;
     font-size: .8rem;
-    margin-right: .3rem;
+    margin-inline-end: .3rem;
     position: relative;
     top: -.9rem;
     display: block;
 }
 
 .comment .reactions .positive {
-    margin-right: 0;
-    margin-left: .7em;
+    margin-inline: .7em 0;
     padding: .2em .9em;
 }
 
 .comment .reactions .negative {
-    margin-left: 1em;
+    margin-inline-start: 1em;
     padding: .2em .9em;
 }

@@ -9,7 +9,7 @@
 
 .user-complaint .owner {
     font-weight: bold;
-    margin-right: .5em;
+    margin-inline-end: .5em;
 }
 
 .user-complaint .owner > A {

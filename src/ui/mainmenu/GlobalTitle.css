@@ -1,7 +1,7 @@
 #global-title {
     width: 100%;
     height: var(--page-header-height);
-    padding-left: 3rem;
+    padding-inline-start: 3rem;
     display: flex;
     align-items: center;
 }
@@ -11,7 +11,7 @@
         position: sticky;
         top: 0;
         z-index: var(--zindex-page-header);
-        padding-left: 1.5rem;
+        padding-inline-start: 1.5rem;
         background-color: var(--body-bg);
         transition: box-shadow .2s ease;
     }
@@ -30,14 +30,15 @@
 #global-title-back {
     position: fixed;
     top: var(--page-header-height);
-    left: 3rem;
+    inset-inline-start: 3rem;
     display: flex;
     align-items: center;
     gap: .4em;
     border: 1px solid var(--bs-gray-400);
     border-radius: .5rem;
     background-color: white;
-    padding: .25rem 1rem .25rem .75rem;
+    padding-block: .25rem;
+    padding-inline: .75rem 1rem;
     height: 2.5rem;
     font-weight: 400;
     font-size: .88rem;

@@ -1,6 +1,6 @@
 .comment > .owner-line .visibility {
     color: var(--bs-gray-500);
-    padding-right: .4rem;
+    padding-inline-end: .4rem;
 }
 
 .comment > .owner-line .visibility .principal {
@@ -8,5 +8,5 @@
     width: 1.7em;
     height: 1.7em;
     vertical-align: bottom;
-    margin-right: .4rem;
+    margin-inline-end: .4rem;
 }

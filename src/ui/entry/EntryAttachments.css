@@ -1,7 +1,8 @@
 .attached-file {
     grid-template-columns: 2.5rem 1fr 1.5em;
     align-items: start;
-    padding: .25rem .5rem .25rem 0;
+    padding-block: .25rem;
+    padding-inline: 0 .5rem;
     margin: .5rem;
     background-color: var(--bs-gray-100);
     border-radius: .5rem;

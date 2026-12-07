@@ -7,8 +7,7 @@
 @media only screen and (--desktop) {
     .posting .gallery {
         width: calc(100% + 3rem);
-        margin-left: -1.5rem;
-        margin-right: -1.5rem;
+        margin-inline: -1.5rem;
     }
 
 }
@@ -16,8 +15,7 @@
 @media only screen and (--mobile) {
     .posting .gallery {
         width: calc(100% + 2rem);
-        margin-left: -1rem;
-        margin-right: -1rem;
+        margin-inline: -1rem;
     }
 
 }
@@ -93,8 +91,7 @@
 .entry .gallery.single .entry-image IMG {
     object-fit: contain;
     height: auto;
-    margin-left: auto;
-    margin-right: auto;
+    margin-inline: auto;
 }
 
 @media only screen and (--desktop) {
@@ -138,7 +135,7 @@
 .entry .gallery .gallery-expand {
     position: absolute;
     top: .25rem;
-    right: .25rem;
+    inset-inline-end: .25rem;
     background-color: var(--bs-gray-800);
     border: 0;
     border-radius: .25em;

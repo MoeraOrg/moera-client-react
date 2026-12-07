@@ -101,6 +101,34 @@ module.exports = function (webpackEnv) {
 
   const shouldUseReactRefresh = env.raw.FAST_REFRESH;
 
+  const getPostcssLoader = (extraPlugins = [], sourceMap = isEnvProduction ? shouldUseSourceMap : isEnvDevelopment) => ({
+    loader: require.resolve('postcss-loader'),
+    options: {
+      postcssOptions: {
+        // External CSS imports follow this configuration as well.
+        ident: 'postcss',
+        config: false,
+        plugins: [
+          [
+            '@csstools/postcss-global-data',
+            { files: [path.join(paths.appSrc, 'ui/breakpoints.css')] },
+          ],
+          [
+            'postcss-preset-env',
+            {
+              stage: 3,
+              features: {
+                'custom-media-queries': true,
+              },
+            },
+          ],
+          ...extraPlugins,
+        ],
+      },
+      sourceMap,
+    },
+  });
+
   // common function to get style loaders
   const getStyleLoaders = (cssOptions, preProcessor) => {
     const loaders = [
@@ -117,36 +145,7 @@ module.exports = function (webpackEnv) {
         loader: require.resolve('css-loader'),
         options: cssOptions,
       },
-      {
-        // Options for PostCSS as we reference these options twice
-        // Adds vendor prefixing based on your specified browser support in
-        // package.json
-        loader: require.resolve('postcss-loader'),
-        options: {
-          postcssOptions: {
-            // Necessary for external CSS imports to work
-            // https://github.com/facebook/create-react-app/issues/2677
-            ident: 'postcss',
-            config: false,
-            plugins: [
-              [
-                '@csstools/postcss-global-data',
-                { files: [path.join(paths.appSrc, 'ui/breakpoints.css')] },
-              ],
-              [
-                'postcss-preset-env',
-                {
-                  stage: 3,
-                  features: {
-                    'custom-media-queries': true,
-                  },
-                },
-              ],
-            ],
-          },
-          sourceMap: isEnvProduction ? shouldUseSourceMap : isEnvDevelopment,
-        },
-      },
+      getPostcssLoader(),
     ].filter(Boolean);
     if (preProcessor) {
       loaders.push(
@@ -485,6 +484,21 @@ module.exports = function (webpackEnv) {
                 },
               }),
             },
+            // Compile the same Bootstrap theme into two stylesheets that the client can switch between.
+            ...['ltr', 'rtl'].map(direction => ({
+              test: /[/\\]bootstrap\.scss$/,
+              resourceQuery: new RegExp(`^\\?${direction}$`),
+              type: 'asset/resource',
+              generator: { filename: `static/css/bootstrap.${direction}.[contenthash:8].css` },
+              use: [
+                getPostcssLoader(direction === 'rtl' ? ['rtlcss'] : [], false),
+                {
+                  loader: require.resolve('sass-loader'),
+                  // Keep Bootstrap's RTLCSS directives until PostCSS has run.
+                  options: { sassOptions: { style: 'expanded' } },
+                },
+              ],
+            })),
             // Opt-in support for SASS (using .scss or .sass extensions).
             // By default we support SASS Modules with the
             // extensions .module.scss or .module.sass

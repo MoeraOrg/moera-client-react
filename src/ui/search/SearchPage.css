@@ -31,7 +31,7 @@
 
     .search-page #search-box .cancel {
         top: .2rem;
-        right: 1.35rem;
+        inset-inline-end: 1.35rem;
     }
 
     .search-page .search-suggestions.name-select {

@@ -12,20 +12,21 @@
 .comments-navigator .rewind {
     flex: none;
     width: 1.875rem;
-    padding: 0 .5rem 0 .4rem;
+    padding-block: 0;
+    padding-inline: .4rem .5rem;
     background-color: transparent;
     color: var(--bs-primary);
     border: none;
 }
 
 .comments-navigator .rewind.up {
-    border-top-left-radius: 1em;
-    border-bottom-left-radius: 1em;
+    border-start-start-radius: 1em;
+    border-end-start-radius: 1em;
 }
 
 .comments-navigator .rewind.down {
-    border-top-right-radius: 1em;
-    border-bottom-right-radius: 1em;
+    border-start-end-radius: 1em;
+    border-end-end-radius: 1em;
 }
 
 .comments-navigator .rewind:hover {
@@ -40,9 +41,9 @@
 }
 
 .comments-navigator .rewind + .counter {
-    padding-left: .4rem;
+    padding-inline-start: .4rem;
 }
 
 .comments-navigator .counter:has(+ .rewind) {
-    padding-right: .3rem;
+    padding-inline-end: .3rem;
 }

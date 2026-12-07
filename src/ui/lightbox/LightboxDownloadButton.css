@@ -1,5 +1,6 @@
 .lightbox-download {
-    padding: 1px 0 1px 10px;
+    padding-block: 1px;
+    padding-inline: 10px 0;
     position: relative;
-    left: -.25em;
+    inset-inline-start: -.25em;
 }

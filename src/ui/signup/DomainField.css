@@ -15,12 +15,12 @@
 
 .domain-field .suffix {
     flex: none;
-    margin-left: .2em;
+    margin-inline-start: .2em;
 }
 
-.domain-field BUTTON {
+.domain-auto {
     position: absolute;
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
     font-family: var(--bs-body-font-family);
 }

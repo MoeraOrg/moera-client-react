@@ -3,6 +3,6 @@
 }
 
 .search-attachments .icon {
-    margin-right: .25rem;
+    margin-inline-end: .25rem;
     vertical-align: -.25em;
 }

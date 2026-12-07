@@ -7,8 +7,7 @@
 .block-dialog .unblock-days .rw-widget-picker {
     width: 7em;
     min-height: unset;
-    margin-left: .5em;
-    margin-right: .5em;
+    margin-inline: .5em;
     position: relative;
     top: -.25em;
 }

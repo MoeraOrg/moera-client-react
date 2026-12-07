@@ -77,6 +77,16 @@ declare module '*.css' {
 declare module '*.scss' {
 }
 
+declare module "*.scss?ltr" {
+    const href: string;
+    export default href;
+}
+
+declare module "*.scss?rtl" {
+    const href: string;
+    export default href;
+}
+
 declare module '*.module.css' {
   const classes: { readonly [key: string]: string };
   export default classes;

@@ -34,7 +34,9 @@ export default function Sandwich() {
                 cancel();
                 return;
             }
-            if (first && ix > EDGE_HOTZONE && !open) {
+            const rtl = document.documentElement.dir === "rtl";
+            const distanceFromStart = rtl ? window.innerWidth - ix : ix;
+            if (first && distanceFromStart > EDGE_HOTZONE && !open) {
                 cancel();
                 return;
             }
@@ -43,11 +45,12 @@ export default function Sandwich() {
                 return;
             }
             if (last) {
-                if (!open && mx >= GESTURE_DISTANCE) {
+                const moveTowardEnd = rtl ? -mx : mx;
+                if (!open && moveTowardEnd >= GESTURE_DISTANCE) {
                     setOpen(true);
                     return;
                 }
-                if (open && mx <= -GESTURE_DISTANCE) {
+                if (open && moveTowardEnd <= -GESTURE_DISTANCE) {
                     setOpen(false);
                 }
             }

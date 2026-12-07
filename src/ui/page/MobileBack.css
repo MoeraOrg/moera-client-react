@@ -32,7 +32,7 @@
     border: none;
     background-color: transparent;
     padding: 0;
-    margin-right: .25rem;
+    margin-inline-end: .25rem;
     width: 2.5rem;
 }
 

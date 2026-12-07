@@ -14,7 +14,7 @@
 }
 
 #comment-compose .content {
-    margin-left: .75rem;
+    margin-inline-start: .75rem;
     margin-bottom: .5rem;
     flex: 1 1 0;
     max-width: calc(100% - 32px - 1.25rem);
@@ -44,8 +44,7 @@
 @media only screen and (--mobile) {
     #comment-compose DIV.link-preview {
         width: calc(99.6vw - 5rem);
-        margin-left: -.5rem;
-        margin-right: -.5rem;
+        margin-inline: -.5rem;
     }
 }
 

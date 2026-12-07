@@ -17,8 +17,7 @@
 
 @media only screen and (--desktop) {
     .comment-button, A.comment-button {
-        margin-left: -.25rem;
-        margin-right: .55rem;
+        margin-inline: -.25rem .55rem;
     }
 
     .comment-button.invisible, A.comment-button.invisible {
@@ -26,7 +25,7 @@
     }
 
     .comment-button .caption, A.comment-button .caption {
-        margin-left: .25rem;
+        margin-inline-start: .25rem;
     }
 }
 

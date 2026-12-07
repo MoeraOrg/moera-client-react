@@ -1,5 +1,5 @@
 .token-info {
-    padding-left: .5rem;
+    padding-inline-start: .5rem;
     border-radius: .5rem;
 }
 
@@ -16,7 +16,7 @@
     padding-top: .1em;
     padding-bottom: .25em;
     min-width: 7rem;
-    text-align: left;
+    text-align: start;
 }
 
 .token-info .btn-link:focus:not(:focus-visible) {
@@ -31,7 +31,7 @@
 .token-info .token-button {
     font-size: 80%;
     padding: .25em .35em;
-    margin-right: .25em;
+    margin-inline-end: .25em;
     vertical-align: .1em;
 }
 
@@ -40,16 +40,17 @@
 }
 
 .token-info .details {
-    margin: .25em 0 .5em 1em;
+    margin-block: .25em .5em;
+    margin-inline: 1em 0;
 }
 
 .token-info .details .item {
     display: inline-block;
-    margin-right: 2em;
+    margin-inline-end: 2em;
 }
 
 .token-info .details .item EM {
     font-weight: bold;
     font-style: normal;
-    margin-right: .5em;
+    margin-inline-end: .5em;
 }

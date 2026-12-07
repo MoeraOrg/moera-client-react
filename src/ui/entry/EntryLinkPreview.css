@@ -14,7 +14,7 @@ DIV.link-preview {
     :is(A, DIV).link-preview {
         display: inline-flex;
         width: calc(50% - .25rem);
-        margin-right: .25rem;
+        margin-inline-end: .25rem;
     }
 }
 
@@ -25,14 +25,12 @@ DIV.link-preview {
 
     A.link-preview {
         width: 99.6vw;
-        margin-left: -1rem;
-        margin-right: -1rem;
+        margin-inline: -1rem;
     }
 
     DIV.link-preview {
         width: calc(99.6vw - 2rem);
-        margin-left: -.5rem;
-        margin-right: -.5rem;
+        margin-inline: -.5rem;
     }
 }
 
@@ -81,8 +79,7 @@ A.link-preview:hover {
 }
 
 .link-preview .site .bullet {
-    margin-left: .25em;
-    margin-right: .25em;
+    margin-inline: .25em;
 }
 
 .link-preview .control-button {
@@ -106,7 +103,7 @@ A.link-preview:hover {
 }
 
 .link-preview .control-button.edit {
-    right: 2rem;
+    inset-inline-end: 2rem;
     top: -.25rem;
 }
 
@@ -115,7 +112,7 @@ A.link-preview:hover {
 }
 
 .link-preview .control-button.delete {
-    right: -.1rem;
+    inset-inline-end: -.1rem;
     top: -.25rem;
 }
 

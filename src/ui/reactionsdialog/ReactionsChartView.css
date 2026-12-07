@@ -14,7 +14,7 @@
 
 .reactions-dialog .items.chart .caption .total {
     grid-area: total;
-    text-align: right;
+    text-align: end;
 }
 
 .reactions-dialog .items.chart .item {
@@ -37,7 +37,7 @@
 
 .reactions-dialog .items.chart .item .total {
     grid-area: total;
-    text-align: right;
+    text-align: end;
 }
 
 .reactions-dialog .items.chart .item .bar {

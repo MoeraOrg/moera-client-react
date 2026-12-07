@@ -4,7 +4,7 @@
 
 .comment-dialog .owner-line .avatar-field {
     display: inline-block;
-    margin-right: .25rem;
+    margin-inline-end: .25rem;
 }
 
 .comment-dialog .rich-text-editor-image-list {

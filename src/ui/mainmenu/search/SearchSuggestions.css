@@ -13,13 +13,13 @@
 
 @media only screen and (--mobile) {
     .search-suggestions.name-select {
-        left: .5rem;
+        inset-inline-start: .5rem;
     }
 }
 
 @media only screen and (--desktop) {
     .search-suggestions.name-select {
-        left: calc((100vw - 30rem) / 2);
+        inset-inline-start: calc((100vw - 30rem) / 2);
     }
 }
 

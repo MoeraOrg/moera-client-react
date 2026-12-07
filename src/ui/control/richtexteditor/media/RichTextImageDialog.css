@@ -9,7 +9,7 @@
 
 .rich-text-image-dialog-size .number-control {
     width: 7em;
-    margin-right: 1em;
+    margin-inline-end: 1em;
 }
 
 .rich-text-image-dialog-size .number-control .rw-widget-picker {

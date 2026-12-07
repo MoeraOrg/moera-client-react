@@ -1,7 +1,6 @@
 A.posting-source {
     color: var(--bs-gray-500);
-    margin-left: -.1em;
-    margin-right: .3em;
+    margin-inline: -.1em .3em;
     position: relative;
     top: -.1em;
 }

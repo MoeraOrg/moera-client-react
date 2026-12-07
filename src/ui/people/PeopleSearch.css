@@ -13,7 +13,7 @@
 .people-panel SEARCH .cancel {
     position: absolute;
     top: .4em;
-    right: .1em;
+    inset-inline-end: .1em;
     z-index: var(--zindex-input-overlay);
     background-color: transparent;
     border: 0;

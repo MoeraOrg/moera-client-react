@@ -19,7 +19,7 @@
 
     #main-menu #logo {
         grid-column: 2;
-        padding-left: .25rem;
+        padding-inline-start: .25rem;
         padding-top: .1rem;
     }
 

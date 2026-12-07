@@ -30,7 +30,7 @@
 
 .formatting-menu-item .hotkey {
     grid-column: 3;
-    text-align: right;
+    text-align: end;
 }
 
 .formatting-menu-item.engaged {

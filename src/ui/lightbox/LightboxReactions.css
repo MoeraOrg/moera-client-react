@@ -1,7 +1,7 @@
 .lightbox-reactions {
     position: absolute;
-    top: var(--lightbox-toolbar-size);
-    width: max-content;
+    inset-block-start: var(--lightbox-toolbar-size);
+    inline-size: max-content;
 }
 
 .lightbox-outer.transparent .lightbox-reactions {
@@ -17,8 +17,8 @@
     opacity: .7;
     background-color: transparent;
     border: 0;
-    width: 2rem;
-    height: 2rem;
+    inline-size: 2rem;
+    block-size: 2rem;
     padding: 0;
     line-height: 1;
 }
@@ -37,61 +37,61 @@
 
 .lightbox-reactions .reactions :is(.positive, .negative) {
     position: absolute;
-    top: 0;
-    margin-right: 0;
+    inset-block-start: 0;
+    margin-inline-end: 0;
 }
 
 @media only screen and (--desktop) {
     .lightbox-reactions {
-        right: 1rem;
+        inset-inline-end: 1rem;
     }
 
     .lightbox-reaction-button {
-        right: 0;
+        inset-inline-end: 0;
         font-size: 120%;
     }
 
     .lightbox-reaction-button.positive {
-        top: 1.9rem;
+        inset-block-start: 1.9rem;
     }
 
     .lightbox-reaction-button.negative {
-        top: 4.9rem;
+        inset-block-start: 4.9rem;
     }
 
     .lightbox-reactions .reactions .positive {
-        right: -.75rem;
+        inset-inline-end: -.75rem;
     }
 
     .lightbox-reactions .reactions .negative {
-        top: 6.9rem;
-        right: -.75rem;
+        inset-block-start: 6.9rem;
+        inset-inline-end: -.75rem;
     }
 }
 
 @media only screen and (--mobile) {
     .lightbox-reactions {
-        left: 0;
-        width: 100%;
+        inset-inline-start: 0;
+        inline-size: 100%;
     }
 
     .lightbox-reaction-button {
-        top: -.1rem;
+        inset-block-start: -.1rem;
     }
 
     .lightbox-reaction-button.positive {
-        right: calc(50vw + .5rem);
+        inset-inline-end: calc(50vw + .5rem);
     }
 
     .lightbox-reaction-button.negative {
-        left: calc(50vw + .5rem);
+        inset-inline-start: calc(50vw + .5rem);
     }
 
     .lightbox-reactions .reactions .positive {
-        right: calc(50vw + 2.5rem);
+        inset-inline-end: calc(50vw + 2.5rem);
     }
 
     .lightbox-reactions .reactions .negative {
-        left: calc(50vw + 2.5rem);
+        inset-inline-start: calc(50vw + 2.5rem);
     }
 }

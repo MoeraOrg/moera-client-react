@@ -62,13 +62,13 @@
 
 .posting > .menu {
     top: 1.2rem;
-    right: 1.2rem;
+    inset-inline-end: 1.2rem;
 }
 
 @media only screen and (--mobile) {
     .posting > .menu {
         top: .5rem;
-        right: .5rem;
+        inset-inline-end: .5rem;
     }
 }
 

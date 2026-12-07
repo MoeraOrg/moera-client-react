@@ -1,6 +1,7 @@
 // Based on react-image-lightbox 5.1.4 by Chris Fritz (MIT License).
 
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useElementSize, useManagedTimeout, useParent, useWindowSize } from "ui/hook";
 import { type LightboxChangeZoomOptions, LightboxContext } from "ui/lightbox/lightbox-context";
@@ -36,6 +37,9 @@ export default function Lightbox({
     mainSrc, prevSrc, nextSrc, autoPlay, statusText, toolbarButtons, controls, caption, zIndex, onMovePrev, onMoveNext
 }: LightboxProps) {
     const {hide} = useParent();
+    const {i18n} = useTranslation();
+    const dir = i18n.dir();
+    const inlineDirection = dir === "rtl" ? -1 : 1;
 
     // Lightbox is closing
     // When Lightbox is mounted, it opens with the reverse of the closing animation.
@@ -226,6 +230,7 @@ export default function Lightbox({
             value={{animating, boxSize, dyed, zoomLevel, changeZoom, setDyed, toggleDyed}}
         >
             <LightboxWindow
+                dir={dir}
                 hasNext={!!nextSrc}
                 hasPrev={!!prevSrc}
                 isClosing={isClosing}
@@ -256,7 +261,7 @@ export default function Lightbox({
                         imageInfo={nextImageInfo}
                         section="next"
                         transforms={{
-                            x: boxSize.width
+                            x: inlineDirection * boxSize.width
                         }}
                         key={`${nextSrc.url}i${keyCounter + 1}`}
                     />
@@ -281,7 +286,7 @@ export default function Lightbox({
                         imageInfo={prevImageInfo}
                         section="prev"
                         transforms={{
-                            x: -1 * boxSize.width
+                            x: -inlineDirection * boxSize.width
                         }}
                         key={`${prevSrc.url}i${keyCounter - 1}`}
                     />

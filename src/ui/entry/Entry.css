@@ -24,8 +24,8 @@
 .entry > .content .read-more {
     width: 100%;
     font-size: var(--posting-font-magnitude);
-    text-align: left;
-    padding-left: 0;
+    text-align: start;
+    padding-inline-start: 0;
     padding-top: 0;
 }
 
@@ -75,12 +75,12 @@
 
 @media only screen and (--desktop) {
     .float-text-start {
-        float: left;
+        float: inline-start;
         margin-inline-end: .5rem;
     }
 
     .float-text-end {
-        float: right;
+        float: inline-end;
         margin-inline-start: .5rem;
     }
 }

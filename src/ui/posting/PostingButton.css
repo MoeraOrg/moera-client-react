@@ -16,12 +16,11 @@
 @media only screen and (--desktop) {
     .posting-button, A.posting-button {
         padding: .25rem 1rem;
-        margin-left: -.75rem;
-        margin-right: 1.5rem;
+        margin-inline: -.75rem 1.5rem;
     }
 
     .posting-button:last-child, A.posting-button:last-child {
-        margin-right: -.75rem;
+        margin-inline-end: -.75rem;
     }
 
     .posting-button.invisible, A.posting-button.invisible {
@@ -44,7 +43,7 @@
 }
 
 .posting-button .caption {
-    margin-left: .4rem;
+    margin-inline-start: .4rem;
     font-weight: 600;
     font-size: 1rem;
 }

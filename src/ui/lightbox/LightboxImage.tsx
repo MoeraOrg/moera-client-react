@@ -26,7 +26,7 @@ interface Props {
 
 export default function LightboxImage({imageInfo, className, transforms, onClick}: Props) {
     const {animating, boxSize, zoomLevel, changeZoom} = useLightbox();
-    const {resetWheelScroll} = useLightboxWindow();
+    const {dir, resetWheelScroll} = useLightboxWindow();
     const {t} = useTranslation();
 
     const handleDoubleClick = (event: React.MouseEvent<HTMLImageElement>): void => {
@@ -65,7 +65,7 @@ export default function LightboxImage({imageInfo, className, transforms, onClick
             width: imageInfo?.width ?? boxSize.width,
             targetWidth: imageInfo?.targetWidth ?? boxSize.width,
             ...transforms
-        })
+        }, dir === "rtl")
     };
 
     if (zoomLevel > MIN_ZOOM_LEVEL) {
@@ -115,10 +115,11 @@ interface TransformInput {
     zoom?: number;
 }
 
-function getTransform({x = 0, y = 0, zoom = 1, width, targetWidth}: TransformInput): CSSProperties {
+function getTransform({x = 0, y = 0, zoom = 1, width, targetWidth}: TransformInput, rtl: boolean): CSSProperties {
     let nextX = x;
     if (width > window.innerWidth) {
-        nextX += (window.innerWidth - width) / 2;
+        // Auto margins let an oversized image overflow toward the inline end.
+        nextX += ((width - window.innerWidth) / 2) * (rtl ? 1 : -1);
     }
     const scaleFactor = zoom * (targetWidth / width);
 

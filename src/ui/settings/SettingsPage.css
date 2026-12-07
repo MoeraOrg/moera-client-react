@@ -1,6 +1,7 @@
 .settings-notebook {
     background-color: white;
-    margin: 1rem 1rem 1rem 0;
+    margin-block: 1rem;
+    margin-inline: 0 1rem;
     padding: 1.5rem;
     border-radius: 1rem;
     display: grid;
@@ -40,13 +41,13 @@
     }
 
     .settings-notebook.menu-side {
-        left: 0;
-        transition: left .15s ease-in-out;
+        inset-inline-start: 0;
+        transition: inset-inline-start .15s ease-in-out;
     }
 
     .settings-notebook.sheet-side {
-        left: -100vw;
-        transition: left .15s ease-in-out;
+        inset-inline-start: -100vw;
+        transition: inset-inline-start .15s ease-in-out;
     }
 
     .settings-notebook .settings-left {
@@ -67,7 +68,7 @@
             " sheet"   1fr
             " buttons" 3.875rem
             / auto;
-        padding-right: 1rem;
+        padding-inline-end: 1rem;
         padding-bottom: 1rem;
     }
 }
@@ -88,7 +89,7 @@
 @media only screen and (--mobile) {
     .settings-notebook #build-number {
         align-self: center;
-        margin-left: 1rem;
+        margin-inline-start: 1rem;
     }
 }
 
@@ -104,5 +105,5 @@
 }
 
 .settings-notebook .form-check {
-    padding-left: 1.75em;
+    padding-inline-start: 1.75em;
 }

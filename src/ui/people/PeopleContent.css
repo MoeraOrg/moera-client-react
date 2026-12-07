@@ -1,8 +1,8 @@
 .people-content {
     display: flow-root;
     background-color: white;
-    border-bottom-left-radius: 1rem;
-    border-bottom-right-radius: 1rem;
+    border-end-start-radius: 1rem;
+    border-end-end-radius: 1rem;
     padding: .5rem 1rem 1rem;
     min-height: 25vh;
 }

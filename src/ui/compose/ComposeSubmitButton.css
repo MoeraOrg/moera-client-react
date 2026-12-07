@@ -5,6 +5,6 @@
 
 .btn.submit-menu-button {
     flex: none;
-    border-top-right-radius: var(--bs-btn-border-radius) !important;
-    border-bottom-right-radius: var(--bs-btn-border-radius) !important;
+    border-start-end-radius: var(--bs-btn-border-radius) !important;
+    border-end-end-radius: var(--bs-btn-border-radius) !important;
 }

@@ -1,10 +1,10 @@
 .posting > .owner-line .visibility {
     color: var(--bs-gray-500);
-    padding-left: .4rem;
+    padding-inline-start: .4rem;
 }
 
 .posting > .owner-line .visibility .principal {
-    padding-left: .4rem;
+    padding-inline-start: .4rem;
 }
 
 .posting > .owner-line .visibility .principal svg {
@@ -12,7 +12,7 @@
 }
 
 .posting > .owner-line .visibility .principal-select .principal {
-    padding-left: .1rem;
+    padding-inline-start: .1rem;
 }
 
 .posting > .owner-line .visibility .principal-select .principal svg {

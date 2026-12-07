@@ -1,7 +1,7 @@
 .entry > .menu, .entry .posting-buttons > .menu.posting-menu {
     position: absolute;
     top: -.2rem;
-    right: .4rem;
+    inset-inline-end: .4rem;
     background-color: transparent;
     border: 0;
     font-size: 1.1rem;

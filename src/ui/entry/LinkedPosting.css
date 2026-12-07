@@ -11,14 +11,14 @@
     .comment .linked-posting {
         display: inline-block;
         width: calc(50% - .25rem);
-        margin-right: .25rem;
+        margin-inline-end: .25rem;
         vertical-align: top;
     }
 }
 
 .linked-posting .delete-button {
     position: absolute;
-    right: .5rem;
+    inset-inline-end: .5rem;
     top: .5rem;
     color: var(--bs-gray-500);
     height: 1.5rem;

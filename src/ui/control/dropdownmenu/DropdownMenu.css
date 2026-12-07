@@ -2,6 +2,7 @@
     pointer-events: none;
     margin: unset;
     line-height: var(--bs-body-line-height);
+    text-align: start;
 }
 
 .dropdown-menu.show {

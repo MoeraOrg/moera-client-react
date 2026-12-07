@@ -9,14 +9,13 @@
 .bell-button .count {
     position: absolute;
     top: -.2rem;
-    right: 0;
+    inset-inline-end: 0;
     background-color: var(--bs-danger);
     border-radius: .25rem;
     color: white;
     font-weight: bold;
     font-size: .7rem;
-    padding-left: .2rem;
-    padding-right: .2rem;
+    padding-inline: .2rem;
 }
 
 SPAN.active .bell-button {

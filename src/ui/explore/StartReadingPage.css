@@ -21,7 +21,7 @@
     height: 1.95rem;
     display: grid;
     place-items: center;
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
 
     --bs-btn-color: white;
     --bs-btn-bg: var(--bs-primary);

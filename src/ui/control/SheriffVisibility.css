@@ -1,6 +1,6 @@
 .sheriff-visibility {
     color: var(--bs-red);
     font-size: 90%;
-    margin-right: .5em;
+    margin-inline-end: .5em;
     vertical-align: .1em;
 }

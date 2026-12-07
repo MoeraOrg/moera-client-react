@@ -32,7 +32,7 @@
 
 .node-card .avatar-link {
     flex: none;
-    margin-right: 1.7rem;
+    margin-inline-end: 1.7rem;
 }
 
 .node-card .body {
@@ -55,7 +55,7 @@
 
 .node-card .gender {
     font-style: italic;
-    margin-left: .5em;
+    margin-inline-start: .5em;
 }
 
 .node-card .name {
@@ -71,7 +71,7 @@
 
 .node-card .source-uri svg {
     color: var(--bs-gray-600);
-    margin-right: .5em;
+    margin-inline-end: .5em;
     vertical-align: -.25em;
 }
 
@@ -89,7 +89,7 @@
 
 .node-card .counter {
     display: inline-block;
-    margin-right: 1.14rem;
+    margin-inline-end: 1.14rem;
     font-size: .86rem;
     line-height: 133%;
     color: var(--bs-gray-800);

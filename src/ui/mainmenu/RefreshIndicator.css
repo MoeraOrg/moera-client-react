@@ -1,6 +1,7 @@
 .refresh-indicator {
     display: flex;
     position: fixed;
+    inset-inline-start: 0;
     visibility: hidden;
     height: 3px;
     width: 0;
@@ -22,4 +23,8 @@
     flex: none;
     width: 1rem;
     background-image: linear-gradient(to right, var(--bs-orange), transparent);
+}
+
+.refresh-indicator:dir(rtl) .tail {
+    background-image: linear-gradient(to left, var(--bs-orange), transparent);
 }

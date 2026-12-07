@@ -40,7 +40,7 @@
 
 .avatar-selector .item .menu {
     position: absolute;
-    right: .25rem;
+    inset-inline-end: .25rem;
     top: .25rem;
     background-color: white;
     color: var(--bs-gray-600);

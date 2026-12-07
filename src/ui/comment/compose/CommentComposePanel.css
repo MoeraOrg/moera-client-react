@@ -6,7 +6,7 @@
 
 @media only screen and (--mobile) {
     .comment-compose-panel {
-        margin-left: -3.25rem;
+        margin-inline-start: -3.25rem;
     }
 }
 

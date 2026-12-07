@@ -24,7 +24,7 @@
 }
 
 #main-menu-sidebar .nav-link .icon {
-    margin-right: .5rem;
+    margin-inline-end: .5rem;
 }
 
 #main-menu-sidebar .nav-link .badge {

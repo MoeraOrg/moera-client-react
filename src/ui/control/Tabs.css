@@ -78,20 +78,20 @@
 }
 
 :is(.nav.nav-tabs, .nav.nav-pills) .nav-link .icon {
-    margin-right: .35em;
+    margin-inline-end: .35em;
     vertical-align: -.35em;
 }
 
 :is(.nav.nav-tabs, .nav.nav-pills) .nav-link .badge {
     background-color: var(--bs-gray-100);
     color: var(--bs-gray-600);
-    margin-left: .75em;
+    margin-inline-start: .75em;
     vertical-align: .075em;
 }
 
 .nav.nav-tabs .nav-link.active.add-tab {
     cursor: pointer;
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
     padding-bottom: .4rem;
     color: var(--bs-nav-link-color);
 }

@@ -56,7 +56,7 @@
 .visual-text-area .block-border::before {
     position: absolute;
     top: -.75em;
-    left: 1.5em;
+    inset-inline-start: 1.5em;
     background-color: var(--bb-color);
     color: white;
     text-transform: lowercase;
@@ -89,16 +89,16 @@
 
 .visual-text-area DIV.list-item {
     position: relative;
-    padding-left: 1.5rem;
+    padding-inline-start: 1.5rem;
 }
 
 .visual-text-area DIV.list-item::before {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
 }
 
 .visual-text-area DIV.ol-1 {
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
     counter-increment: list-counter-1;
     counter-reset: list-counter-2 list-counter-3 list-counter-4 list-counter-5;
 }
@@ -108,7 +108,7 @@
 }
 
 .visual-text-area DIV.ol-2 {
-    margin-left: 2rem;
+    margin-inline-start: 2rem;
     counter-increment: list-counter-2;
     counter-reset: list-counter-3 list-counter-4 list-counter-5;
 }
@@ -118,7 +118,7 @@
 }
 
 .visual-text-area DIV.ol-3 {
-    margin-left: 3rem;
+    margin-inline-start: 3rem;
     counter-increment: list-counter-3;
     counter-reset: list-counter-4 list-counter-5;
 }
@@ -128,7 +128,7 @@
 }
 
 .visual-text-area DIV.ol-4 {
-    margin-left: 4rem;
+    margin-inline-start: 4rem;
     counter-increment: list-counter-4;
     counter-reset: list-counter-5;
 }
@@ -138,7 +138,7 @@
 }
 
 .visual-text-area DIV.ol-5 {
-    margin-left: 5rem;
+    margin-inline-start: 5rem;
     counter-increment: list-counter-5;
 }
 
@@ -147,7 +147,7 @@
 }
 
 .visual-text-area DIV.ul-1 {
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
     counter-reset: list-counter-1 list-counter-2 list-counter-3 list-counter-4 list-counter-5;
 }
 
@@ -158,7 +158,7 @@
 }
 
 .visual-text-area DIV.ul-2 {
-    margin-left: 2rem;
+    margin-inline-start: 2rem;
     counter-reset: list-counter-2 list-counter-3 list-counter-4 list-counter-5;
 }
 
@@ -169,7 +169,7 @@
 }
 
 .visual-text-area DIV.ul-3 {
-    margin-left: 3rem;
+    margin-inline-start: 3rem;
     counter-reset: list-counter-3 list-counter-4 list-counter-5;
 }
 
@@ -180,7 +180,7 @@
 }
 
 .visual-text-area DIV.ul-4 {
-    margin-left: 4rem;
+    margin-inline-start: 4rem;
     counter-reset: list-counter-4 list-counter-5;
 }
 
@@ -191,7 +191,7 @@
 }
 
 .visual-text-area DIV.ul-5 {
-    margin-left: 5rem;
+    margin-inline-start: 5rem;
     counter-reset: list-counter-5;
 }
 

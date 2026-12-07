@@ -1,5 +1,5 @@
 #comments {
-    padding-left: .25rem;
+    padding-inline-start: .25rem;
 }
 
 #comments.disabled {

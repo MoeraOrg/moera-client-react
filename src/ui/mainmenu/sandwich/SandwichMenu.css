@@ -8,7 +8,8 @@
 }
 
 .sandwich-menu .profile {
-    padding: .5rem 1.5rem .5rem 1rem;
+    padding-block: .5rem;
+    padding-inline: 1rem 1.5rem;
     display: grid;
     grid-template:
         " avatar      full-name" min-content
@@ -40,7 +41,8 @@
 }
 
 .sandwich-menu .item {
-    padding: 1rem 1.5rem 1rem 1rem;
+    padding-block: 1rem;
+    padding-inline: 1rem 1.5rem;
     height: 3.5rem;
     display: flex;
     gap: .75rem;

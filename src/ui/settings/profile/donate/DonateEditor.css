@@ -1,6 +1,6 @@
 .donate-editor :is(.fundraiser, .new-fundraiser), .fundraiser-overlay {
     border-radius: 1em;
-    margin-right: .5em;
+    margin-inline-end: .5em;
     margin-bottom: .25em;
 }
 
@@ -13,6 +13,6 @@
 }
 
 .donate-editor .new-fundraiser .icon {
-    margin-right: .5em;
+    margin-inline-end: .5em;
     vertical-align: -.15em;
 }

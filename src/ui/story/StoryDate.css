@@ -10,7 +10,7 @@
     color: white;
     font-size: 105%;
     font-weight: 600;
-    margin-left: 1em;
+    margin-inline-start: 1em;
     white-space: nowrap;
     padding: .2em .75em;
 }

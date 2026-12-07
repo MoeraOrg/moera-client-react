@@ -74,7 +74,7 @@ export default function DomainField({
     return (
         <FormGroup title={title} name={name} groupClassName="position-relative">
             <>
-                <div className={cx("domain-field", {"is-invalid": showWrong && touched && error})}>
+                <div className={cx("domain-field", {"is-invalid": showWrong && touched && error})} dir="ltr">
                     {autoDomainValue ?
                         value && <div className="hostname">{value}</div>
                     :
@@ -91,10 +91,10 @@ export default function DomainField({
                         />
                     }
                     <div className="suffix">{suffix}</div>
-                    <Button variant="tool" size="sm" onClick={onAutoClick}>
-                        {autoDomainValue ? t("change") : t("auto")}
-                    </Button>
                 </div>
+                <Button variant="tool" size="sm" className="domain-auto" onClick={onAutoClick}>
+                    {autoDomainValue ? t("change") : t("auto")}
+                </Button>
                 {showError && touched && <FieldError error={error}/>}
             </>
         </FormGroup>

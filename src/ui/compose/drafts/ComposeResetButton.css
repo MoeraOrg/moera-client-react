@@ -1,7 +1,7 @@
 .btn-tool.reset-button {
     display: flex;
     gap: .25rem;
-    margin-right: .25rem;
+    margin-inline-end: .25rem;
     padding: .3rem .4rem;
 
     --bs-btn-hover-color: white;

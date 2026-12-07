@@ -43,6 +43,7 @@ interface PinchPointer {
 export type MoveDirection = "next" | "prev";
 
 interface Props {
+    dir: "ltr" | "rtl";
     hasNext: boolean;
     hasPrev: boolean;
     isClosing: boolean;
@@ -80,6 +81,7 @@ function exceedsTapTolerance(dx: number, dy: number): boolean {
 }
 
 export default function LightboxWindow({
+    dir,
     hasNext,
     hasPrev,
     isClosing,
@@ -97,6 +99,10 @@ export default function LightboxWindow({
 }: Props) {
     const {t} = useTranslation();
     const {animating, boxSize, dyed, zoomLevel, changeZoom, toggleDyed} = useLightbox();
+    const rtl = dir === "rtl";
+    const leftNeighbor = rtl ? "next" : "prev";
+    const rightNeighbor = rtl ? "prev" : "next";
+    const hasNeighbor = {prev: hasPrev, next: hasNext};
 
     const currentActionRef = useRef(ACTION_NONE);
     const pointerListRef = useRef<InputPointer[]>([]);
@@ -183,8 +189,8 @@ export default function LightboxWindow({
         if (animating) {
             return;
         }
-        const minX = hasNext ? -boxSize.width : 0;
-        const maxX = hasPrev ? boxSize.width : 0;
+        const minX = hasNeighbor[rightNeighbor] ? -boxSize.width : 0;
+        const maxX = hasNeighbor[leftNeighbor] ? boxSize.width : 0;
         setSwipeOffsetX(Math.max(minX, Math.min(maxX, dx)));
     };
 
@@ -210,10 +216,13 @@ export default function LightboxWindow({
                 event.stopPropagation();
             }
             const minDistance = Math.min(MIN_SWIPE_DISTANCE, boxSize.width / 4);
-            const hasNeighbor = (dx < 0 && hasNext) || (dx > 0 && hasPrev);
-            if (!animating && hasNeighbor && Math.abs(dx) >= minDistance && Math.abs(dx) >= Math.abs(dy) * 1.5) {
+            const direction = dx < 0 ? rightNeighbor : leftNeighbor;
+            if (
+                !animating && dx !== 0 && hasNeighbor[direction]
+                && Math.abs(dx) >= minDistance && Math.abs(dx) >= Math.abs(dy) * 1.5
+            ) {
                 event.preventDefault();
-                requestMove(dx < 0 ? "next" : "prev");
+                requestMove(direction);
                 return;
             }
         }
@@ -533,26 +542,11 @@ export default function LightboxWindow({
         }
         lastKeyDownTimeRef.current = currentTime;
 
-        switch (event.key) {
-            case "ArrowLeft":
-                if (!hasPrev) {
-                    return;
-                }
-
-                event.preventDefault();
-                keyPressedRef.current = true;
-                requestMove("prev");
-                break;
-            case "ArrowRight":
-                if (!hasNext) {
-                    return;
-                }
-
-                event.preventDefault();
-                keyPressedRef.current = true;
-                requestMove("next");
-                break;
-            default:
+        const direction = event.key === "ArrowLeft" ? leftNeighbor : rightNeighbor;
+        if (hasNeighbor[direction]) {
+            event.preventDefault();
+            keyPressedRef.current = true;
+            requestMove(direction);
         }
     });
 
@@ -585,12 +579,12 @@ export default function LightboxWindow({
             scrollXRef.current += event.deltaX;
 
             const bigLeapX = xThreshold / 2;
-            if ((scrollXRef.current >= xThreshold || event.deltaX >= bigLeapX) && hasNext) {
-                requestMove("next");
+            if ((scrollXRef.current >= xThreshold || event.deltaX >= bigLeapX) && hasNeighbor[rightNeighbor]) {
+                requestMove(rightNeighbor);
                 actionDelay = imageMoveDelay;
                 resetWheelScroll();
-            } else if ((scrollXRef.current <= -1 * xThreshold || event.deltaX <= -1 * bigLeapX) && hasPrev) {
-                requestMove("prev");
+            } else if ((scrollXRef.current <= -1 * xThreshold || event.deltaX <= -1 * bigLeapX) && hasNeighbor[leftNeighbor]) {
+                requestMove(leftNeighbor);
                 actionDelay = imageMoveDelay;
                 resetWheelScroll();
             }
@@ -602,9 +596,10 @@ export default function LightboxWindow({
     };
 
     return ReactDOM.createPortal(
-        <LightboxWindowContext.Provider value={{swipeOffsetX, resetWheelScroll}}>
+        <LightboxWindowContext.Provider value={{dir, swipeOffsetX, resetWheelScroll}}>
             <div
                 role="dialog"
+                dir={dir}
                 aria-modal="true"
                 aria-label={t("lightbox")}
                 className={cx("lightbox-outer", "lightbox-outer-animating", {
@@ -630,7 +625,7 @@ export default function LightboxWindow({
                         className="lightbox-nav-button-prev"
                         key="prev"
                         title={t("previous-image")}
-                        icon={msChevronLeft}
+                        icon={rtl ? msChevronRight : msChevronLeft}
                         onClick={event => handleNavClick(event, "prev")}
                         onPointerDown={handlePointerDown}
                     />
@@ -641,7 +636,7 @@ export default function LightboxWindow({
                         className="lightbox-nav-button-next"
                         key="next"
                         title={t("next-image")}
-                        icon={msChevronRight}
+                        icon={rtl ? msChevronLeft : msChevronRight}
                         onClick={event => handleNavClick(event, "next")}
                         onPointerDown={handlePointerDown}
                     />

@@ -1,7 +1,7 @@
 .feed-top-box {
     position: fixed;
     z-index: var(--zindex-feed-top-button);
-    left: 0;
+    inset-inline-start: 0;
     width: 100%;
     display: block;
     text-align: center;
@@ -12,7 +12,8 @@
     background-color: var(--brand-50);
     color: var(--bs-primary);
     display: inline-block;
-    padding: .15rem .8rem .4rem .5rem;
+    padding-block: .15rem .4rem;
+    padding-inline: .5rem .8rem;
     border-radius: 1em;
     box-shadow: 0 4px 12px 0 rgb(0 0 0 / 16%);
     cursor: pointer;
@@ -43,7 +44,8 @@
     background-color: var(--bs-primary);
     color: white;
     font-weight: bold;
-    padding: .15em .35em .15em .3em;
+    padding-block: .15em;
+    padding-inline: .3em .35em;
     border-radius: .3em;
-    margin-left: .5em;
+    margin-inline-start: .5em;
 }

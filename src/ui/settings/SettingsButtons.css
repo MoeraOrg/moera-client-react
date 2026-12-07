@@ -1,17 +1,17 @@
 .settings-buttons {
     grid-area: buttons;
-    text-align: right;
+    text-align: end;
     padding-top: 1.5rem;
 }
 
 .settings-buttons BUTTON {
-    margin-left: 1em;
+    margin-inline-start: 1em;
     width: 8rem;
 }
 
 @media only screen and (--mobile) {
     .settings-buttons BUTTON {
-        margin-left: 1em;
+        margin-inline-start: 1em;
         width: 9.4rem;
     }
 }

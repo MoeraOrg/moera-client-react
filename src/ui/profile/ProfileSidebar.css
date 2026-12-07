@@ -36,7 +36,7 @@
 }
 
 #profile-sidebar .subscribe-button .menu {
-    padding-right: 0;
+    padding-inline-end: 0;
 }
 
 #profile-sidebar .management-menu {
@@ -44,7 +44,7 @@
 }
 
 #profile-sidebar .management-menu .menu {
-    padding-right: 0;
+    padding-inline-end: 0;
 }
 
 #profile-sidebar .full-name {
@@ -73,7 +73,7 @@
 
 #profile-sidebar .source-uri svg {
     color: var(--bs-gray-600);
-    margin-right: .5em;
+    margin-inline-end: .5em;
     vertical-align: -.3em;
 }
 
@@ -90,7 +90,7 @@
 #profile-sidebar .counter {
     display: inline-block;
     width: 4.75rem;
-    margin-right: .8rem;
+    margin-inline-end: .8rem;
     font-size: .88rem;
     line-height: 143%;
     color: var(--bs-gray-900);

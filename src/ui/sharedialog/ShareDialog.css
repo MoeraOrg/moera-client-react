@@ -9,7 +9,7 @@
 .share-dialog .link INPUT {
     flex: auto;
     min-width: 0;
-    margin-right: .5em;
+    margin-inline-end: .5em;
 }
 
 .share-dialog .link BUTTON {
@@ -26,6 +26,6 @@
 
 .share-dialog .social BUTTON {
     display: inline-block;
-    margin-right: .5em;
+    margin-inline-end: .5em;
     margin-bottom: .5em;
 }

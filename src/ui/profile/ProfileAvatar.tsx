@@ -39,7 +39,7 @@ export default function ProfileAvatar({avatar, ownerName, size}: Props) {
         <Wrapper className={cx({"profile-avatar": newAvatar})}>
             <Avatar avatar={avatar} ownerName={ownerName} size={size}/>
             {newAvatar &&
-                <Button variant="primary" size="sm" style={{left: (0.7 * size) + "px"}} onClick={onNew}>
+                <Button variant="primary" size="sm" style={{insetInlineStart: 0.7 * size}} onClick={onNew}>
                     {t("add-avatar")}
                 </Button>
             }

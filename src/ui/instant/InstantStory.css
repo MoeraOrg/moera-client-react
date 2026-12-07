@@ -60,7 +60,7 @@
 }
 
 #instants .instant .summary .instant-icon {
-    margin-right: .25em;
+    margin-inline-end: .25em;
     font-size: 1rem;
 }
 
@@ -86,7 +86,7 @@
 }
 
 #instants .instant .buttons BUTTON:not(:last-child) {
-    margin-right: .5rem;
+    margin-inline-end: .5rem;
 }
 
 #instants .instant .buttons .message {
@@ -94,7 +94,7 @@
 }
 
 #instants .instant .buttons .message .check {
-    margin-right: .25em;
+    margin-inline-end: .25em;
     vertical-align: .05em;
 }
 

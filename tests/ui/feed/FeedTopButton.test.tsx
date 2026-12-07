@@ -25,3 +25,21 @@ test("the Explore Top button shows the total above without an unread count", () 
     expect(button).not.toContain("count-new-on-posts");
     expect(button).toContain("count-more:5");
 });
+
+test("isolates the unread badge from the adjacent total in RTL text", () => {
+    const button = renderToStaticMarkup(
+        <div dir="rtl">
+            <FeedTopButton
+                nodeName="alice"
+                feedName="news"
+                atTop={false}
+                totalAfterTop={53}
+                notViewed={50}
+                notViewedMoment={300}
+                momentAbove={200}
+            />
+        </div>
+    );
+
+    expect(button).toContain('count-more:53</span><bdi class="new">count-new-on-posts:50</bdi>');
+});

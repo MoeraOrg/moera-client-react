@@ -5,7 +5,8 @@
     border-radius: .25rem;
     border: none;
     padding: .25rem;
-    margin: .25rem -.25rem .25rem .75rem;
+    margin-block: .25rem;
+    margin-inline: .75rem -.25rem;
     color: var(--bs-gray-600);
     transition: background-color .15s ease-in-out;
 }
@@ -18,7 +19,7 @@
 .search-tabs .filter .indicator {
     position: absolute;
     top: .15rem;
-    right: 0;
+    inset-inline-end: 0;
     width: .5rem;
     height: .45rem;
     background-color: var(--bs-primary);

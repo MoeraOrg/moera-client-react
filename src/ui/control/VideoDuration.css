@@ -16,7 +16,7 @@
     font-size: 1.75rem;
     font-weight: bold;
     text-shadow: 0 0 2px rgb(0 0 0 / 75%);
-    margin-left: .5rem;
+    margin-inline-start: .5rem;
 }
 
 .video-duration svg {
@@ -27,7 +27,7 @@
 @container image-block (width < 160px) {
     .video-duration SPAN {
         font-size: 1rem;
-        margin-left: .25rem;
+        margin-inline-start: .25rem;
     }
 
     .video-duration svg {

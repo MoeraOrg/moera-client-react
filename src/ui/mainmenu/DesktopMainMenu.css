@@ -34,7 +34,7 @@
     #main-menu .main-menu-left-pane {
         grid-column: 1;
         justify-self: start;
-        margin-left: 2rem;
+        margin-inline-start: 2rem;
     }
 
     #main-menu .main-menu-center-pane {
@@ -45,6 +45,6 @@
     #main-menu .main-menu-right-pane {
         grid-column: 3;
         justify-self: end;
-        margin-right: 2rem;
+        margin-inline-end: 2rem;
     }
 }

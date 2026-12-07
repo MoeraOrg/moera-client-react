@@ -51,13 +51,12 @@
 #bottom-menu .item .count {
     position: absolute;
     top: -.2rem;
-    right: 1rem;
+    inset-inline-end: 1rem;
     border-radius: .25rem;
     color: white;
     font-weight: bold;
     font-size: .7rem;
-    padding-left: .2rem;
-    padding-right: .2rem;
+    padding-inline: .2rem;
 }
 
 #bottom-menu .item .icon.bell .count {

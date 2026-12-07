@@ -13,12 +13,12 @@
 }
 
 .posting-buttons:has(.posting-menu) {
-    padding-right: 1.15rem;
+    padding-inline-end: 1.15rem;
     min-height: 1.5em;
 }
 
 .posting-buttons > .posting-menu {
-    right: -.25rem;
+    inset-inline-end: -.25rem;
 }
 
 .posting-buttons .divider {

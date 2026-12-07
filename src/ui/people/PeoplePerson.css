@@ -20,7 +20,7 @@
     padding: 0;
     width: 1.2rem;
     height: 1.2rem;
-    right: .25rem;
+    inset-inline-end: .25rem;
     top: 30px;
 }
 
@@ -29,11 +29,11 @@
     border: 0;
     color: white;
     font-size: .6em;
-    padding-left: .1em;
+    padding-inline-start: .1em;
 }
 
 .people-page .person .full-name .principal {
-    margin-left: .5em;
+    margin-inline-start: .5em;
 }
 
 .people-page .person .contact-statuses {

@@ -60,14 +60,15 @@ ABBR[title] {
 }
 
 BLOCKQUOTE {
-    border-left: 3px solid var(--bs-primary);
-    padding: .2rem .2rem .2rem 2.1rem;
+    border-inline-start: 3px solid var(--bs-primary);
+    padding-block: .2rem;
+    padding-inline: 2.1rem .2rem;
     position: relative;
     overflow: hidden;
 }
 
 BLOCKQUOTE BLOCKQUOTE {
-    padding-left: 1rem;
+    padding-inline-start: 1rem;
 }
 
 BLOCKQUOTE:not(BLOCKQUOTE BLOCKQUOTE)::before {
@@ -76,7 +77,7 @@ BLOCKQUOTE:not(BLOCKQUOTE BLOCKQUOTE)::before {
     font-size: 3rem;
     color: var(--bs-primary);
     position: absolute;
-    left: .45rem;
+    inset-inline-start: .45rem;
     top: -1.2rem;
 }
 
@@ -86,7 +87,7 @@ BLOCKQUOTE :is(BLOCKQUOTE, P):last-child {
 
 @media only screen and (--mobile) {
     BLOCKQUOTE {
-        border-left-width: 2px;
+        border-inline-start-width: 2px;
     }
 }
 
@@ -99,6 +100,10 @@ INPUT[type="search"]::-webkit-search-cancel-button {
     color: transparent;
     display: inline-block;
     min-width: 1.3em;
+}
+
+.directional-icon:dir(rtl) {
+    scale: -1 1;
 }
 
 .content-panel {
@@ -125,6 +130,51 @@ INPUT[type="search"]::-webkit-search-cancel-button {
 
 .react-datepicker__navigation-icon {
     line-height: 20px;
+}
+
+.react-datepicker__navigation--previous {
+    inset-inline: 2px auto;
+}
+
+.react-datepicker__navigation--next {
+    inset-inline: auto 2px;
+}
+
+.react-datepicker__navigation--next--with-time:not(.react-datepicker__navigation--next--with-today-button) {
+    inset-inline: auto 85px;
+}
+
+.react-datepicker__header-wrapper
+.react-datepicker__navigation--next--with-time:not(.react-datepicker__navigation--next--with-today-button) {
+    inset-inline: auto 2px;
+}
+
+.react-datepicker__navigation-icon--previous {
+    inset-inline: auto -2px;
+}
+
+.react-datepicker__navigation-icon--next {
+    inset-inline: -2px auto;
+}
+
+:is(.react-datepicker__navigation-icon--previous, .react-datepicker__navigation-icon--next):dir(rtl) {
+    scale: -1 1;
+}
+
+.react-datepicker__month-container {
+    float: inline-start;
+}
+
+.react-datepicker__time-container {
+    float: inline-end;
+    border-inline-start: 1px solid #aeaeae;
+    border-inline-end: 0;
+}
+
+.react-datepicker__time-container .react-datepicker__time,
+.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box {
+    border-end-start-radius: 0;
+    border-end-end-radius: .375em;
 }
 
 .react-datepicker__portal .react-datepicker__navigation-icon {

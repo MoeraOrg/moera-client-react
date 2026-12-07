@@ -4,8 +4,8 @@
 }
 
 .posting .badges-line .pinned {
-    padding-left: .3em;
-    margin-right: .5em;
+    padding-inline-start: .3em;
+    margin-inline-end: .5em;
 }
 
 .posting .badges-line .recommended {

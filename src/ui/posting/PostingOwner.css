@@ -1,24 +1,24 @@
 .posting > .owner-line {
-    margin: -.1rem 2.5rem 1.25rem 0;
+    margin-block: -.1rem 1.25rem;
+    margin-inline: 0 2.5rem;
     display: flex;
 }
 
 .posting > .owner-line .owner-info {
     flex: auto;
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
     line-height: 1;
 }
 
 .posting > .owner-line .owner {
     font-weight: 600;
-    margin-right: .5em;
+    margin-inline-end: .5em;
     line-height: 150%;
 }
 
 .posting > .owner-line .owner > .shared {
     font-weight: normal;
-    margin-left: .5em;
-    margin-right: .5em;
+    margin-inline: .5em;
 }
 
 .posting > .owner-line .owner .arrow {

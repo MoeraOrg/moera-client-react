@@ -17,7 +17,7 @@
 }
 
 .rich-text-editor-button.dropdown-toggle::after {
-    margin-left: .4em;
+    margin-inline-start: .4em;
     vertical-align: .1em;
 }
 

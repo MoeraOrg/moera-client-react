@@ -24,7 +24,7 @@
 .draft-selector .dropdown-item .draft-delete {
     flex: none;
     display: flex;
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
     padding: .5rem;
     background-color: transparent;
     border-radius: .5rem;

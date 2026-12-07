@@ -83,7 +83,7 @@
 
 .composer .body {
     flex: auto;
-    margin-left: .25rem;
+    margin-inline-start: .25rem;
 }
 
 .composer .body .publish-at {

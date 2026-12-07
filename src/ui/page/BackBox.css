@@ -2,8 +2,8 @@
     display: block;
     position: sticky;
     z-index: var(--zindex-back-box);
-    border-bottom-left-radius: 1rem;
-    border-bottom-right-radius: 1rem;
+    border-end-start-radius: 1rem;
+    border-end-end-radius: 1rem;
 }
 
 #back-box-sentinel {

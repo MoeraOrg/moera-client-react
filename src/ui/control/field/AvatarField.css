@@ -39,7 +39,7 @@
 }
 
 .avatar-field .selector .item {
-    margin-left: .1rem;
+    margin-inline-start: .1rem;
     padding: .25rem;
     cursor: pointer;
     border-radius: 10px;

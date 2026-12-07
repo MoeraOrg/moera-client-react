@@ -32,14 +32,13 @@
 .underlined-tabs .tab {
     flex: none;
     background-color: transparent;
-    border-top-left-radius: .25rem;
-    border-top-right-radius: .25rem;
+    border-start-start-radius: .25rem;
+    border-start-end-radius: .25rem;
     border-top: none;
-    border-left: none;
-    border-right: none;
+    border-inline: none;
     border-bottom: 2px solid transparent;
     padding: .5rem 1rem;
-    margin-right: 1rem;
+    margin-inline-end: 1rem;
     font-weight: 400;
     line-height: 150%;
     color: var(--bs-gray-600);

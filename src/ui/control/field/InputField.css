@@ -3,13 +3,13 @@
 }
 
 .password-field .form-control {
-    padding-right: calc(1.5em + 0.75rem);
+    padding-inline-end: calc(1.5em + 0.75rem);
 }
 
 .password-field .show-password {
     position: absolute;
     top: .5em;
-    right: .5em;
+    inset-inline-end: .5em;
     width: 3em;
     height: 3em;
     z-index: var(--zindex-text-overlay);

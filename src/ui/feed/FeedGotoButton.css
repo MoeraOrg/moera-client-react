@@ -19,7 +19,7 @@
 
 .feed-goto-button .btn-close {
     position: absolute;
-    left: 6.7rem;
+    inset-inline-start: 6.7rem;
     z-index: var(--zindex-text-overlay);
     font-size: 60%;
 }
@@ -32,7 +32,7 @@
     .feed-goto-button .bottom {
         position: absolute;
         top: 3rem;
-        right: .5rem;
+        inset-inline-end: .5rem;
         border-radius: .5rem;
         width: 2.5rem;
         height: 2.5rem;
@@ -50,8 +50,7 @@
 
 .feed-goto-button DIV:has(> .react-datepicker__input-container) {
     line-height: 1.5;
-    margin-left: .5rem;
-    margin-right: .5rem;
+    margin-inline: .5rem;
 }
 
 .feed-goto-button .react-datepicker__input-container INPUT {

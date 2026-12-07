@@ -6,14 +6,13 @@
     grid-area: sheet;
     max-width: 47rem;
     overflow-y: auto;
-    padding-left: .25rem;
-    padding-right: 1rem;
+    padding-inline: .25rem 1rem;
 }
 
 @media only screen and (--mobile) {
     .settings-sheet {
         width: calc(100% - 1rem);
-        padding-left: 1.5rem;
+        padding-inline-start: 1.5rem;
     }
 }
 
@@ -42,7 +41,7 @@
     background: none;
     font-size: 12pt;
     color: var(--bs-gray-400);
-    margin-left: .5rem;
+    margin-inline-start: .5rem;
     position: relative;
     top: -.1rem;
 }

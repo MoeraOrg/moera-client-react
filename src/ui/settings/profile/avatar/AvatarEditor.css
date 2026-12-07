@@ -11,9 +11,9 @@
 .avatar-editor .icon {
     position: absolute;
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
 }
 
 .avatar-editor .icon:has(+ .avatar-square) {
-    right: -2rem;
+    inset-inline-end: -2rem;
 }

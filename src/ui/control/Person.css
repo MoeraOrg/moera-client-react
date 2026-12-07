@@ -1,5 +1,6 @@
 .person {
-    padding: .25rem .5rem .25rem .25rem;
+    padding-block: .25rem;
+    padding-inline: .25rem .5rem;
     border-radius: .25rem;
     display: grid;
     grid-template:
@@ -10,7 +11,7 @@
 
 @media only screen and (--mobile) {
     .person {
-        padding-right: 0;
+        padding-inline-end: 0;
         grid-template:
         " avatar      details subscribe" min-content
         " avatar      status  status"    min-content
@@ -19,7 +20,8 @@
 }
 
 .person .avatar {
-    margin: .25rem .75rem .25rem 0;
+    margin-block: .25rem;
+    margin-inline: 0 .75rem;
 }
 
 .person .avatar-selector, .person > .avatar, .person > A:has(> .avatar) {

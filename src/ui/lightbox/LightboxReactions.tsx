@@ -10,6 +10,7 @@ import { getPosting } from "state/postings/selectors";
 import { getSetting } from "state/settings/selectors";
 import { useDispatcher, useIsTinyScreen } from "ui/hook";
 import { ReactionButton } from "ui/control";
+import { useLightboxWindow } from "ui/lightbox/lightbox-window-context";
 import { msThumbDown, msThumbUp } from "ui/material-symbols";
 import PostingReactions from "ui/posting/PostingReactions";
 import "./LightboxReactions.css";
@@ -25,6 +26,8 @@ export default function LightboxReactions() {
     );
     const dispatch = useDispatcher();
     const tinyScreen = useIsTinyScreen();
+    const {dir} = useLightboxWindow();
+    const placement = tinyScreen ? "bottom" : dir === "rtl" ? "right" : "left";
 
     if (posting == null) {
         return null;
@@ -48,7 +51,7 @@ export default function LightboxReactions() {
                     negative={false}
                     emoji={!cr.negative ? cr.emoji : null}
                     rejected={posting.rejectedReactions?.positive}
-                    placement={tinyScreen ? "bottom" : "left"}
+                    placement={placement}
                     onReactionAdd={onReactionAdd}
                     onReactionDelete={onReactionDelete}
                 />
@@ -61,7 +64,7 @@ export default function LightboxReactions() {
                     negative={true}
                     emoji={cr.negative ? cr.emoji : null}
                     rejected={posting.rejectedReactions?.negative}
-                    placement={tinyScreen ? "bottom" : "left"}
+                    placement={placement}
                     onReactionAdd={onReactionAdd}
                     onReactionDelete={onReactionDelete}
                 />

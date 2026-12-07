@@ -29,7 +29,7 @@
 
 .rich-text-editor-uploaded-image .menu {
     position: absolute;
-    right: .25rem;
+    inset-inline-end: .25rem;
     top: .25rem;
     background-color: white;
     color: var(--bs-gray-600);
@@ -52,6 +52,6 @@
     font-size: 75%;
     text-align: center;
     padding: .25em;
-    border-bottom-left-radius: .5rem;
-    border-bottom-right-radius: .5rem;
+    border-end-start-radius: .5rem;
+    border-end-end-radius: .5rem;
 }

@@ -11,12 +11,12 @@
 
 @media only screen and (--desktop) {
     .rich-text-editor-panel .group {
-        margin-right: 1rem;
+        margin-inline-end: 1rem;
     }
 }
 
 @media only screen and (--mobile) {
     .rich-text-editor-panel .group {
-        margin-right: .25rem;
+        margin-inline-end: .25rem;
     }
 }

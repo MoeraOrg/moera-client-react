@@ -1,5 +1,5 @@
 .friend-groups-dialog .add-group-name {
-    margin-right: .25rem;
+    margin-inline-end: .25rem;
 }
 
 @media only screen and (--desktop) {

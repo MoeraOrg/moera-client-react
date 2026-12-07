@@ -15,7 +15,7 @@
 
 .comment > .menu {
     top: .05rem;
-    right: -.25rem;
+    inset-inline-end: -.25rem;
 }
 
 .comment .content {
@@ -67,12 +67,12 @@
 
     .comment A.link-preview {
         width: calc(100vw - 32px);
-        margin-left: -.25rem;
+        margin-inline-start: -.25rem;
     }
 
     .comment DIV.link-preview {
         width: calc(100vw - 32px);
-        margin-left: -4rem;
+        margin-inline-start: -4rem;
     }
 }
 

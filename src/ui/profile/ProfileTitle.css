@@ -52,7 +52,7 @@
 
 #profile-title .source-uri svg {
     color: var(--bs-gray-600);
-    margin-right: .5em;
+    margin-inline-end: .5em;
     vertical-align: -.3em;
 }
 
@@ -84,5 +84,5 @@
 }
 
 #profile-title .subscribe-button .menu {
-    padding-right: 0;
+    padding-inline-end: 0;
 }

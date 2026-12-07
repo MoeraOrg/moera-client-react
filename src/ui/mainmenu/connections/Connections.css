@@ -7,7 +7,8 @@
     display: block;
     cursor: pointer;
     border-radius: .25rem;
-    padding: .75rem 4rem .75rem 1rem;
+    padding-block: .75rem;
+    padding-inline: 1rem 4rem;
 }
 
 #connections .connection-item .connection:hover {

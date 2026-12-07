@@ -3,8 +3,7 @@
     background-color: transparent;
     border: none;
     border-radius: .5em;
-    padding-left: .2em;
-    padding-right: .2em;
+    padding-inline: .2em;
     cursor: pointer;
     line-height: 1.1;
     position: relative;
