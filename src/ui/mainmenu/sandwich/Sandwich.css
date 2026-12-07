@@ -11,6 +11,16 @@
 .offcanvas.offcanvas-start {
     border-start-end-radius: 1rem;
     border-end-end-radius: 1rem;
+    transition-property: transform, visibility;
+}
+
+.offcanvas.dragging {
+    visibility: visible;
+}
+
+.offcanvas.dragging,
+.offcanvas-backdrop.dragging {
+    transition: none;
 }
 
 .offcanvas-header {
