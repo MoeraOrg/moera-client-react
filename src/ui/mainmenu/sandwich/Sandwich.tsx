@@ -10,7 +10,7 @@ import { ParentContext } from "ui/hook";
 import SandwichMenu from "ui/mainmenu/sandwich/SandwichMenu";
 import "./Sandwich.css";
 
-const EDGE_HOTZONE = 70;
+const EDGE_HOTZONE = 120;
 const GESTURE_TIMEOUT = 3000;
 const GESTURE_DISTANCE = 50;
 const BACKDROP_OPACITY = 0.5;

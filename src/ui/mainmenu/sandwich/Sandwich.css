@@ -9,8 +9,6 @@
 }
 
 .offcanvas.offcanvas-start {
-    border-start-end-radius: 1rem;
-    border-end-end-radius: 1rem;
     transition-property: transform, visibility;
 }
 
