@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import * as ReactDOM from 'react-dom';
 import { useSelector } from 'react-redux';
 import { offset, useFloating } from '@floating-ui/react';
@@ -14,19 +14,25 @@ import InstantBell from "ui/instant/InstantBell";
 const InstantsPopover = React.lazy(() => import("ui/instant/InstantsPopover"));
 
 export default function InstantButton() {
-    const {refs, floatingStyles, update} = useFloating({
-        placement: "bottom-end", strategy: "fixed", middleware: [offset(15)]
-    });
-
     const componentLoaded = useSelector((state: ClientState) => state.instants.componentLoaded);
     const visible = useSelector((state: ClientState) => state.instants.showPopover);
     const dispatch = useDispatcher();
+
+    const {refs, floatingStyles, update, isPositioned} = useFloating({
+        open: visible, placement: "bottom-end", strategy: "fixed", middleware: [offset(15)]
+    });
 
     const onClick = () => dispatch(!visible ? openInstantsPopover() : closeInstantsPopover());
 
     const hide = () => setTimeout(() => dispatch(closeInstantsPopover()));
 
     const [zIndex, overlayId] = useOverlay(refs.floating, {visible, onClose: hide});
+
+    useEffect(() => {
+        if (visible) {
+            update();
+        }
+    }, [visible, update]);
 
     return (
         <Suspense fallback={<InstantBell/>}>
@@ -43,7 +49,7 @@ export default function InstantButton() {
                                 className={cx(
                                     "popover",
                                     "fade",
-                                    {"show": visible},
+                                    {"show": visible && isPositioned},
                                     "instant-popover"
                                 )}
                             >
