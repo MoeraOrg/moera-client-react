@@ -17,6 +17,19 @@
 1. Pass `ref` as a regular component prop. Do not use `forwardRef`; modern
    React supports `ref` as a prop.
 
+# Bidirectional UI
+
+1. Support both left-to-right (LTR) and right-to-left (RTL) layouts in UI changes. Use logical CSS properties and
+   Bootstrap start/end utilities for direction-dependent spacing, alignment, and positioning. Use `:dir(rtl)` for
+   CSS adjustments that require an explicit direction check.
+2. Use the `directional` prop on `<Icon>` for icons whose horizontal direction follows the reading direction,
+   such as back and forward arrows and the comment send icon. Preserve the orientation of icons whose meaning
+   is independent of reading direction.
+3. Mirror the placement and arrows of back/forward and previous/next controls in RTL while preserving the action
+   and accessible label of each control. Keep horizontal keyboard shortcuts and swipe gestures consistent with
+   the visible navigation direction.
+4. Verify affected layouts and navigation controls in both LTR and RTL.
+
 # Actions
 
 1. Literal names of actions should correspond to their function names and type
