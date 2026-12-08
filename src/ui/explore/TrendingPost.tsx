@@ -67,6 +67,7 @@ export default function TrendingPost({trending, small, counters}: Props) {
                                 total={trending.totalSharings}
                                 lastDay={trending.lastDaySharings}
                                 icon={msRepeat}
+                                iconClassName="mb-1"
                             />
                         }
                     </>
