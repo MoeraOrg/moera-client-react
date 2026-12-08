@@ -56,7 +56,7 @@ export function Label({
                                  onClick={onUndo}/>
                 }
                 {reset &&
-                    <LabelButton icon={msBackspaceFilled16} className="form-label-button-reset"
+                    <LabelButton icon={msBackspaceFilled16} iconDirectional className="form-label-button-reset"
                                  title={t("reset-to-default")} onClick={onReset}/>
                 }
                 {(name && setting != null) &&
