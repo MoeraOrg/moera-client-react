@@ -27,7 +27,7 @@ export default function FormattingSubmenuButton(
                 <Icon
                     icon={expanded ? msKeyboardArrowDown : msChevronRight}
                     size={20}
-                    className={expanded ? undefined : "directional-icon"}
+                    directional={!expanded}
                 />
             </div>
         </button>

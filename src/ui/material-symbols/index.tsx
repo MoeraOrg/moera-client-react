@@ -1,4 +1,5 @@
 import * as React from 'react';
+import cx from 'classnames';
 
 import { ReactComponent as msAdd } from "ui/material-symbols/add.isvg";
 import { ReactComponent as msAddBox } from "ui/material-symbols/add_box.isvg";
@@ -313,10 +314,20 @@ export type MaterialSymbol = React.FunctionComponent<React.SVGProps<SVGSVGElemen
 interface IconProps {
     icon: MaterialSymbol;
     fill?: string;
+    directional?: boolean;
     className?: string;
     size?: number | string;
     title?: string;
 }
 
-export const Icon = ({icon, fill, className, size, title}: IconProps) =>
-    React.createElement(icon, {fill: fill ?? "currentColor", className, height: size ?? 24, width: size ?? 24, title});
+export const Icon = ({icon, fill, directional, className, size, title}: IconProps) =>
+    React.createElement(
+        icon,
+        {
+            fill: fill ?? "currentColor",
+            className: cx(className, {"directional-icon": directional}),
+            height: size ?? 24,
+            width: size ?? 24,
+            title
+        }
+    );

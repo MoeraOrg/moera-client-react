@@ -21,7 +21,7 @@ export default function CommentSubmitButton({disabled, beingPosted, onClick}: Pr
     return (
         <button type="button" className="btn btn-primary submit" disabled={disabled} onClick={onClick}>
             <span className="title">{t("send")}</span>
-            <span><Icon icon={msSend}/></span>
+            <span><Icon icon={msSend} directional/></span>
         </button>
     );
 }

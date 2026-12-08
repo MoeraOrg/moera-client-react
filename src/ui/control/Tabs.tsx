@@ -140,7 +140,7 @@ function TabArrowWrapper({arrow, children}: TabArrowWrapperProps) {
     return (
         <div className="arrow-wrapper">
             <span>{children}</span>
-            <span><Icon icon={arrow} className="directional-icon"/></span>
+            <span><Icon icon={arrow} directional/></span>
         </div>
     );
 }

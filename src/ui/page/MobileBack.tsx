@@ -32,7 +32,7 @@ export default function MobileBack({
             <div className="mobile-back-sentinel" aria-hidden="true" ref={sentinel}/>
             <header className={cx("mobile-back", {sticky, "mobile-back-shadow": shadow}, className)}>
                 <Jump className="btn btn-silent-round" nodeName={nodeName} href={href} onNear={onJump} onFar={onJump}>
-                    <Icon icon={msArrowBack} size={24} className="directional-icon"/>
+                    <Icon icon={msArrowBack} size={24} directional/>
                 </Jump>
                 <div className="content">{children}</div>
                 {(menuContent != null || menuItems != null) &&
