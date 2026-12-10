@@ -10,9 +10,8 @@ import { URL_PATTERN } from "util/url";
 
 let prefixIndex = 0;
 
-function addDirAuto(tagName: string, attribs: Attributes): Tag {
-    return attribs["dir"] ? {tagName, attribs} : {tagName, attribs: {...attribs, dir: "auto"}};
-}
+const AUTO_DIRECTION_TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "summary"]);
+const LIST_TAGS = new Set(["ol", "ul"]);
 
 function createDimensionsTransformer(media: MediaAttachment[] | null | undefined): Transformer {
     const mediaMap: Map<string, PrivateMediaFileInfo> = new Map(
@@ -127,15 +126,6 @@ const BASE_SAFE_HTML_SETTINGS: IOptions = {
         }
     },
     transformTags: {
-        h1: addDirAuto,
-        h2: addDirAuto,
-        h3: addDirAuto,
-        h4: addDirAuto,
-        h5: addDirAuto,
-        h6: addDirAuto,
-        p: addDirAuto,
-        ol: addDirAuto,
-        ul: addDirAuto,
         "mr-spoiler-block": (tagName: string, attribs: Attributes) => ({
             tagName: "div",
             attribs: {"class": "mr-spoiler", "data-title": attribs["title"]}
@@ -235,17 +225,7 @@ export function safePreviewHtml(
     media: MediaAttachment[] | null | undefined,
     noFollowOnLinks: boolean
 ): string {
-    if (!html) {
-        return "";
-    }
-    return sanitizeHtml(replaceEmojis(html), {
-        ...SAFE_PREVIEW_HTML_SETTINGS,
-        transformTags: {
-            ...SAFE_PREVIEW_HTML_SETTINGS.transformTags,
-            ...createAnchorTransformers(noFollowOnLinks),
-            img: createDimensionsTransformer(media)
-        }
-    });
+    return sanitizeEntryHtml(html, media, noFollowOnLinks, SAFE_PREVIEW_HTML_SETTINGS);
 }
 
 export function safeHtml(
@@ -253,15 +233,44 @@ export function safeHtml(
     media: MediaAttachment[] | null | undefined,
     noFollowOnLinks: boolean
 ): string {
+    return sanitizeEntryHtml(html, media, noFollowOnLinks, SAFE_HTML_SETTINGS);
+}
+
+function sanitizeEntryHtml(
+    html: string | null | undefined,
+    media: MediaAttachment[] | null | undefined,
+    noFollowOnLinks: boolean,
+    settings: IOptions
+): string {
     if (!html) {
         return "";
     }
+    let listDepth = 0;
     return sanitizeHtml(replaceEmojis(html), {
-        ...SAFE_HTML_SETTINGS,
+        ...settings,
         transformTags: {
-            ...SAFE_HTML_SETTINGS.transformTags,
+            ...settings.transformTags,
             ...createAnchorTransformers(noFollowOnLinks),
             img: createDimensionsTransformer(media)
+        },
+        onOpenTag(tagName, attribs) {
+            if (LIST_TAGS.has(tagName)) {
+                if (listDepth === 0) {
+                    attribs.dir = "auto";
+                } else {
+                    delete attribs.dir;
+                }
+                listDepth++;
+            } else if (AUTO_DIRECTION_TAGS.has(tagName)) {
+                attribs.dir = "auto";
+            } else if (tagName === "pre") {
+                attribs.dir = "ltr";
+            }
+        },
+        onCloseTag(tagName) {
+            if (LIST_TAGS.has(tagName)) {
+                listDepth--;
+            }
         }
     });
 }

@@ -29,7 +29,7 @@ export default function VisualRenderElement(props: RenderElementProps) {
     if (isScriptureElement(element)) {
         switch (element.type) {
             case "paragraph":
-                return <p {...attributes}>{children}</p>;
+                return <p {...attributes} dir="auto">{children}</p>;
             case "link":
                 return (
                     <span className="link" {...attributes}>
@@ -54,11 +54,12 @@ export default function VisualRenderElement(props: RenderElementProps) {
                 return <blockquote {...attributes}>{children}</blockquote>;
             case "list-item": {
                 const listClass = (element.ordered ? "ol-" : "ul-") + element.level;
-                return <div className={`list-item ${listClass}`} {...attributes}>{children}</div>;
+                // Override Slate's per-block direction so list items inherit the interface direction.
+                return <div className={`list-item ${listClass}`} {...attributes} dir={undefined}>{children}</div>;
             }
             case "heading": {
                 const tagName = `h${element.level}`;
-                return React.createElement(tagName, attributes, ...children);
+                return React.createElement(tagName, {...attributes, dir: "auto"}, ...children);
             }
             case "iframe":
                 return <VisualRenderIframe attributes={attributes} code={element.code}>{children}</VisualRenderIframe>;
@@ -75,7 +76,7 @@ export default function VisualRenderElement(props: RenderElementProps) {
                 return (
                     // @ts-ignore
                     <pre className="block-border block-border-red"  style={{"--bb-badge": `"${t("code")}"`}}
-                         {...attributes}>
+                         {...attributes} dir="ltr">
                         {children}
                     </pre>
                 );
@@ -147,7 +148,7 @@ export default function VisualRenderElement(props: RenderElementProps) {
                             <figure>
                                 <img src={element.href} width={width ?? undefined} height={height ?? undefined}
                                      alt="" style={style}/>
-                                <figcaption>{element.caption}</figcaption>
+                                <figcaption dir="auto">{element.caption}</figcaption>
                             </figure>
                         </div>
                     );

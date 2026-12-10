@@ -278,6 +278,7 @@ export default function MarkdownArea(
                 name={name}
                 value={value}
                 id={name}
+                dir="auto"
                 className={className}
                 autoComplete={autoComplete}
                 placeholder={placeholder ?? t("enter-text-here")}

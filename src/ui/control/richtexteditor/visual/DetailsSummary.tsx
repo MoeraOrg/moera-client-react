@@ -15,7 +15,7 @@ export default function DetailsSummary({summary, style, elementId}: Props) {
     return (
         <div contentEditable={false} className={detailsSummaryStyleToClassName(style)}
              onClick={() => formatFold(elementId)}>
-            ⯆ {summary || "Details"}
+            ⯆ <span dir="auto">{summary || "Details"}</span>
         </div>
     );
 }

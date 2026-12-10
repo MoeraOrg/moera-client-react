@@ -45,7 +45,7 @@ function VisualRenderFigureImpl({attributes, media, nodeName, width, height, cap
                 :
                     <ImagePlaceholder width={imageWidth} height={imageHeight}/>
                 }
-                <figcaption>{caption}</figcaption>
+                <figcaption dir="auto">{caption}</figcaption>
             </figure>
         </div>
     );
