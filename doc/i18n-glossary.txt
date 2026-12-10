@@ -131,7 +131,7 @@ ru: уведомление
 uk: повідомлення
 
 en: oppose
-he: נגד
+he: נגד (בהתראות: התנגד ל־)
 pl: sprzeciwiać się
 ru: возражаю
 uk: заперечую
@@ -207,6 +207,12 @@ he: מינוי
 pl: subskrypcja
 ru: подписка
 uk: підписка
+
+en: support
+he: בעד (בהתראות: תמך ב־)
+pl: wsparcie
+ru: одобряю
+uk: схвалюю
 
 en: timeline
 he: ציר הזמן
