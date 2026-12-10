@@ -156,16 +156,20 @@ test.each<[number, "prev" | "next"]>([
     expect(image("main")).toBe(neighbor);
 });
 
-test.each<[string, "prev" | "next", string]>([
-    ["previous-image", "prev", "chevron_right.isvg"],
-    ["next-image", "next", "chevron_left.isvg"]
-])("in RTL, the %s button points toward and opens the %s image", (label, direction, icon) => {
-    document.documentElement.dir = "rtl";
+test.each<[string, string, "prev" | "next", string]>([
+    ["ltr", "previous-image", "prev", "chevron_left.isvg"],
+    ["ltr", "next-image", "next", "chevron_right.isvg"],
+    ["rtl", "previous-image", "prev", "chevron_left.isvg"],
+    ["rtl", "next-image", "next", "chevron_right.isvg"]
+])("in %s, the %s button uses a directional arrow and opens the %s image", (dir, label, direction, icon) => {
+    document.documentElement.dir = dir;
     act(() => root.render(<Gallery/>));
     const button = modal.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
     const neighbor = image(direction);
 
-    expect(button.querySelector("svg")?.textContent).toBe(icon);
+    const arrow = button.querySelector("svg")!;
+    expect(arrow.textContent).toBe(icon);
+    expect(arrow.classList.contains("directional-icon")).toBe(true);
     act(() => button.click());
     expect(image("main")).toBe(neighbor);
 });

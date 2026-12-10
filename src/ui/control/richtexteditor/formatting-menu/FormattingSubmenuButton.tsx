@@ -24,11 +24,7 @@ export default function FormattingSubmenuButton(
             <div className="icon"><Icon icon={icon} size={20}/></div>
             <div className="title">{title}</div>
             <div className="hotkey">
-                <Icon
-                    icon={expanded ? msKeyboardArrowDown : msChevronRight}
-                    size={20}
-                    directional={!expanded}
-                />
+                <Icon icon={expanded ? msKeyboardArrowDown : msChevronRight} size={20}/>
             </div>
         </button>
     );

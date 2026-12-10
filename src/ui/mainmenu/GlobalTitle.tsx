@@ -47,7 +47,7 @@ export default function GlobalTitle({back}: Props) {
                 </header>
                 {backHref &&
                     <Jump href={backHref} id="global-title-back">
-                        <Icon icon={msArrowBack} size={16} directional/>{t("back")}
+                        <Icon icon={msArrowBack} size={16}/>{t("back")}
                     </Jump>
                 }
             </>

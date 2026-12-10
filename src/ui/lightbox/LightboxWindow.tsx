@@ -625,7 +625,7 @@ export default function LightboxWindow({
                         className="lightbox-nav-button-prev"
                         key="prev"
                         title={t("previous-image")}
-                        icon={rtl ? msChevronRight : msChevronLeft}
+                        icon={msChevronLeft}
                         onClick={event => handleNavClick(event, "prev")}
                         onPointerDown={handlePointerDown}
                     />
@@ -636,7 +636,7 @@ export default function LightboxWindow({
                         className="lightbox-nav-button-next"
                         key="next"
                         title={t("next-image")}
-                        icon={rtl ? msChevronLeft : msChevronRight}
+                        icon={msChevronRight}
                         onClick={event => handleNavClick(event, "next")}
                         onPointerDown={handlePointerDown}
                     />

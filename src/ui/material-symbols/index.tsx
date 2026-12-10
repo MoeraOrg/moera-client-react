@@ -311,21 +311,29 @@ export {
 
 export type MaterialSymbol = React.FunctionComponent<React.SVGProps<SVGSVGElement> & { title?: string }>;
 
+const directionalIcons = new Set<MaterialSymbol>([
+    msArrowBack,
+    msBackspaceFilled16,
+    msChevronLeft,
+    msChevronRight,
+    msKeyboardArrowRight,
+    msSend,
+]);
+
 interface IconProps {
     icon: MaterialSymbol;
     fill?: string;
-    directional?: boolean;
     className?: string;
     size?: number | string;
     title?: string;
 }
 
-export const Icon = ({icon, fill, directional, className, size, title}: IconProps) =>
+export const Icon = ({icon, fill, className, size, title}: IconProps) =>
     React.createElement(
         icon,
         {
             fill: fill ?? "currentColor",
-            className: cx(className, {"directional-icon": directional}),
+            className: cx(className, {"directional-icon": directionalIcons.has(icon)}),
             height: size ?? 24,
             width: size ?? 24,
             title
