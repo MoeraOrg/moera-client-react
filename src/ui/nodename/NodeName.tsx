@@ -56,12 +56,13 @@ export default function NodeName({
                        avatarNodeName={avatarNodeName} disabled={!popup}>
             {ref =>
                 linked ?
-                    <Jump className={klass} nodeName={name} href="/" onNear={onJump} onFar={onJump} ref={ref}>
+                    <Jump className={klass} nodeName={name} href="/" dir="auto" onNear={onJump} onFar={onJump}
+                          ref={ref}>
                         <NodeNameText nodeName={name} fullName={fullName} sourceUri={sourceUri}
                                       mode={display ?? mode}/>
                     </Jump>
                 :
-                    <span className={klass} title={anonymous ? t("anonymous-user") : undefined} ref={ref}>
+                    <span className={klass} title={anonymous ? t("anonymous-user") : undefined} dir="auto" ref={ref}>
                         <NodeNameText nodeName={name} fullName={fullName} sourceUri={sourceUri}
                                       mode={display ?? mode}/>
                     </span>

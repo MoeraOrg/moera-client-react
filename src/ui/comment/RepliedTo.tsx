@@ -53,12 +53,13 @@ export default function RepliedTo({
             {unset && <button className="unset" disabled={disabled} onClick={onUnsetClick}>&times;</button>}
             <Jump href={ut`/post/${postingId}?comment=${commentId}`}>
                 <span className="icon"><Icon icon={msReplySolid} size="1.2em"/></span>
-                <NodeName name={ownerName} fullName={ownerFullName} sourceUri={ownerSourceUri} linked={false}/>
+                <NodeName name={ownerName} fullName={ownerFullName} sourceUri={ownerSourceUri} linked={false}
+                          className="me-2"/>
             </Jump>
             <DelayedPopover placement="top" className="glance-comment-popover" onPreparePopper={onPreparePopper}
                             disabled={!popperEnabled} element={
                 ref =>
-                    <Jump href={ut`/post/${postingId}?comment=${commentId}`} ref={ref}>
+                    <Jump href={ut`/post/${postingId}?comment=${commentId}`} dir="auto" ref={ref}>
                         <span className="heading" dangerouslySetInnerHTML={{__html: headingHtml}}/>
                     </Jump>
             }>

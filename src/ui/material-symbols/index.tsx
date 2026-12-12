@@ -317,6 +317,7 @@ const directionalIcons = new Set<MaterialSymbol>([
     msChevronLeft,
     msChevronRight,
     msKeyboardArrowRight,
+    msReplySolid,
     msSend,
 ]);
 

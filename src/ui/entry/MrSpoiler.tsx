@@ -19,6 +19,10 @@ export default function MrSpoiler({block = false, title, children}: Props) {
     if (open) {
         return <>{children}</>;
     } else {
-        return <button className={cx("spoiler", {block})} onClick={onClick}>{title ?? t("spoiler-alert")}</button>;
+        return (
+            <button className={cx("spoiler", {block})} dir="auto" onClick={onClick}>
+                {title ?? t("spoiler-alert")}
+            </button>
+        );
     }
 }

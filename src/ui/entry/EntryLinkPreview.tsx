@@ -83,10 +83,10 @@ export function EntryLinkPreview({
             />
             <div className="details">
                 {title &&
-                    <div className="title">{ellipsize(title, small ? 35 : 81)}</div>
+                    <div className="title" dir="auto">{ellipsize(title, small ? 35 : 81)}</div>
                 }
                 {description &&
-                    <div className="description">{ellipsize(description, small ? 70 : 120)}</div>
+                    <div className="description" dir="auto">{ellipsize(description, small ? 70 : 120)}</div>
                 }
                 {(siteName || metaLabel) &&
                     <div className="site">

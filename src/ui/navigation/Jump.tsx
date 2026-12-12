@@ -25,6 +25,7 @@ interface Props {
     className?: string;
     style?: React.CSSProperties;
     title?: string;
+    dir?: "ltr" | "rtl" | "auto";
     readId?: string | null;
     onNear?: JumpCallback;
     onFar?: JumpCallback;
@@ -34,7 +35,7 @@ interface Props {
 
 export default function Jump(
     {
-        nodeName = REL_CURRENT, nodeUri, href, id, dataIndex, className, style, title, readId, onNear, onFar, ref,
+        nodeName = REL_CURRENT, nodeUri, href, id, dataIndex, className, style, title, dir, readId, onNear, onFar, ref,
         children
     }: Props
 ) {
@@ -104,6 +105,7 @@ export default function Jump(
                 className={className}
                 style={style}
                 title={title}
+                dir={dir}
                 data-nodename={nodeOwnerName}
                 data-href={href}
                 data-index={dataIndex ?? undefined}
@@ -132,6 +134,7 @@ export default function Jump(
                 className={className}
                 style={style}
                 title={title}
+                dir={dir}
                 data-nodename={nodeOwnerName}
                 data-href={href}
                 data-index={dataIndex ?? undefined}

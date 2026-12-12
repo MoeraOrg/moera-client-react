@@ -27,7 +27,6 @@
     color: var(--bs-gray-600);
     position: relative;
     top: -.1em;
-    margin-inline-start: .5em;
 }
 
 .replied-to A:hover .heading {
