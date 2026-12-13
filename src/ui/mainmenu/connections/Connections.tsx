@@ -69,10 +69,9 @@ export default function Connections({noActiveRoot}: Props) {
                 <div className="connection-item active">
                     <Jump className="connection" nodeName={REL_HOME} href="/"
                           onNear={onActiveItemClick} onFar={onActiveItemClick}>
-                        <NodeName name={owner.name} sourceUri={ownerSourceUri} verified={owner.verified}
-                                  correct={owner.correct}
-                                  linked={false} popup={false}/>
-                        <div className="location">{location}</div>
+                        <NodeName name={owner.name} sourceUri={ownerSourceUri} dir="ltr" verified={owner.verified}
+                                  correct={owner.correct} linked={false} popup={false}/>
+                        <div className="location" dir="ltr">{location}</div>
                         <div className="connected">{t("connected")}</div>
                     </Jump>
                     <div className="disconnect" onClick={onDisconnect}>{t("disconnect")}</div>
@@ -82,11 +81,11 @@ export default function Connections({noActiveRoot}: Props) {
                 <div className="connection-item" key={root.url}>
                     <div className="connection" onClick={onItemClick(root.url)}>
                         {root.name ?
-                            <NodeName name={root.name} linked={false} popup={false}/>
+                            <NodeName name={root.name} dir="ltr" linked={false} popup={false}/>
                         :
-                            <div className="no-name">{t("no-name-known")}</div>
+                            <div className="no-name" dir="ltr">{t("no-name-known")}</div>
                         }
-                        <div className="location">{root.url}</div>
+                        <div className="location" dir="ltr">{root.url}</div>
                     </div>
                 </div>
             ))}

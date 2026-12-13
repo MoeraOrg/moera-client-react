@@ -22,8 +22,8 @@ export default function TrendingPost({trending, small, counters}: Props) {
             <AvatarWithPopup ownerName={trending.ownerName} ownerFullName={trending.ownerFullName}
                              ownerSourceUri={trending.ownerSourceUri} avatar={trending.ownerAvatar} size={24}/>
             <NodeName className="owner" name={trending.ownerName} fullName={trending.ownerFullName}
-                      sourceUri={trending.ownerSourceUri}/>
-            <Jump nodeName={trending.nodeName} href={ut`/post/${trending.postingId}`} className="heading">
+                      sourceUri={trending.ownerSourceUri} dir={null}/>
+            <Jump nodeName={trending.nodeName} href={ut`/post/${trending.postingId}`} className="heading" dir="auto">
                 {trending.heading}
             </Jump>
             <Jump nodeName={trending.nodeName} href={ut`/post/${trending.postingId}`} className="counters">

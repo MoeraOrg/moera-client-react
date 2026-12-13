@@ -20,6 +20,7 @@ interface Props {
     sourceUri?: string | null;
     avatar?: AvatarImage | null;
     avatarNodeName?: RelNodeName | string;
+    dir?: "ltr" | "rtl" | "auto" | null;
     className?: string;
     verified?: boolean;
     correct?: boolean;
@@ -30,8 +31,8 @@ interface Props {
 }
 
 export default function NodeName({
-    name, fullName, sourceUri, avatar, avatarNodeName, className, verified = false, correct = false, linked = true,
-    popup = true, display, onJump
+    name, fullName, sourceUri, avatar, avatarNodeName, dir = "auto", className, verified = false, correct = false,
+    linked = true, popup = true, display, onJump
 }: Props) {
     const details = useSelector((state: ClientState) => getNamingNameDetails(state, name));
     const mode = useNameDisplayMode();
@@ -56,13 +57,14 @@ export default function NodeName({
                        avatarNodeName={avatarNodeName} disabled={!popup}>
             {ref =>
                 linked ?
-                    <Jump className={klass} nodeName={name} href="/" dir="auto" onNear={onJump} onFar={onJump}
-                          ref={ref}>
+                    <Jump className={klass} nodeName={name} href="/" dir={dir ?? undefined}
+                          onNear={onJump} onFar={onJump} ref={ref}>
                         <NodeNameText nodeName={name} fullName={fullName} sourceUri={sourceUri}
                                       mode={display ?? mode}/>
                     </Jump>
                 :
-                    <span className={klass} title={anonymous ? t("anonymous-user") : undefined} dir="auto" ref={ref}>
+                    <span className={klass} title={anonymous ? t("anonymous-user") : undefined} dir={dir ?? undefined}
+                          ref={ref}>
                         <NodeNameText nodeName={name} fullName={fullName} sourceUri={sourceUri}
                                       mode={display ?? mode}/>
                     </span>

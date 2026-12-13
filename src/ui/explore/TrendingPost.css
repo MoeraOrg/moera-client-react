@@ -9,7 +9,7 @@
         " avatar             owner   " calc(24px + .5rem)
         " heading            heading " min-content
         " counters           counters" min-content
-        / calc(24px + .5rem) auto;
+        / calc(24px + .5rem) 1fr;
     font-size: 1rem;
 }
 
