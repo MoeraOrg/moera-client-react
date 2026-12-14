@@ -41,7 +41,7 @@ describe("feed scrolling", () => {
     let feed: FeedState;
     let positions: Record<number, number>;
     let heights: Record<number, number>;
-    let resizeObservers: {callback: ResizeObserverCallback; elements: Set<Element>}[];
+    let resizeObservers: {observer: ResizeObserver; callback: ResizeObserverCallback; elements: Set<Element>}[];
     const originalResizeObserver = globalThis.ResizeObserver;
 
     beforeAll(() => Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true}));
@@ -54,7 +54,7 @@ describe("feed scrolling", () => {
             private elements = new Set<Element>();
 
             constructor(callback: ResizeObserverCallback) {
-                resizeObservers.push({callback, elements: this.elements});
+                resizeObservers.push({observer: this, callback, elements: this.elements});
             }
 
             observe(element: Element) {
@@ -114,9 +114,12 @@ describe("feed scrolling", () => {
     function resizePosting(moment: number) {
         const posting = container.querySelector<HTMLElement>(`[data-moment="${moment}"]`)!;
         act(() => {
-            for (const {callback, elements} of resizeObservers) {
+            for (const {observer, callback, elements} of resizeObservers) {
                 if ([...elements].some(element => element === posting || element.contains(posting))) {
-                    callback([{target: posting} as ResizeObserverEntry], {} as ResizeObserver);
+                    callback([{
+                        target: posting, contentRect: posting.getBoundingClientRect(),
+                        borderBoxSize: [], contentBoxSize: [], devicePixelContentBoxSize: []
+                    }], observer);
                 }
             }
         });

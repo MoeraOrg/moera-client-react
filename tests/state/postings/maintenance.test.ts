@@ -41,7 +41,7 @@ describe("posting maintenance scheduling", () => {
             feeds: {}
         } as unknown as ClientState;
         const middleware = createStoreMiddleware(collectTriggers(triggers), collectSagas(sagas));
-        window.store = legacy_createStore((state = initial, action: ClientAction) => {
+        window.store = legacy_createStore((state: ClientState = initial, action: ClientAction) => {
             const context = {
                 ownerNameOrUrl: state.node.owner.name, homeOwnerNameOrUrl: "home"
             } as ActionContext;

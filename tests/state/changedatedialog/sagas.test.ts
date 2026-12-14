@@ -40,7 +40,7 @@ test.each([
             ]
         }, visitRecorded: true}}
     };
-    let dialog = dialogReducer(undefined, {...openChangeDateDialog(id, 100), context});
+    let dialog = dialogReducer(undefined, openChangeDateDialog(id, 100));
     const action = {...storyChangeDate(id, publishedAt), context};
     dialog = dialogReducer(dialog, action);
     jest.mocked(Node.updateStory).mockResolvedValue({
@@ -49,7 +49,7 @@ test.each([
     });
     jest.mocked(dispatch).mockImplementation((signal: ClientAction) => {
         postings = postingReducer(postings, {...signal, context});
-        dialog = dialogReducer(dialog, {...signal, context});
+        dialog = dialogReducer(dialog, signal);
     });
 
     await changeDateSaga.saga(action);

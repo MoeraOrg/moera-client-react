@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from '@jest/globals';
 
-import { PostingInfo, ReactionTotalsInfo, StoryInfo } from "api";
+import { ClientReactionInfo, PostingInfo, ReactionTotalsInfo, StoryInfo } from "api";
 import { eventAction, EventSource } from "api/events";
 import { ClientAction } from "state/action";
 import { ActionContext } from "state/action-types";
@@ -54,7 +54,7 @@ const blockReaction = eventAction({
 
 interface PostingUpdate {
     action: ClientAction;
-    changes: Partial<PostingInfo>;
+    changes: Partial<Omit<PostingInfo, "clientReaction">> & {clientReaction?: Partial<ClientReactionInfo>};
 }
 
 const updates: PostingUpdate[] = [
@@ -122,7 +122,9 @@ describe.each(updates)("posting partial update $action.type", ({action, changes}
     });
 
     test("updates a loaded posting and preserves its content", () => {
-        const original = {...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", moment: 90}]};
+        const original = {
+            ...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 90, moment: 90}]
+        };
         const state: PostingsState = {author: {"post-1": {posting: original, visitRecorded: true}}};
         const updated = reducer(state, {...action, context});
 
@@ -131,7 +133,9 @@ describe.each(updates)("posting partial update $action.type", ({action, changes}
         expect(updated.author?.["post-1"]?.posting?.sheriffs).toEqual([SHERIFF_GOOGLE_PLAY_TIMELINE]);
         expect(updated.author?.["post-1"]?.visitRecorded).toBe(true);
         expect(state.author?.["post-1"]?.posting).toBe(original);
-        expect(original).toEqual({...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", moment: 90}]});
+        expect(original).toEqual({
+            ...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 90, moment: 90}]
+        });
     });
 });
 
@@ -247,16 +251,17 @@ describe.each([
     });
 
     test("removes a loaded posting's reaction while preserving its content", () => {
-        const state: PostingsState = {author: {"post-1": {posting: {...posting, clientReaction: reaction}}}};
+        const clientReaction: ClientReactionInfo = {...reaction, createdAt: 100};
+        const state: PostingsState = {author: {"post-1": {posting: {...posting, clientReaction}}}};
         const updated = reducer(state, {...action, context});
 
         expect(updated.author?.["post-1"]?.posting?.clientReaction).toBeUndefined();
         expect(updated.author?.["post-1"]?.posting?.body).toEqual({text: "Normal post"});
-        expect(state.author?.["post-1"]?.posting?.clientReaction).toEqual(reaction);
+        expect(state.author?.["post-1"]?.posting?.clientReaction).toEqual(clientReaction);
     });
 });
 
-describe.each(["comment", "reaction"])("posting %s block removal", (blockedOperation: "comment" | "reaction") => {
+describe.each(["comment", "reaction"] as const)("posting %s block removal", blockedOperation => {
     const added = eventAction({
         type: "BLOCKED_BY_USER_ADDED" as const, sourceNode: "author",
         blockedByUser: {id: "block-1", nodeName: "author", postingId: "post-1", blockedOperation, createdAt: 100}

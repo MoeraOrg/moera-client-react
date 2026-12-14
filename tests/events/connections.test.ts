@@ -1,7 +1,9 @@
 import { Client, IFrame, IMessage, StompConfig } from '@stomp/stompjs';
 
 import { EventSource } from "api/events";
-import { EventsConnection, eventsSetClientIdMessage, eventsWakeUpMessage } from "events/message-types";
+import {
+    EventsConnection, eventsSetClientIdMessage, eventsSetupConnectionsMessage, eventsWakeUpMessage, EventsWorkerMessage
+} from "events/message-types";
 
 jest.mock("@stomp/stompjs");
 
@@ -26,7 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    globalThis.onmessage = null;
+    window.onmessage = null;
     jest.restoreAllMocks();
     jest.clearAllTimers();
     jest.useRealTimers();
@@ -36,8 +38,12 @@ function connection(prefix: EventSource | EventSource[], sourceNode: string = "a
     return {location: `wss://${sourceNode}.example/moera/api/events`, token: null, carte: "carte", prefix, sourceNode};
 }
 
+function sendToWorker(data: EventsWorkerMessage): void | Promise<void> {
+    return window.onmessage!(new MessageEvent("message", {data}));
+}
+
 async function setup(connections: EventsConnection[]): Promise<void> {
-    await globalThis.onmessage!({data: {type: "SETUP_CONNECTIONS", payload: {connections}}} as MessageEvent);
+    await sendToWorker(eventsSetupConnectionsMessage(connections));
 }
 
 function subscribe(client: Client) {
@@ -265,7 +271,7 @@ test("reuses a closing backend when its node is requested again", async () => {
 test("preserves self-event filtering for existing and newly created shared connections", async () => {
     await setup([connection("HOME"), connection("NODE")]);
     const sendHome = subscribe(clients[0]);
-    globalThis.onmessage!({data: eventsSetClientIdMessage("client-1")} as MessageEvent);
+    sendToWorker(eventsSetClientIdMessage("client-1"));
     await setup([connection("HOME"), connection("NODE"), connection("RECEIVER", "other")]);
 
     for (const send of [sendHome, subscribe(clients[1])]) {
@@ -280,7 +286,7 @@ test("preserves self-event filtering for existing and newly created shared conne
 
 test("delivers a cleared recommendation to the client that subscribed", async () => {
     await setup([connection("HOME", "reader"), connection("NODE", "author")]);
-    globalThis.onmessage!({data: eventsSetClientIdMessage("client-1")} as MessageEvent);
+    sendToWorker(eventsSetClientIdMessage("client-1"));
 
     subscribe(clients[0])({type: "POSTING_RECOMMENDATION_UPDATED", id: "post-1", recommended: false}, 1, "client-1");
 
@@ -297,17 +303,17 @@ test("wakes up only through a connection that currently serves HOME", async () =
     const startedAt = Math.floor(Date.now() / 1000);
     send({type: "PING"}, 1, undefined, startedAt);
     jest.setSystemTime(Date.now() + 11 * 60 * 1000);
-    globalThis.onmessage!({data: eventsWakeUpMessage()} as MessageEvent);
+    sendToWorker(eventsWakeUpMessage());
     expect(globalThis.postMessage).not.toHaveBeenCalled();
 
     await setup([connection("HOME"), connection("NODE")]);
-    globalThis.onmessage!({data: eventsWakeUpMessage()} as MessageEvent);
+    sendToWorker(eventsWakeUpMessage());
     expect(deliveredTypes()).toEqual(["WAKE_UP"]);
 
     jest.mocked(globalThis.postMessage).mockClear();
     await setup([connection("NODE")]);
     jest.setSystemTime(Date.now() + 11 * 60 * 1000);
-    globalThis.onmessage!({data: eventsWakeUpMessage()} as MessageEvent);
+    sendToWorker(eventsWakeUpMessage());
     expect(globalThis.postMessage).not.toHaveBeenCalled();
 });
 
@@ -326,7 +332,7 @@ test.each([
         sendGap({type: "WAKE_UP"}, 2, undefined, Math.floor(Date.now() / 1000));
         expect(deliveredTypes()).toEqual(["WAKE_UP"]);
     }
-    globalThis.onmessage!({data: eventsWakeUpMessage()} as MessageEvent);
+    sendToWorker(eventsWakeUpMessage());
     if (!serverFirst) {
         sendGap({type: "WAKE_UP"}, 2, undefined, Math.floor(Date.now() / 1000));
     }

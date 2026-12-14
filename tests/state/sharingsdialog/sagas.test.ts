@@ -1,4 +1,5 @@
 import { Node, SharingInfo } from "api";
+import { ClientAction } from "state/action";
 import { ActionContext } from "state/action-types";
 import { ClientState } from "state/state";
 import { ExtPostingInfo } from "state/postings/state";
@@ -114,7 +115,13 @@ describe("sharings dialog loading", () => {
 
     test("opening triggers the initial load unless a page is pending or already loaded", () => {
         const action = Object.assign(openSharingsDialog("feed", "copy"), {context: {} as ActionContext});
-        const storeApi = {getState: () => state, dispatch};
+        const storeApi = {
+            getState: () => state,
+            dispatch: <T extends ClientAction>(action: T): T => {
+                dispatch(action);
+                return action;
+            }
+        };
         const triggerMap = collectTriggers(triggers);
 
         invokeTriggers(triggerMap, action, storeApi);

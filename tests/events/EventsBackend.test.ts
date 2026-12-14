@@ -1,4 +1,4 @@
-import { Client, IFrame, IMessage, StompConfig } from '@stomp/stompjs';
+import { Client, IFrame, IMessage } from '@stomp/stompjs';
 
 import EventsBackend from "events/EventsBackend";
 
@@ -7,7 +7,7 @@ jest.mock("@stomp/stompjs");
 beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
-    jest.mocked(Client).mockImplementation((config: StompConfig) => ({
+    jest.mocked(Client).mockImplementation(config => ({
         ...config,
         activate: jest.fn(),
         deactivate: jest.fn().mockResolvedValue(undefined),

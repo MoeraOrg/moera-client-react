@@ -43,7 +43,10 @@ afterEach(() => {
 });
 
 function touch(type: string, x: number, y = 200) {
-    const point = {identifier: 1, target: document.body, clientX: x, clientY: y} as Touch;
+    const point: Touch = {
+        identifier: 1, target: document.body, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y,
+        force: 1, radiusX: 1, radiusY: 1, rotationAngle: 0
+    };
     const touches = type === "touchend" || type === "touchcancel" ? [] : [point];
     const event = new TouchEvent(type, {
         bubbles: true, cancelable: true, touches, targetTouches: touches, changedTouches: [point]

@@ -38,7 +38,7 @@ test.each(["Posting heading", ""])("carries owner metadata into the body with he
     const state = {linkPreviews: {
         [url]: {loading: false, loaded: true, images: {}, info: {url, description: heading, ...owner}}
     }} as unknown as ClientState;
-    (useSelector as jest.Mock).mockImplementation(selector => selector(state));
+    jest.mocked(useSelector).mockImplementation(selector => selector(state));
     const value = {previews: [], media: [], status: {[url]: "loaded"}};
     const setValue = jest.fn();
     (useField as jest.Mock).mockImplementation(name => [

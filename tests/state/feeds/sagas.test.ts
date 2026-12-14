@@ -209,8 +209,8 @@ describe("feed subscription", () => {
         expect(search).toHaveBeenCalledWith(action, REL_HOME, {
             type: "feed", feeds: [{nodeName: "bob_0", feedName: "timeline"}]
         });
-        expect(cards.cards.bob.subscription).toMatchObject({subscribing: false, subscription: {id: "existing"}});
-        expect(cards.cards.bob.people.subscribersTotal).toBe(5);
+        expect(cards.cards.bob?.subscription).toMatchObject({subscribing: false, subscription: {id: "existing"}});
+        expect(cards.cards.bob?.people.subscribersTotal).toBe(5);
         expect(dispatchedTypes()).toEqual(["FEED_SUBSCRIBED", "STORY_SATISFY"]);
         expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({
             type: "STORY_SATISFY", payload: {nodeName: REL_HOME, feedName: "instant", id: "instant-id"}
@@ -309,9 +309,9 @@ describe("feed subscription", () => {
 
         await peopleSubscribeSaga.saga(action);
 
-        expect(people.contacts.bob.subscription?.id).toBe("existing");
-        expect(people.contacts.bob.contact.hasFeedSubscription).toBe(true);
-        expect(people.contacts.carol.subscription?.id).toBe("new");
+        expect(people.contacts.bob?.subscription?.id).toBe("existing");
+        expect(people.contacts.bob?.contact.hasFeedSubscription).toBe(true);
+        expect(people.contacts.carol?.subscription?.id).toBe("new");
         expect(people.subscriptionsTotal).toBe(6);
         expect(dispatchedTypes()).toEqual([
             "OPEN_PROGRESS_BOX", "FEED_SUBSCRIBED", "UPDATE_PROGRESS_BOX",

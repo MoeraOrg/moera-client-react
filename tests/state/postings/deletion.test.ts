@@ -258,7 +258,7 @@ test.each([
         ...emptyFeed,
         after: 0,
         stories: [{
-            id: "sharing", feedName: "instant", storyType: "posting-shared", postingId: posting.id,
+            id: "sharing", storyType: "posting-shared", postingId: posting.id,
             createdAt: 700, publishedAt: 700, moment: 700
         }],
         status: {...emptyFeed.status, total: 1}

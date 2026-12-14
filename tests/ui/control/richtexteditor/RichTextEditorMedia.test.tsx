@@ -83,7 +83,7 @@ function Editor({postingFeatures = features, disabled, noMedia}: {
 function uploaded(id: string, mimeType: string, attachment: boolean): MediaWithCaption {
     const media: PrivateMediaFileInfo = {
         id, hash: id, digest: id, path: `private/${id}`, mimeType, attachment, size: 100,
-        width: attachment ? null : 100, height: attachment ? null : 100, orientation: 1
+        width: attachment ? 0 : 100, height: attachment ? 0 : 100, orientation: 1
     };
     return new MediaWithCaption(media);
 }
@@ -230,7 +230,7 @@ test.each(documents)("excludes $name ($type) from the image picker", async ({nam
 });
 
 test.each(documents)("uploads Android document $name ($type) without image settings", ({name, type}) => {
-    const file = {id: "document", name, type, size: 100};
+    const file = {id: "document", name, type, size: 100, thumbnail: null};
     act(() => controls.setAttachmentType("file"));
 
     act(() => mockAndroid.onSelectedMedia([file]));

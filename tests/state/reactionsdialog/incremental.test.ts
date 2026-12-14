@@ -38,11 +38,12 @@ let state: ClientState;
 let sagaMap: SagaMap;
 let pending: Promise<void>[];
 
-function send(action: ClientAction): void {
+function send<T extends ClientAction>(action: T): T {
     const signal = {...action, context};
     state = {...state, reactionsDialog: reducer(state.reactionsDialog, signal)};
     invokeTriggers(triggerMap, signal, {getState: () => state, dispatch: send});
     pending.push(invokeSaga(sagaMap, signal));
+    return action;
 }
 
 async function settle(): Promise<void> {
@@ -52,15 +53,17 @@ async function settle(): Promise<void> {
 }
 
 function added(reaction = bob, source: EventSource = "NODE", sourceNode = "author", id = "post-1") {
-    return eventAction({type: "POSTING_REACTION_ADDED", sourceNode, id, reaction}, source);
+    return eventAction({type: "POSTING_REACTION_ADDED" as const, sourceNode, id, reaction}, source);
 }
 
 function deleted(reaction: ReactionInfo | null = alice) {
-    return eventAction({type: "POSTING_REACTION_DELETED", sourceNode: "author", id: "post-1", reaction}, "NODE");
+    return eventAction({
+        type: "POSTING_REACTION_DELETED" as const, sourceNode: "author", id: "post-1", reaction
+    }, "NODE");
 }
 
 function changed(source: EventSource = "NODE", sourceNode = "author", id = "post-1") {
-    return eventAction({type: "POSTING_REACTIONS_CHANGED", sourceNode, id}, source);
+    return eventAction({type: "POSTING_REACTIONS_CHANGED" as const, sourceNode, id}, source);
 }
 
 function slice(reactions: ReactionInfo[], before = 90, after = 50): ReactionsSliceInfo {

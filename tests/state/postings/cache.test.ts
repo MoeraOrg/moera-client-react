@@ -79,11 +79,12 @@ describe("posting cache lifetime", () => {
     });
 
     test("evicts the oldest unused entry and removes its empty node bucket", () => {
-        const state = {...reserve(300, 800), "old.example": {post: {posting, lastUsedAt: 100}}};
+        const reserved = reserve(300, 800);
+        const state = {...reserved, "old.example": {post: {posting, lastUsedAt: 100}}};
         const updated = prune(state, 1000);
 
         expect(updated["old.example"]).toBeUndefined();
-        expect(updated.spare).toBe(state.spare);
+        expect(updated.spare).toBe(reserved.spare);
         expect(state["old.example"].post.posting).toBe(posting);
     });
 
