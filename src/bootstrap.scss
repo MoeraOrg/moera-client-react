@@ -1,3 +1,6 @@
+@use "sass:list";
+@use "sass:map";
+
 @import "~bootstrap/scss/mixins/banner";
 @include bsBanner("");
 
@@ -24,9 +27,12 @@ $link-color: rgb(13, 110, 253); // $blue-500
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/variables-dark";
 
+// Escape percentages in SVG fill colors before Bootstrap adds its own percent escapes.
+$escaped-characters: list.join((("%", "%25"),), $escaped-characters);
+
 $enable-negative-margins:     true;
 
-$colors: map-merge($colors, (
+$colors: map.merge($colors, (
   "brand": $brand
 ));
 

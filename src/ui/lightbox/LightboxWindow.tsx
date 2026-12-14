@@ -451,7 +451,7 @@ export default function LightboxWindow({
             window.removeEventListener("pointerup", handlePointerEnd, true);
             window.removeEventListener("pointercancel", handlePointerEnd);
         };
-    }, [handlePointerMove, handlePointerEnd]);
+    }, []);
 
     const handleNavClick = (event: React.MouseEvent<HTMLButtonElement>, direction: MoveDirection): void => {
         // Keyboard activation does not dispatch a pointerdown.
@@ -557,7 +557,7 @@ export default function LightboxWindow({
             window.removeEventListener("keydown", handleKeyInput, true);
             window.removeEventListener("keyup", handleKeyInput, true);
         };
-    }, [handleKeyInput]);
+    }, []);
 
     const handleWheel = (event: React.WheelEvent<HTMLDivElement>): void => {
         event.stopPropagation();

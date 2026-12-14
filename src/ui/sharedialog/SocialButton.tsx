@@ -19,124 +19,121 @@ import {
     TelegramShareButton,
     ThreadsIcon,
     ThreadsShareButton,
-    TwitterShareButton,
     ViberIcon,
     ViberShareButton,
     VKIcon,
     VKShareButton,
     WhatsappIcon,
     WhatsappShareButton,
-    XIcon
+    XIcon,
+    XShareButton
 } from 'react-share';
-import * as immutable from 'object-path-immutable';
 
 import { CLIENT_SETTINGS_PREFIX } from "api";
-import { ClientState } from "state/state";
 import { settingsUpdate } from "state/settings/actions";
-import { getSetting } from "state/settings/selectors";
 import { closeShareDialog } from "state/sharedialog/actions";
 import { useDispatcher } from "ui/hook";
+import { getSocialButtonUsage, SocialButtonType } from "ui/sharedialog/social-buttons";
 
-const ICON_SIZE = 48;
+const ICON_SIZE = 40;
 
 interface Props {
-    type: string;
+    type: SocialButtonType;
     url: string;
     title?: string;
 }
 
 export default function SocialButton({type, url, title}: Props) {
-    const usage = useSelector((state: ClientState) =>
-        getSetting(state, "share.social-buttons.usage") as any as Partial<Record<string, number>>
-    );
+    const usage = useSelector(getSocialButtonUsage);
     const dispatch = useDispatcher();
 
     const onClick = () => {
         dispatch(closeShareDialog());
-        const data = immutable.update(usage, [type], n => (n ?? 0) + 1);
+        const data = {...usage, [type]: (usage[type] ?? 0) + 1};
         dispatch(settingsUpdate([{
             name: CLIENT_SETTINGS_PREFIX + "share.social-buttons.usage",
             value: JSON.stringify(data)
         }]));
     };
 
+    const buttonProps = {url, beforeOnClick: onClick, openInNewTab: true};
     switch (type) {
         case "bluesky":
             return (
-                <BlueskyShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <BlueskyIcon size={ICON_SIZE} round/>
+                <BlueskyShareButton {...buttonProps} text={title}>
+                    <BlueskyIcon size={ICON_SIZE}/>
                 </BlueskyShareButton>
             );
         case "email":
             return (
-                <EmailShareButton url={url} subject={title} beforeOnClick={onClick}>
-                    <EmailIcon size={ICON_SIZE} round/>
+                <EmailShareButton {...buttonProps} subject={title}>
+                    <EmailIcon size={ICON_SIZE}/>
                 </EmailShareButton>
             );
         case "facebook":
             return (
-                <FacebookShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <FacebookIcon size={ICON_SIZE} round/>
+                <FacebookShareButton {...buttonProps}>
+                    <FacebookIcon size={ICON_SIZE}/>
                 </FacebookShareButton>
             );
         case "gab":
             return (
-                <GabShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <GabIcon size={ICON_SIZE} round/>
+                <GabShareButton {...buttonProps} text={title}>
+                    <GabIcon size={ICON_SIZE}/>
                 </GabShareButton>
             );
         case "linkedin":
             return (
-                <LinkedinShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <LinkedinIcon size={ICON_SIZE} round/>
+                <LinkedinShareButton {...buttonProps}>
+                    <LinkedinIcon size={ICON_SIZE}/>
                 </LinkedinShareButton>
             );
         case "livejournal":
             return (
-                <LivejournalShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <LivejournalIcon size={ICON_SIZE} round/>
+                <LivejournalShareButton {...buttonProps} shareTitle={title} description={url}>
+                    <LivejournalIcon size={ICON_SIZE}/>
                 </LivejournalShareButton>
             );
         case "reddit":
             return (
-                <RedditShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <RedditIcon size={ICON_SIZE} round/>
+                <RedditShareButton {...buttonProps} shareTitle={title}>
+                    <RedditIcon size={ICON_SIZE}/>
                 </RedditShareButton>
             );
         case "telegram":
             return (
-                <TelegramShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <TelegramIcon size={ICON_SIZE} round/>
+                <TelegramShareButton {...buttonProps} text={title}>
+                    <TelegramIcon size={ICON_SIZE}/>
                 </TelegramShareButton>
             );
         case "threads":
             return (
-                <ThreadsShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <ThreadsIcon size={ICON_SIZE} round/>
+                <ThreadsShareButton {...buttonProps} text={title}>
+                    <ThreadsIcon size={ICON_SIZE}/>
                 </ThreadsShareButton>
             );
-        case "twitter":
+        case "x":
             return (
-                <TwitterShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <XIcon size={ICON_SIZE} round/>
-                </TwitterShareButton>
+                <XShareButton {...buttonProps} text={title}>
+                    <XIcon size={ICON_SIZE}/>
+                </XShareButton>
             );
         case "viber":
             return (
-                <ViberShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <ViberIcon size={ICON_SIZE} round/>
+                <ViberShareButton {...buttonProps} message={title}>
+                    <ViberIcon size={ICON_SIZE}/>
                 </ViberShareButton>
             );
         case "vk":
             return (
-                <VKShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <VKIcon size={ICON_SIZE} round/>
+                <VKShareButton {...buttonProps} shareTitle={title}>
+                    <VKIcon size={ICON_SIZE}/>
                 </VKShareButton>
             );
         case "whatsapp":
             return (
-                <WhatsappShareButton url={url} title={title} beforeOnClick={onClick}>
-                    <WhatsappIcon size={ICON_SIZE} round/>
+                <WhatsappShareButton {...buttonProps} message={title}>
+                    <WhatsappIcon size={ICON_SIZE}/>
                 </WhatsappShareButton>
             );
         default:

@@ -70,6 +70,12 @@ pl: skarga
 ru: жалоба
 uk: скарга
 
+en: day
+he: יום
+pl: dzień
+ru: день
+uk: день
+
 en: draft
 he: טיוטה
 pl: szkic

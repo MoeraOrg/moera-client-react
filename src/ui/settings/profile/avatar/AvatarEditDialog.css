@@ -15,6 +15,10 @@
     border: dotted 1px var(--bs-gray-400);
 }
 
+.avatar-edit-dialog .editor CANVAS {
+    display: block;
+}
+
 .avatar-edit-dialog .editor.drag-accept {
     border: solid 2px var(--bs-primary);
 }

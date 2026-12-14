@@ -1,28 +1,14 @@
 'use strict';
 
 const babelJest = require('babel-jest').default;
-
-const hasJsxRuntime = (() => {
-  if (process.env.DISABLE_NEW_JSX_TRANSFORM === 'true') {
-    return false;
-  }
-
-  try {
-    require.resolve('react/jsx-runtime');
-    return true;
-  } catch {
-    return false;
-  }
-})();
+const { getBabelOptions } = require('../babel');
 
 module.exports = babelJest.createTransformer({
-  presets: [
-    [
-      require.resolve('babel-preset-react-app'),
-      {
-        runtime: hasJsxRuntime ? 'automatic' : 'classic',
-      },
-    ],
+  ...getBabelOptions(true),
+  plugins: [
+    require.resolve('@babel/plugin-transform-dynamic-import'),
+    require.resolve('@babel/plugin-transform-export-namespace-from'),
+    require.resolve('@babel/plugin-transform-modules-commonjs'),
   ],
   babelrc: false,
   configFile: false,

@@ -26,15 +26,19 @@ export default [
     saga("SHARE_PAGE_COPY_LINK", null, sharePageCopyLinkSaga)
 ];
 
-function share(action: ShareDialogPrepareAction, url: string, text: string): void {
-    if (window.Android) {
-        window.Android.share(url, text);
-        return;
-    }
-    if (navigator.share) {
+async function share(action: ShareDialogPrepareAction, url: string, text: string): Promise<void> {
+    try {
+        if (window.Android?.share) {
+            window.Android.share(url, text);
+            return;
+        }
         const data = {title: text, url};
-        if (!navigator.canShare || navigator.canShare(data)) {
-            navigator.share(data);
+        if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+            await navigator.share(data);
+            return;
+        }
+    } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
             return;
         }
     }
@@ -53,7 +57,7 @@ async function shareDialogPrepareSaga(action: WithContext<ShareDialogPrepareActi
         return;
     }
     const url = universalLocation(null, nodeName, nodeUri, href);
-    share(action, url, text);
+    await share(action, url, text);
 }
 
 async function shareDialogCopyLinkSaga(action: ShareDialogCopyLinkAction): Promise<void> {

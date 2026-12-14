@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const dotenv = require('dotenv');
 const paths = require('./paths');
 
 // Make sure that including paths.js after env.js will read .env variables.
@@ -25,18 +26,11 @@ const dotenvFiles = [
   paths.dotenv,
 ].filter(Boolean);
 
-// Load environment variables from .env* files. Suppress warnings using silent
-// if this file is missing. dotenv will never modify any environment variables
-// that have already been set.  Variable expansion is supported in .env files.
-// https://github.com/motdotla/dotenv
-// https://github.com/motdotla/dotenv-expand
+// Earlier settings, including empty strings, take precedence.
 dotenvFiles.forEach(dotenvFile => {
   if (fs.existsSync(dotenvFile)) {
-    require('dotenv-expand')(
-      require('dotenv').config({
-        path: dotenvFile,
-      })
-    );
+    const parsed = dotenv.parse(fs.readFileSync(dotenvFile));
+    dotenv.populate(process.env, parsed);
   }
 });
 

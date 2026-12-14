@@ -381,7 +381,7 @@
     "and": "i",
     "and-others": "i {count} {count, plural, one {inna} few {inni} other {innych}} {count} {count, plural, one {osoba} other {osoby}}",
     "blocked-comment": "komentowanie",
-    "blocked-period": "na {days} {days, plural, one {dzień} few {dni} many {dni}}",
+    "blocked-period": "na {days} {days, plural, one {dzień} few {dni} many {dni} other {dni}}",
     "blocked-reaction": "dodawanie reakcji do",
     "blocked-reaction-and-comment": "komentowanie i dodawanie reakcji do",
     "in-node-blog": "blog {node}",

@@ -25,9 +25,10 @@ const ForkTsCheckerWebpackPlugin =
     ? require('react-dev-utils/ForkTsCheckerWarningWebpackPlugin')
     : require('react-dev-utils/ForkTsCheckerWebpackPlugin');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
-const StylelintPlugin = require('stylelint-webpack-plugin');
+const stylelint = require('stylelint');
 const WorkerUrlPlugin = require('worker-url/plugin');
 
+const { getBabelOptions, hasJsxRuntime } = require('./babel');
 const createEnvironmentHash = require('./webpack/persistentCache/createEnvironmentHash');
 
 // Source maps are resource heavy and can cause out of memory issue for large source files.
@@ -37,14 +38,6 @@ const reactRefreshRuntimeEntry = require.resolve('react-refresh/runtime');
 const reactRefreshWebpackPluginRuntimeEntry = require.resolve(
   '@pmmmwh/react-refresh-webpack-plugin'
 );
-const babelRuntimeEntry = require.resolve('@babel/preset-react');
-const babelRuntimeEntryHelpers = require.resolve(
-  '@babel/runtime/helpers/esm/assertThisInitialized',
-  { paths: [babelRuntimeEntry] }
-);
-const babelRuntimeRegenerator = require.resolve('@babel/runtime/regenerator', {
-  paths: [babelRuntimeEntry],
-});
 
 // Some apps do not need the benefits of saving a web request, so not inlining the chunk
 // makes for a smoother build process.
@@ -68,19 +61,6 @@ const cssRegex = /\.css$/;
 const cssModuleRegex = /\.module\.css$/;
 const sassRegex = /\.(scss|sass)$/;
 const sassModuleRegex = /\.module\.(scss|sass)$/;
-
-const hasJsxRuntime = (() => {
-  if (process.env.DISABLE_NEW_JSX_TRANSFORM === 'true') {
-    return false;
-  }
-
-  try {
-    require.resolve('react/jsx-runtime');
-    return true;
-  } catch {
-    return false;
-  }
-})();
 
 // This is the production and development configuration.
 // It is focused on developer experience, fast rebuilds, and a minimal bundle.
@@ -302,9 +282,6 @@ module.exports = function (webpackEnv) {
           paths.appPackageJson,
           reactRefreshRuntimeEntry,
           reactRefreshWebpackPluginRuntimeEntry,
-          babelRuntimeEntry,
-          babelRuntimeEntryHelpers,
-          babelRuntimeRegenerator,
         ]),
       ],
       fallback: {
@@ -415,21 +392,7 @@ module.exports = function (webpackEnv) {
               include: paths.appSrc,
               loader: require.resolve('babel-loader'),
               options: {
-                presets: [
-                  [
-                    require.resolve('@babel/preset-react'),
-                    {
-                      runtime: hasJsxRuntime ? 'automatic' : 'classic',
-                    },
-                  ],
-                  [
-                    require.resolve('@babel/preset-typescript'),
-                    {
-                      runtime: hasJsxRuntime ? 'automatic' : 'classic',
-                    },
-                  ],
-                ],
-
+                ...getBabelOptions(isEnvDevelopment),
                 plugins: [
                   isEnvDevelopment &&
                     shouldUseReactRefresh &&
@@ -494,8 +457,15 @@ module.exports = function (webpackEnv) {
                 getPostcssLoader(direction === 'rtl' ? ['rtlcss'] : [], false),
                 {
                   loader: require.resolve('sass-loader'),
-                  // Keep Bootstrap's RTLCSS directives until PostCSS has run.
-                  options: { sassOptions: { style: 'expanded' } },
+                  options: {
+                    sassOptions: {
+                      // Keep Bootstrap's RTLCSS directives until PostCSS has run.
+                      style: 'expanded',
+                      // Bootstrap 5 shares Sass variables across its partials via @import.
+                      quietDeps: true,
+                      silenceDeprecations: ['import'],
+                    },
+                  },
                 },
               ],
             })),
@@ -723,7 +693,7 @@ module.exports = function (webpackEnv) {
           extensions: ['js', 'mjs', 'jsx', 'ts', 'tsx'],
           formatter: require.resolve('react-dev-utils/eslintFormatter'),
           eslintPath: require.resolve('eslint'),
-          failOnError: !(isEnvDevelopment && emitErrorsAsWarnings),
+          failOnError: isEnvProduction,
           context: paths.appSrc,
           cache: true,
           cacheLocation: path.resolve(
@@ -732,26 +702,42 @@ module.exports = function (webpackEnv) {
           ),
           // ESLint class options
           cwd: paths.appPath,
-          resolvePluginsRelativeTo: __dirname,
-          baseConfig: {
-            extends: [require.resolve('eslint-config-react-app/base')],
-            rules: {
-              ...(!hasJsxRuntime && {
-                'react/react-in-jsx-scope': 'error',
-              }),
-            },
-          },
+          ...(!hasJsxRuntime && {
+            overrideConfig: { rules: { 'react/react-in-jsx-scope': 'error' } },
+          }),
         }),
+      isEnvDevelopment && emitErrorsAsWarnings &&
+        function eslintErrorsAsWarnings(compiler) {
+          // Plugin v6 reports compilation errors even when failOnError is false.
+          compiler.hooks.afterCompile.tap('ESLintErrorsAsWarnings', compilation => {
+            compilation.errors = compilation.errors.filter(error => {
+              if (error.name !== 'ESLintError') return true;
+              compilation.warnings.push(error);
+              return false;
+            });
+          });
+        },
       new webpack.ProvidePlugin({
         process: require.resolve("process/browser"),
         Buffer: ["buffer", "Buffer"],
       }),
-      new StylelintPlugin({
-        configFile: 'config/stylelint.config.json',
-        context: 'src',
-        extensions: ['css'],
-        threads: true,
-      }),
+      function stylelintPlugin(compiler) {
+        const configFile = require.resolve('./stylelint.config.json');
+        compiler.hooks.make.tapPromise('Stylelint', async compilation => {
+          compilation.fileDependencies.add(configFile);
+          const { errored, report } = await stylelint.lint({
+            files: 'src/**/*.css',
+            configFile,
+            cache: true,
+            cacheLocation: path.join(paths.appWebpackCache, '.stylelintcache'),
+            formatter: 'string',
+          });
+          if (report) {
+            const issues = errored ? compilation.errors : compilation.warnings;
+            issues.push(new webpack.WebpackError(report));
+          }
+        });
+      },
       new WorkerUrlPlugin(),
     ].filter(Boolean),
     // Turn off performance processing because we utilize

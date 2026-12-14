@@ -10,14 +10,12 @@ import {
     Node as SlateNode,
     NodeElementsOptions,
     NodeEntry,
-    Operation,
     Path,
     Range,
     Text as SlateText,
     TextUnit,
     Transforms
 } from 'slate';
-import { TextInsertTextOptions } from "slate/dist/interfaces/transforms/text";
 import { DOMEditor } from 'slate-dom';
 import cloneDeep from 'lodash.clonedeep';
 
@@ -125,9 +123,9 @@ export interface ScriptureEditorOptions {
 
 export type EditorChangeListener = (operation: BaseOperation) => void;
 
-interface ScriptureEditorInsertTextOptions extends TextInsertTextOptions {
+type ScriptureEditorInsertTextOptions = NonNullable<Parameters<BaseEditor["insertText"]>[1]> & {
     noHotKeys?: boolean;
-}
+};
 
 export type ScriptureEditor<T extends DOMEditor> = T & {
     options: ScriptureEditorOptions;
@@ -255,7 +253,7 @@ export function withScripture<T extends DOMEditor>(
         unwrapEmptyInlines(editor);
     }
 
-    scriptureEditor.normalizeNode = (entry: NodeEntry, options?: { operation?: Operation }) => {
+    scriptureEditor.normalizeNode = (entry, options) => {
         const [node, path] = entry;
 
         if (SlateElement.isElement(node) && !isScriptureElement(node)) {

@@ -1,7 +1,3 @@
-export const ACCEPTED_IMAGE_TYPES = [
-    // "image/avif",
-    "image/webp",
-    "image/gif",
-    "image/jpeg",
-    "image/png"
-];
+export const ACCEPTED_IMAGE_TYPES = {
+    "image/*": [".webp", ".gif", ".jpg", ".jpeg", ".png"]
+};

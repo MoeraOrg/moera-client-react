@@ -19,13 +19,10 @@
 }
 
 .share-dialog .social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .75em;
     margin-top: 1.5em;
-    line-height: 3.3;
-    text-align: center;
-}
-
-.share-dialog .social BUTTON {
-    display: inline-block;
-    margin-inline-end: .5em;
-    margin-bottom: .5em;
 }

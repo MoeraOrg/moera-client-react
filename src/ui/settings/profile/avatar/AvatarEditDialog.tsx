@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import ReactAvatarEditor from 'react-avatar-editor';
+import ReactAvatarEditor, { useAvatarEditor } from 'react-avatar-editor';
 import Dropzone from 'react-dropzone';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +34,9 @@ export default function AvatarEditDialog() {
     const {t} = useTranslation();
 
     const domFile = useRef<HTMLInputElement>(null);
-    const refEditor = useRef<ReactAvatarEditor>(null);
+    const {ref, getCroppingRect} = useAvatarEditor();
+    const [readyImageId, setReadyImageId] = useState<string | null>(null);
+    const imageReady = imageId != null && imageId === readyImageId;
     const [scale, setScale] = useState<number>(1);
     const [rotate, setRotate] = useState<number>(0);
     const [shape, setShape] = useState<string>("circle");
@@ -46,21 +48,6 @@ export default function AvatarEditDialog() {
     const updateScale = useCallback((value: number) =>
         setScale(Math.max(Math.min(value, getScaleMax()), 1)),
         [getScaleMax]);
-
-    const onEditorWheel = useCallback((event: WheelEvent) => {
-        updateScale(scale - event.deltaY * getScaleMax() / 4000);
-        event.preventDefault();
-    }, [updateScale, getScaleMax, scale]);
-
-    useEffect(() => {
-        const editor = document.querySelector(".avatar-edit-dialog .editor") as HTMLElement;
-        if (!editor) {
-            return;
-        }
-
-        editor.addEventListener("wheel", onEditorWheel, {passive: true});
-        return () => editor.removeEventListener("wheel", onEditorWheel);
-    }, [onEditorWheel]);
 
     useEffect(() => {
         setShape(shapeDefault);
@@ -99,17 +86,14 @@ export default function AvatarEditDialog() {
     const onShapeChange = (value: string) =>
         setShape(value);
 
-    const onScaleChange = (value: number) =>
-        updateScale(value);
-
     const onCreateClick = () => {
-        if (refEditor.current == null || imageId == null || width == null || height == null) {
+        const clip = getCroppingRect();
+        if (!imageReady || clip == null || width == null || height == null) {
             return;
         }
 
         const imageWidth = isSwapAxes(orientation) ? height : width;
         const imageHeight = isSwapAxes(orientation) ? width : height;
-        const clip = refEditor.current.getCroppingRect();
         dispatch(profileAvatarCreate({
             mediaId: imageId,
             clipX: Math.round(clip.x * imageWidth),
@@ -135,26 +119,31 @@ export default function AvatarEditDialog() {
                     <Rotate value={rotate} onChange={onRotateChange}/>
                     <AvatarShape value={shape} onChange={onShapeChange}/>
                 </div>
-                <Dropzone onDrop={onDrop} noClick noKeyboard accept={{"image/*": ACCEPTED_IMAGE_TYPES}} maxFiles={1}>
+                <Dropzone onDrop={onDrop} noClick noKeyboard accept={ACCEPTED_IMAGE_TYPES} maxFiles={1}>
                     {({getRootProps, getInputProps, isDragAccept, isDragReject}) => (
-                        <div {...getRootProps()}>
+                        <div {...getRootProps({
+                            className: cx("editor", {"drag-accept": isDragAccept, "drag-reject": isDragReject})
+                        })}>
                             <ReactAvatarEditor
-                                className={cx("editor", {"drag-accept": isDragAccept, "drag-reject": isDragReject})}
+                                key={imageId}
+                                ref={ref}
                                 image={path ? `${rootPage}/media/${path}` : avatarPlaceholder}
+                                onImageReady={() => setReadyImageId(imageId)}
                                 width={200}
                                 height={200}
                                 border={50}
                                 color={[255, 255, 255, 0.8]}
                                 borderRadius={shape === "circle" ? 100 : 10}
                                 scale={scale}
+                                enableWheelZoom
+                                onRequestScaleChange={updateScale}
                                 rotate={rotate}
-                                ref={refEditor}
                             />
                             <input {...getInputProps()}/>
                         </div>
                     )}
                 </Dropzone>
-                <Scale max={getScaleMax()} value={scale} onChange={onScaleChange}/>
+                <Scale max={getScaleMax()} value={scale} onChange={updateScale}/>
                 <Button
                     variant={imageId ? "outline-secondary" : "primary"}
                     className="upload"
@@ -171,7 +160,13 @@ export default function AvatarEditDialog() {
             </div>
             <div className="modal-footer">
                 <Button variant="secondary" onClick={onClose}>{t("cancel")}</Button>
-                <Button variant="primary" type="submit" loading={creating} disabled={!imageId} onClick={onCreateClick}>
+                <Button
+                    variant="primary"
+                    type="submit"
+                    loading={creating}
+                    disabled={!imageReady}
+                    onClick={onCreateClick}
+                >
                     {t("create")}
                 </Button>
             </div>

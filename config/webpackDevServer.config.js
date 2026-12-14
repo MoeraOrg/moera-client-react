@@ -115,7 +115,7 @@ module.exports = function (proxy, allowedHost) {
     },
     server: {
       type: process.env.HTTPS === 'true' ? 'https' : 'http',
-      options: getHttpsConfig() || {},
+      options: getHttpsConfig(),
     }
   };
 };

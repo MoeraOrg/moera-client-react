@@ -7,6 +7,7 @@ import { ActionContext } from "state/action-types";
 import { feedPastSliceSet } from "state/feeds/actions";
 import feedsReducer from "state/feeds/reducer";
 import InstantHtml from "ui/instant/InstantHtml";
+import { buildBlockedUserSummary } from "ui/instant/instant-summaries";
 import i18n from "i18n";
 
 jest.mock("api", () => ({NodeName: jest.requireActual("api/node-name").NodeName}));
@@ -36,6 +37,19 @@ const story: StoryInfo = {
         posting: {ownerName: "author_0", heading: "Referenced example", sheriffs: [], sheriffMarks: []}
     }
 };
+
+test.each([
+    [1, "na 1 dzień"],
+    [2, "na 2 dni"],
+    [5, "na 5 dni"]
+] as const)("renders a %i-day block in Polish", (days, wording) => {
+    const summary = buildBlockedUserSummary({
+        node: {ownerName: "alice_0"},
+        blocked: {operations: ["comment"], period: days * 86400}
+    }, i18n.getFixedT("pl"));
+
+    expect(summary).toContain(wording);
+});
 
 describe("sharing instant rendering", () => {
     beforeEach(async () => {await i18n.changeLanguage("en");});
