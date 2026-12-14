@@ -1588,11 +1588,14 @@ export async function registerAtPushRelay(
 
 export async function getRecommendedPostings(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, feed: string | null = null,
-    sheriff: string | null = null, limit: number | null = null, errorFilter: ErrorFilter = false,
-    auth: boolean | string = true
+    sheriff: string | null = null, limit: number | null = null, languages: string | null = null,
+    errorFilter: ErrorFilter = false, auth: boolean | string = true
 ): Promise<API.RecommendedPostingInfo[]> {
 
-    const location = urlWithParameters(ut`/recommendations/postings`, {feed, sheriff, limit});
+    const location = urlWithParameters(
+        ut`/recommendations/postings`,
+        {feed, sheriff, limit, languages}
+    );
     return callApi<API.RecommendedPostingInfo[]>({
         caller, nodeName, method: "GET", location, auth, schema: "RecommendedPostingInfoArray", errorFilter
     });
@@ -1600,10 +1603,14 @@ export async function getRecommendedPostings(
 
 export async function getRecommendedPostingsForReading(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, sheriff: string | null = null,
-    limit: number | null = null, errorFilter: ErrorFilter = false, auth: boolean | string = true
+    limit: number | null = null, languages: string | null = null, errorFilter: ErrorFilter = false,
+    auth: boolean | string = true
 ): Promise<API.RecommendedPostingInfo[]> {
 
-    const location = urlWithParameters(ut`/recommendations/postings/reading`, {sheriff, limit});
+    const location = urlWithParameters(
+        ut`/recommendations/postings/reading`,
+        {sheriff, limit, languages}
+    );
     return callApi<API.RecommendedPostingInfo[]>({
         caller, nodeName, method: "GET", location, auth, schema: "RecommendedPostingInfoArray", errorFilter
     });
@@ -1611,10 +1618,14 @@ export async function getRecommendedPostingsForReading(
 
 export async function getRecommendedPostingsForCommenting(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, sheriff: string | null = null,
-    limit: number | null = null, errorFilter: ErrorFilter = false, auth: boolean | string = true
+    limit: number | null = null, languages: string | null = null, errorFilter: ErrorFilter = false,
+    auth: boolean | string = true
 ): Promise<API.RecommendedPostingInfo[]> {
 
-    const location = urlWithParameters(ut`/recommendations/postings/commenting`, {sheriff, limit});
+    const location = urlWithParameters(
+        ut`/recommendations/postings/commenting`,
+        {sheriff, limit, languages}
+    );
     return callApi<API.RecommendedPostingInfo[]>({
         caller, nodeName, method: "GET", location, auth, schema: "RecommendedPostingInfoArray", errorFilter
     });

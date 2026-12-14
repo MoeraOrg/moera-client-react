@@ -53,5 +53,6 @@ export async function markdownToHtml(markdown?: string | null): Promise<string |
         .use(MarkdownItSup)
         .use(MarkdownItEmoji)
         .use(MarkdownItDeflist);
+    md.linkify.set({fuzzyLink: true});
     return md.render(markdown);
 }

@@ -2123,6 +2123,10 @@ export const NODE_API_SCHEMAS = {
                 "heading": {
                     type: "string"
                 },
+                "language": {
+                    type: "string",
+                    nullable: true
+                },
                 "totalPositiveReactions": {
                     type: "integer"
                 },

@@ -800,6 +800,7 @@ export interface RecommendedPostingInfo {
     ownerSourceUri?: string | null;
     ownerAvatar?: AvatarImage | null;
     heading: string;
+    language?: string | null;
     totalPositiveReactions: number;
     lastDayPositiveReactions: number;
     totalComments: number;
