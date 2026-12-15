@@ -27,6 +27,7 @@ test.each([safeHtml, safePreviewHtml])("renders entry directions prepared by %p"
         <h1>שלום</h1><h2>Heading</h2><h3>Heading</h3><h4>Heading</h4><h5>Heading</h5><h6>Heading</h6>
         <ol><li>שלום<ul dir="ltr"><li>English</li></ul></li><li>English</li></ol>
         <blockquote><ul><li>English</li></ul></blockquote>
+        <blockquote dir="ltr"><p>שלום</p><blockquote>English</blockquote></blockquote>
         <figure><img src="https://example.com/image.png" alt=""><figcaption>שלום</figcaption></figure>
         <figure><img src="hash:attachment"><figcaption>English</figcaption></figure>
         <details><summary class="fs-3"><strong>שלום</strong></summary><p>Body</p></details>
@@ -45,6 +46,7 @@ test.each([safeHtml, safePreviewHtml])("renders entry directions prepared by %p"
         expect(container.querySelector("p[dir=auto]")?.textContent).toBe("שלום");
         expect(container.querySelectorAll("ol[dir=auto], blockquote > ul[dir=auto]")).toHaveLength(2);
         expect(container.querySelector("ol ul[dir], li[dir]")).toBeNull();
+        expect(container.querySelectorAll("blockquote[dir=auto]")).toHaveLength(3);
         expect(container.querySelectorAll("figure img + figcaption[dir=auto], figure span + figcaption[dir=auto]"))
             .toHaveLength(2);
         expect(container.querySelector("summary.fs-3[dir=auto] strong")?.textContent).toBe("שלום");

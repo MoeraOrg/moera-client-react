@@ -10,7 +10,7 @@ import { URL_PATTERN } from "util/url";
 
 let prefixIndex = 0;
 
-const AUTO_DIRECTION_TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "summary"]);
+const AUTO_DIRECTION_TAGS = new Set(["p", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "summary"]);
 const LIST_TAGS = new Set(["ol", "ul"]);
 
 function createDimensionsTransformer(media: MediaAttachment[] | null | undefined): Transformer {

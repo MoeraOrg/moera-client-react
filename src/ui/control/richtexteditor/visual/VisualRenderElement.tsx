@@ -51,7 +51,7 @@ export default function VisualRenderElement(props: RenderElementProps) {
             case "horizontal-rule":
                 return <div {...attributes} contentEditable={false}>{children}<hr/></div>;
             case "blockquote":
-                return <blockquote {...attributes}>{children}</blockquote>;
+                return <blockquote {...attributes} dir="auto">{children}</blockquote>;
             case "list-item": {
                 const listClass = (element.ordered ? "ol-" : "ul-") + element.level;
                 // Override Slate's per-block direction so list items inherit the interface direction.
