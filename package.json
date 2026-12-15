@@ -34,7 +34,7 @@
     "general-category": "^1.6.0",
     "html-entities": "^2.6.0",
     "html-react-parser": "^6.1.12",
-    "i18next": "^27.2.12",
+    "i18next": "^27.2.13",
     "i18next-icu": "^2.7.1",
     "intl-messageformat": "^12.2.1",
     "is-hotkey": "^0.2.1",
@@ -86,12 +86,12 @@
     "workerpool": "^10.0.3"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.7",
+    "@babel/core": "^8.1.8",
     "@babel/plugin-transform-dynamic-import": "^8.1.5",
     "@babel/plugin-transform-export-namespace-from": "^8.1.5",
     "@babel/plugin-transform-modules-commonjs": "^8.1.5",
     "@babel/preset-react": "^8.1.5",
-    "@babel/preset-typescript": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
     "@csstools/postcss-global-data": "^4.0.0",
     "@eslintplugin/eslint-plugin-react": "^0.1.0",
     "@jest/globals": "^30.5.2",
