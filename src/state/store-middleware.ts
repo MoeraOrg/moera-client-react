@@ -20,7 +20,7 @@ export type StoreMiddlewareApi = MiddlewareAPI<Dispatch<ClientAction>, ClientSta
 export interface StoreMiddleware extends Middleware<{}, ClientState, Dispatch<ClientAction>> {
     barrier: (
         actions: BarrierActionType[], condition: BarrierCondition, timeoutMs?: number
-    ) => Promise<ClientAction | null>;
+    ) => Promise<WithContext<ClientAction> | null>;
 }
 
 export function createStoreMiddleware(triggers: TriggerMap, sagas: SagaMap): StoreMiddleware {
@@ -28,7 +28,7 @@ export function createStoreMiddleware(triggers: TriggerMap, sagas: SagaMap): Sto
 
     const addBarrier = (
         actions: BarrierActionType[], condition: BarrierCondition, timeoutMs?: number
-    ): Promise<ClientAction | null> => {
+    ): Promise<WithContext<ClientAction> | null> => {
         return new Promise(resolve => {
             const barrier: Barrier = {actions, condition, resolve};
             for (const action of actions) {

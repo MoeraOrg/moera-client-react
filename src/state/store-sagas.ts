@@ -8,7 +8,7 @@ export function select<T>(selector?: (state: ClientState) => T): T | ClientState
     return selector ? selector(window.store.getState()) : window.store.getState();
 }
 
-export const dispatch = (action: ClientAction): void =>
+export const dispatch: (action: ClientAction) => void = action =>
     window.store.dispatch(action);
 
 export type BarrierActionType = ClientActionType | "*";

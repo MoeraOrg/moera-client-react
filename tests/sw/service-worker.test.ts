@@ -1,5 +1,7 @@
+/** @jest-environment node */
 import type { RouteMatchCallback } from 'workbox-core';
 
+const location = new URL("https://web.moera.org/");
 const mockMatchers: RouteMatchCallback[] = [];
 
 jest.mock('workbox-routing', () => ({
@@ -9,18 +11,18 @@ jest.mock('workbox-core', () => ({clientsClaim: jest.fn()}));
 jest.mock('workbox-strategies', () => ({StaleWhileRevalidate: jest.fn()}));
 jest.mock('workbox-broadcast-update', () => ({BroadcastUpdatePlugin: jest.fn()}));
 jest.mock('workbox-expiration', () => ({ExpirationPlugin: jest.fn()}));
-jest.mock("build-number", () => ({BUILD_NUMBER: "test"}), {virtual: true});
 
 beforeAll(async () => {
+    Object.assign(globalThis, {self: {location}});
     await import("service-worker");
 });
 
 function hasRoute(path: string, destination: RequestDestination, headers?: HeadersInit): boolean {
-    const url = new URL(path, window.location.href);
+    const url = new URL(path, location.href);
     const request = new Request(url.href, {headers});
     Object.defineProperty(request, "destination", {value: destination});
     const event = new Event("fetch") as ExtendableEvent;
-    const sameOrigin = url.origin === window.location.origin;
+    const sameOrigin = url.origin === location.origin;
     return mockMatchers.some((match: RouteMatchCallback) => match({request, url, sameOrigin, event}));
 }
 

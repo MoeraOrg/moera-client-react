@@ -7,7 +7,6 @@ import {
     refreshReloadCancelled,
     RefreshShowAction
 } from "state/refresh/actions";
-import { BUILD_NUMBER } from "build-number";
 import { confirmBox } from "state/confirmbox/actions";
 import { saga } from "state/saga";
 import { dispatch } from "state/store-sagas";

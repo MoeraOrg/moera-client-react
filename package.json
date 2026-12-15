@@ -6,7 +6,6 @@
   "engines": {
     "node": ">=24.24.0"
   },
-  "homepage": "/",
   "dependencies": {
     "@dnd-kit/collision": "^0.5.4",
     "@dnd-kit/dom": "^0.5.4",
@@ -51,7 +50,6 @@
     "p-limit": "^7.3.3",
     "process": "^0.11.10",
     "react": "^19.3.1",
-    "react-app-polyfill": "^3.0.0",
     "react-avatar-editor": "^16.0.0",
     "react-collapsed": "^4.2.0",
     "react-datepicker": "^9.1.0",
@@ -75,7 +73,6 @@
     "slate-dom": "^0.147.10",
     "slate-history": "^0.144.0",
     "slate-react": "^0.147.9",
-    "stream-browserify": "^3.0.0",
     "title-case": "^4.3.2",
     "workbox-broadcast-update": "^7.4.0",
     "workbox-core": "^7.4.0",
@@ -102,6 +99,7 @@
     "@types/jest": "^30.0.0",
     "@types/lodash.clonedeep": "^4.5.7",
     "@types/markdown-it-emoji": "^3.0.1",
+    "@types/node": "^24.0.0",
     "@types/object-path": "^0.11.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -109,56 +107,29 @@
     "@types/sanitize-html": "^2.16.2",
     "babel-jest": "^30.5.2",
     "babel-loader": "^10.1.1",
-    "bfj": "^9.1.5",
-    "browserslist": "^4.29.6",
-    "camelcase": "^10.0.0",
-    "case-sensitive-paths-webpack-plugin": "^2.4.0",
     "change-case": "^5.4.4",
-    "confusing-browser-globals": "^1.0.11",
-    "css-loader": "^7.1.5",
-    "css-minimizer-webpack-plugin": "^8.0.0",
-    "dotenv": "^18.0.10",
     "eslint": "^10.17.0",
     "eslint-plugin-import-x": "^4.20.2",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-webpack-plugin": "^6.0.0",
-    "file-loader": "^6.2.0",
-    "fs-extra": "^11.4.1",
     "globals": "^17.15.0",
-    "html-webpack-plugin": "^5.6.8",
-    "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "jest-resolve": "^30.5.1",
-    "jest-watch-typeahead": "^3.0.1",
-    "mini-css-extract-plugin": "^2.10.2",
     "postcss": "^8.5.35",
     "postcss-loader": "^8.2.2",
     "postcss-preset-env": "^11.6.3",
-    "prompts": "^2.4.2",
-    "react-dev-utils": "^12.0.1",
     "react-refresh": "^0.19.0",
-    "resolve": "^1.22.14",
-    "resolve-url-loader": "^5.0.0",
     "rtlcss": "^4.4.0",
     "sass": "~1.109.0",
     "sass-loader": "^17.1.1",
-    "semver": "^7.8.6",
-    "source-map-explorer": "^2.5.3",
-    "source-map-loader": "^5.0.0",
-    "style-loader": "^4.0.0",
     "stylelint": "^18.2.0",
     "stylelint-config-standard": "^41.1.0",
-    "svg-inline-loader": "^0.8.2",
-    "terser-webpack-plugin": "^5.6.1",
-    "ts-loader": "^9.6.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "webpack": "^5.113.0",
-    "webpack-dev-server": "^6.3.0",
-    "webpack-manifest-plugin": "^6.0.1",
-    "workbox-webpack-plugin": "^7.4.1"
+    "webpack-bundle-analyzer": "^5.4.3",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.3.0"
   },
   "overrides": {
     "babel-preset-current-node-syntax@1.2.0": {
@@ -167,10 +138,13 @@
     "glob@^13.0.6": "^14.0.9"
   },
   "scripts": {
-    "start": "node scripts/start.js",
-    "build": "node scripts/build.js",
-    "test": "node scripts/test.js",
-    "analyze": "source-map-explorer --gzip 'build/static/js/*.js'",
+    "start": "webpack serve --mode development",
+    "build": "npm run typecheck && npm run lint && webpack --mode production",
+    "typecheck": "tsc",
+    "lint": "eslint src --cache && stylelint \"src/**/*.css\" --cache --cache-location node_modules/.cache/stylelint",
+    "test": "jest",
+    "analyze": "webpack --mode production --analyze",
+    "update-twemoji": "node scripts/update-twemoji.js",
     "push-translations": "tolgee push",
     "pull-translations": "tolgee pull"
   },
@@ -180,57 +154,6 @@
     "not ie <= 11",
     "not op_mini all"
   ],
-  "jest": {
-    "roots": [
-      "<rootDir>/src",
-      "<rootDir>/tests"
-    ],
-    "collectCoverageFrom": [
-      "src/**/*.{js,jsx,ts,tsx}",
-      "!src/**/*.d.ts"
-    ],
-    "setupFiles": [
-      "react-app-polyfill/jsdom"
-    ],
-    "setupFilesAfterEnv": [],
-    "testMatch": [
-      "<rootDir>/tests/**/*.{spec,test}.{js,jsx,ts,tsx}"
-    ],
-    "testEnvironment": "jsdom",
-    "transform": {
-      "^.+\\.(js|jsx|mjs|cjs|ts|tsx)$": "<rootDir>/config/jest/babelTransform.js",
-      "^.+\\.css$": "<rootDir>/config/jest/cssTransform.js",
-      "^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)": "<rootDir>/config/jest/fileTransform.js"
-    },
-    "transformIgnorePatterns": [
-      "[/\\\\]node_modules[/\\\\](?!(intl-messageformat|@formatjs|sanitize-html|htmlparser2|domhandler|domutils|domelementtype|dom-serializer|entities)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$",
-      "^.+\\.module\\.(css|sass|scss)$"
-    ],
-    "modulePaths": [
-      "/home/balu/moera/moera-client-react/src"
-    ],
-    "moduleNameMapper": {
-      "^react-native$": "react-native-web",
-      "^.+\\.module\\.(css|sass|scss)$": "identity-obj-proxy"
-    },
-    "moduleFileExtensions": [
-      "web.js",
-      "js",
-      "web.ts",
-      "ts",
-      "web.tsx",
-      "tsx",
-      "json",
-      "web.jsx",
-      "jsx",
-      "node"
-    ],
-    "watchPlugins": [
-      "jest-watch-typeahead/filename",
-      "jest-watch-typeahead/testname"
-    ],
-    "resetMocks": true
-  },
   "tolgee": {
     "$schema": "https://docs.tolgee.io/cli-schema.json",
     "projectId": 1120,
@@ -253,7 +176,6 @@
     }
   },
   "allowScripts": {
-    "core-js@3.33.2": true,
     "core-js-pure@3.33.2": true,
     "@parcel/watcher@2.6.0": true
   }

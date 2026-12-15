@@ -12,5 +12,4 @@ if exist .ssl (
     )
 )
 
-set PORT=3000
 npm start

@@ -3,7 +3,7 @@
 if [ -d .ssl ]; then
     export HTTPS=true
     for crtfile in .ssl/*.pem; do
-        crtfile=`realpath $crtfile`
+        crtfile=$(realpath "$crtfile")
         case $crtfile in
             *-key.pem) export SSL_KEY_FILE=$crtfile ;;
             *) export SSL_CRT_FILE=$crtfile ;;
@@ -11,4 +11,4 @@ if [ -d .ssl ]; then
     done
 fi
 
-PORT=3000 npm start
+exec npm start
