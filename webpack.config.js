@@ -99,7 +99,8 @@ module.exports = (_, {mode = "production"}) => {
                     options: {exportType: "named", titleProp: true, svgo: false}
                 },
                 {test: /\.jpg$/, type: "asset/resource"},
-                {test: /\.css$/, use: [postcss()]},
+                // Keep imported styles even when a package omits CSS from sideEffects (e.g. @videojs/react).
+                {test: /\.css$/, sideEffects: true, use: [postcss()]},
                 bootstrap("ltr"),
                 bootstrap("rtl")
             ]
