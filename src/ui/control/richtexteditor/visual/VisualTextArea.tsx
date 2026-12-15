@@ -13,6 +13,7 @@ import {
     UiEventOpenMention
 } from "ui/ui-events";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
+import { useEditorDropzone } from "ui/control/richtexteditor/media/editor-dropzone";
 import { useStickerInput } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
 import { safeImportScripture } from "ui/control/richtexteditor/visual/scripture-html";
 import VisualRenderElement from "ui/control/richtexteditor/visual/VisualRenderElement";
@@ -56,6 +57,7 @@ export default function VisualTextArea({
 }: VisualTextAreaProps) {
     const editor = useSlateStatic() as ReactEditor;
     const textArea = useRef<HTMLDivElement>(null);
+    const dropzoneProps = useEditorDropzone(textArea, "visual-text-area entry-text");
     useStickerInput(textArea);
     const {
         inBlockquote, inList, headingLevel, inVoid, inCodeBlock, inFormula, inImageEmbedded, inImageAttached,
@@ -276,9 +278,8 @@ export default function VisualTextArea({
 
     return (
         <Editable
+            {...dropzoneProps}
             id={name}
-            className="visual-text-area entry-text"
-            ref={textArea}
             style={{
                 minHeight: minHeight ?? (rows != null ? `${Math.ceil(rows * 18) / 10}em` : undefined),
                 maxHeight: maxHeight ?? "calc(100vh - 26rem)"

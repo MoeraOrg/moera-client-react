@@ -20,7 +20,6 @@ import {
     withScripture
 } from "ui/control/richtexteditor/visual/scripture-editor";
 import { htmlToScripture } from "ui/control/richtexteditor/visual/scripture-html";
-import { useRichTextEditorMedia } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
 import RichTextEditorDropzone from "ui/control/richtexteditor/media/RichTextEditorDropzone";
 import { RelNodeName } from "util/rel-node-name";
 
@@ -48,15 +47,8 @@ export default function VisualEditor({
     const removeTracking = useSelector((state: ClientState) =>
         getSetting(state, "rich-text-editor.links.remove-tracking") as boolean
     );
-    const {pasteMedia} = useRichTextEditorMedia();
-    const pasteMediaRef = useRef(pasteMedia);
-    pasteMediaRef.current = pasteMedia;
     const [editor] = useState(
-        () => withScripture(
-            withHistory(withReact(createEditor(), "x-scripture-fragment")),
-            pasteMediaRef,
-            {removeTracking}
-        )
+        () => withScripture(withHistory(withReact(createEditor(), "x-scripture-fragment")), {removeTracking})
     );
 
     useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { act, useState } from 'react';
+import React, { act, useRef, useState } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { Formik, FormikProps } from 'formik';
 
@@ -6,6 +6,7 @@ import { PostingFeatures, PrivateMediaFileInfo } from "api";
 import { LocalMediaUploadSource } from "state/mediaupload/media-source";
 import { RichTextEditorMediaUploadAction } from "state/richtexteditor/actions";
 import type { useAndroidUploader } from "ui/hook/android-uploader";
+import { useEditorDropzone } from "ui/control/richtexteditor/media/editor-dropzone";
 import RichTextEditorMedia from "ui/control/richtexteditor/media/RichTextEditorMedia";
 import { RichTextImageValues } from "ui/control/richtexteditor/media/RichTextImageDialog";
 import {
@@ -62,7 +63,12 @@ let container: HTMLDivElement;
 
 function Controls() {
     controls = useRichTextEditorMedia();
-    return <output>{controls.attachmentType}</output>;
+    const ref = useRef<HTMLTextAreaElement>(null);
+    const dropzoneProps = useEditorDropzone(ref);
+    return <>
+        <textarea {...dropzoneProps}/>
+        <output {...controls.getRootProps()}>{controls.attachmentType}</output>
+    </>;
 }
 
 function Editor({postingFeatures = features, disabled, noMedia}: {
@@ -93,6 +99,25 @@ async function selectFiles(files: File[]) {
     Object.defineProperty(input, "files", {configurable: true, value: files});
     await act(async () => {
         input.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+}
+
+async function pasteFiles(...files: File[]) {
+    const event = new Event("paste", {bubbles: true, cancelable: true});
+    const items = files.map(file => ({kind: "file", type: file.type, getAsFile: () => file}));
+    Object.assign(event, {clipboardData: {files, items, types: files.length ? ["Files"] : ["text/plain"]}});
+    await act(async () => {
+        container.querySelector("textarea")!.dispatchEvent(event);
+    });
+    return event.defaultPrevented;
+}
+
+async function dragFile(kind: string, file: File) {
+    const event = new Event(kind, {bubbles: true, cancelable: true});
+    const items = [{kind: "file", type: file.type, getAsFile: () => file}];
+    Object.assign(event, {dataTransfer: {items, types: ["Files"], files: kind === "drop" ? [file] : []}});
+    await act(async () => {
+        container.querySelector("textarea")!.dispatchEvent(event);
     });
 }
 
@@ -240,21 +265,58 @@ test.each(documents)("uploads Android document $name ($type) without image setti
     expect(request.compress).toBe(false);
 });
 
-test.each(documents)("pastes $name ($type) only in document mode", ({name, type}) => {
+test.each(documents)("pastes $name ($type) only in document mode", async ({name, type}) => {
     const file = new File(["content"], name, {type});
-    const data = {items: [{kind: "file", type, getAsFile: () => file}]} as unknown as DataTransfer;
-    let handled = false;
 
-    act(() => {handled = controls.pasteMedia(data);});
-
-    expect(handled).toBe(false);
+    await pasteFiles(file);
     expect(mockDispatch).not.toHaveBeenCalled();
     expect(mockImageDialogProps).toBeUndefined();
-    act(() => controls.setAttachmentType("file"));
-    act(() => {handled = controls.pasteMedia(data);});
 
-    expect(handled).toBe(true);
+    act(() => controls.setAttachmentType("file"));
+    expect(await pasteFiles(file)).toBe(true);
     expect(uploadRequest().files).toEqual([file]);
+});
+
+test("pastes all supported images and videos together and skips documents", async () => {
+    const image = new File(["image"], "image.png", {type: "image/png"});
+    const text = new File(["text"], "note.txt", {type: "text/plain"});
+    const video = new File(["video"], "clip.mp4", {type: "video/mp4"});
+
+    expect(await pasteFiles(image, text, video)).toBe(true);
+    expect(mockImageDialogProps!.files).toEqual([image, video]);
+    expect(mockDispatch).not.toHaveBeenCalled();
+});
+
+test("leaves a text paste to the editor", async () => {
+    expect(await pasteFiles()).toBe(false);
+    expect(mockImageDialogProps).toBeUndefined();
+    expect(mockDispatch).not.toHaveBeenCalled();
+});
+
+test("highlights only the editor during a file drag and clears it on leave and drop", async () => {
+    const field = container.querySelector("textarea")!;
+    const text = new File(["text"], "notes.txt", {type: "text/plain"});
+
+    await dragFile("dragenter", text);
+    expect(field.classList.contains("drag-reject")).toBe(true);
+    expect(controls.isDragReject).toBe(false);
+    await dragFile("dragleave", text);
+    expect(field.classList.contains("drag-reject")).toBe(false);
+
+    act(() => controls.setAttachmentType("file"));
+    await dragFile("dragenter", text);
+    expect(field.classList.contains("drag-accept")).toBe(true);
+    expect(controls.isDragAccept).toBe(false);
+    await dragFile("drop", text);
+    expect(field.classList.contains("drag-accept")).toBe(false);
+    expect(uploadRequest().files).toEqual([text]);
+});
+
+test.each([{disabled: true}, {noMedia: true}])("ignores pasted files when uploads are disabled (%p)", async props => {
+    act(() => root.render(<Editor {...props}/>));
+    expect(await pasteFiles(new File(["image"], "image.png", {type: "image/png"}))).toBe(false);
+    expect(mockImageDialogProps).toBeUndefined();
+    expect(mockDispatch).not.toHaveBeenCalled();
 });
 
 test("excludes documents from a mixed image selection before opening the dialog", async () => {

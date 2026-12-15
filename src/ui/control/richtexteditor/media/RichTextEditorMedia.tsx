@@ -257,15 +257,17 @@ export default function RichTextEditorMedia({
     );
     const imagesOnly = attachmentType === "image" || onInsertRef.current != null;
 
-    const {getRootProps, getInputProps, isDragAccept, isDragReject, open: openDropzone} =
-        useDropzone({
-            noClick: true,
-            noKeyboard: true,
-            accept: imagesOnly ? mediaTypes : undefined,
-            disabled: imagesOnly && Object.keys(mediaTypes).length === 0,
-            useFsAccessApi: !Browser.isDevMode(),
-            onDrop: openUploadImages
-        });
+    const dropzoneOptions = {
+        noClick: true,
+        noKeyboard: true,
+        accept: imagesOnly ? mediaTypes : undefined,
+        disabled: disabled || !!noMedia || (imagesOnly && Object.keys(mediaTypes).length === 0),
+        onDrop: openUploadImages
+    };
+    const {getRootProps, getInputProps, isDragAccept, isDragReject, open: openDropzone} = useDropzone({
+        ...dropzoneOptions,
+        useFsAccessApi: !Browser.isDevMode()
+    });
 
     const currentlyExpectingSelectionRef = useRef<(() => void) | null>(null);
 
@@ -295,25 +297,6 @@ export default function RichTextEditorMedia({
             const media = arrayMove(value, index, overIndex);
             onChange(media);
         }
-    }
-
-    const pasteMedia = (data: DataTransfer): boolean => {
-        // clipboardData.items is array-like, not a real array, thus weird calling convention
-        const imageItem: DataTransferItem = Array.prototype.find.call(
-            data.items,
-            ({kind, type}: DataTransferItem) =>
-                kind === "file" && (attachmentType === "file" || imageFormats.includes(type))
-        );
-
-        if (imageItem) {
-            const imageFile = imageItem.getAsFile();
-            if (imageFile) {
-                openUploadImages([imageFile]);
-            }
-            return true;
-        }
-
-        return false;
     }
 
     const [imageDialog, setImageDialog] = useState<boolean>(false);
@@ -401,8 +384,9 @@ export default function RichTextEditorMedia({
     return (
         <RichTextEditorMediaContext.Provider value={{
             bindStickerInput: androidUploader.bindStickerInput,
-            getRootProps, isDragAccept, isDragReject, openLocalFiles, uploadProgress, deleteMedia, reorderMedia,
-            pasteMedia, showImageDialog, copyImage, attachmentType, setAttachmentType, renameMedia, setMediaCaption,
+            dropzoneOptions, getRootProps, isDragAccept, isDragReject, openLocalFiles, uploadProgress,
+            deleteMedia, reorderMedia, showImageDialog, copyImage, attachmentType, setAttachmentType,
+            renameMedia, setMediaCaption,
             discardOpenFiles: androidUploader.discard
         }}>
             {children}

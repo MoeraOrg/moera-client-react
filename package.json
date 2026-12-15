@@ -56,7 +56,7 @@
     "react-collapsed": "^4.2.0",
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.3.1",
-    "react-dropzone": "^15.0.0",
+    "react-dropzone": "^20.2.3",
     "react-fast-compare": "^3.2.4",
     "react-i18next": "^18.0.3",
     "react-lines-ellipsis": "^0.16.1",

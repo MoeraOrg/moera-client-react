@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     BaseEditor,
     BaseElement,
@@ -138,13 +137,9 @@ export type ScriptureEditor<T extends DOMEditor> = T & {
     removeChangeListener(listener: EditorChangeListener): void;
 }
 
-export function withScripture<T extends DOMEditor>(
-    editor: T,
-    pasteMediaRef: React.RefObject<(data: DataTransfer) => boolean>,
-    options: ScriptureEditorOptions
-): ScriptureEditor<T> {
+export function withScripture<T extends DOMEditor>(editor: T, options: ScriptureEditorOptions): ScriptureEditor<T> {
     const {
-        isInline, isVoid, insertData, insertFragmentData, insertText, deleteBackward, deleteForward, deleteFragment,
+        isInline, isVoid, insertFragmentData, insertText, deleteBackward, deleteForward, deleteFragment,
         normalizeNode, apply
     } = editor;
 
@@ -157,12 +152,6 @@ export function withScripture<T extends DOMEditor>(
 
     scriptureEditor.isVoid = (element: BaseElement): boolean =>
         (isScriptureElement(element) && isScriptureVoid(element)) || isVoid(element);
-
-    scriptureEditor.insertData = (data: DataTransfer): void => {
-        if (pasteMediaRef.current != null && !pasteMediaRef.current(data)) {
-            insertData(data);
-        }
-    };
 
     scriptureEditor.insertFragmentData = (data: DataTransfer): boolean => {
         if (insertFragmentData(data)) {

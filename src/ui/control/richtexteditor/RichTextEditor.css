@@ -22,3 +22,15 @@
     box-shadow: var(--bs-input-focus-box-shadow);
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
+
+.rich-text-editor :is(TEXTAREA, .visual-text-area, .rich-text-editor-dropzone).drag-accept {
+    border-style: solid;
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 .25rem var(--bs-primary-bg-subtle);
+}
+
+.rich-text-editor :is(TEXTAREA, .visual-text-area, .rich-text-editor-dropzone).drag-reject {
+    border-style: solid;
+    border-color: var(--bs-danger);
+    box-shadow: 0 0 0 .25rem var(--bs-danger-bg-subtle);
+}

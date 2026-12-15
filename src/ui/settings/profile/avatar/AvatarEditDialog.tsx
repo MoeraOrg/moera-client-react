@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import ReactAvatarEditor, { useAvatarEditor } from 'react-avatar-editor';
-import Dropzone from 'react-dropzone';
+import Dropzone, { ErrorCode, type FileRejection } from 'react-dropzone';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
@@ -77,8 +77,12 @@ export default function AvatarEditDialog() {
         }
     }
 
-    const onDrop = (files: File[]) =>
-        imageUpload(files);
+    const onDrop = (files: File[], rejections: FileRejection[]) => {
+        const tooMany = rejections.some(({errors}) => errors.some(error => error.code === ErrorCode.TooManyFiles));
+        if (!tooMany) {
+            imageUpload(files);
+        }
+    }
 
     const onRotateChange = (value: number) =>
         setRotate(value);
@@ -119,7 +123,7 @@ export default function AvatarEditDialog() {
                     <Rotate value={rotate} onChange={onRotateChange}/>
                     <AvatarShape value={shape} onChange={onShapeChange}/>
                 </div>
-                <Dropzone onDrop={onDrop} noClick noKeyboard accept={ACCEPTED_IMAGE_TYPES} maxFiles={1}>
+                <Dropzone onDrop={onDrop} noClick noKeyboard noPaste accept={ACCEPTED_IMAGE_TYPES} maxFiles={1}>
                     {({getRootProps, getInputProps, isDragAccept, isDragReject}) => (
                         <div {...getRootProps({
                             className: cx("editor", {"drag-accept": isDragAccept, "drag-reject": isDragReject})

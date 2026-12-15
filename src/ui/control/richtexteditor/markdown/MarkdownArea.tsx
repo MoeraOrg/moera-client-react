@@ -13,10 +13,8 @@ import { UI_EVENT_COMMENT_QUOTE, UiEventCommentQuote } from "ui/ui-events";
 import { TextareaAutosize } from "ui/control";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
 import MarkdownPasteDialog, { RichTextPasteMode } from "ui/control/richtexteditor/markdown/MarkdownPasteDialog";
-import {
-    useRichTextEditorMedia,
-    useStickerInput
-} from "ui/control/richtexteditor/media/rich-text-editor-media-context";
+import { useEditorDropzone } from "ui/control/richtexteditor/media/editor-dropzone";
+import { useStickerInput } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
 import { htmlToMarkdown } from "ui/control/richtexteditor/markdown/markdown-html";
 import { extractUrls, replaceSmileys } from "util/text";
 import { containsTags, safeImportHtml, strikeoutToHtml } from "util/html";
@@ -58,9 +56,9 @@ export default function MarkdownArea(
     const pasteRich = useSelector((state: ClientState) => getSetting(state, "rich-text-editor.paste-rich") as string);
     const dispatch = useDispatcher();
     const {focus, formatMention, handleHotKeys} = useRichTextEditorCommands();
-    const {pasteMedia} = useRichTextEditorMedia();
 
     const textArea = useRef<HTMLTextAreaElement>(null);
+    const {onPaste: pasteFiles, ...dropzoneProps} = useEditorDropzone(composeRefs(ref, textArea), className);
     useStickerInput(textArea);
 
     const sentenceInput = useRef<boolean>(false);
@@ -134,12 +132,9 @@ export default function MarkdownArea(
         textArea.current.focus();
     }, [format, updateUrls]);
 
-    const onPaste = useCallback((event: ClipboardEvent) => {
-        if (!textArea.current || event.clipboardData == null || format === "plain-text" || pasteRich === "text") {
-            return;
-        }
-
-        if (pasteMedia(event.clipboardData)) {
+    const onPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+        pasteFiles(event);
+        if (event.defaultPrevented || !event.clipboardData || format === "plain-text" || pasteRich === "text") {
             return;
         }
 
@@ -160,20 +155,15 @@ export default function MarkdownArea(
             setPasteText(text);
             setPasteHtml(html);
         }
-    }, [format, pasteRich, pasteMedia, pasteRichText]);
+    };
 
     useEffect(() => {
         if (textArea.current) {
             const theTextArea = textArea.current;
             theTextArea.addEventListener("input", onInput);
-            theTextArea.addEventListener("paste", onPaste);
-
-            return () => {
-                theTextArea.removeEventListener("input", onInput);
-                theTextArea.removeEventListener("paste", onPaste);
-            }
+            return () => theTextArea.removeEventListener("input", onInput);
         }
-    }, [autoFocus, onInput, onPaste]);
+    }, [autoFocus, onInput]);
 
     const onCommentQuote = useCallback((event: UiEventCommentQuote) => {
         const {html, ownerName, ownerFullName} = event.detail;
@@ -275,11 +265,11 @@ export default function MarkdownArea(
     return (
         <>
             <TextareaAutosize
+                {...dropzoneProps}
                 name={name}
                 value={value}
                 id={name}
                 dir="auto"
-                className={className}
                 autoComplete={autoComplete}
                 placeholder={placeholder ?? t("enter-text-here")}
                 rows={rows}
@@ -289,9 +279,9 @@ export default function MarkdownArea(
                 }}
                 disabled={disabled}
                 onKeyDown={onKeyDownHandler}
+                onPaste={onPaste}
                 onBlur={onBlur}
                 onChange={onChangeHandler}
-                ref={composeRefs(ref, textArea)}
             />
             {pasteDialogShow && <MarkdownPasteDialog onSubmit={onPasteDialogSubmit}/>}
         </>

@@ -1,5 +1,5 @@
 import { createContext, RefObject, useContext, useEffect } from 'react';
-import { DropzoneRootProps } from 'react-dropzone';
+import { DropzoneOptions, DropzoneRootProps } from 'react-dropzone';
 
 import { MediaCaption } from "api";
 import { LocalMediaUploadSource } from "state/mediaupload/media-source";
@@ -28,6 +28,7 @@ export type AttachmentType = "image" | "file";
 
 export interface RichTextEditorMediaInterface {
     bindStickerInput?: (input: HTMLElement) => (() => void) | undefined;
+    dropzoneOptions: DropzoneOptions;
     getRootProps: (props?: DropzoneRootProps) => DropzoneRootProps;
     isDragAccept: boolean;
     isDragReject: boolean;
@@ -36,7 +37,6 @@ export interface RichTextEditorMediaInterface {
     uploadProgress: UploadProgress[];
     deleteMedia: (id: string) => void;
     reorderMedia: (moveId: string, overId: string) => void;
-    pasteMedia: (data: DataTransfer) => boolean;
     showImageDialog: (
         show: boolean, files?: LocalMediaUploadSource[] | null, mediaFiles?: MediaWithCaption[] | null, href?: string | null,
         insert?: boolean, prevValues?: RichTextImageValues | null,
@@ -50,6 +50,7 @@ export interface RichTextEditorMediaInterface {
 }
 
 export const RichTextEditorMediaContext = createContext<RichTextEditorMediaInterface>({
+    dropzoneOptions: {disabled: true},
     getRootProps: () => ({}),
     isDragAccept: false,
     isDragReject: false,
@@ -58,7 +59,6 @@ export const RichTextEditorMediaContext = createContext<RichTextEditorMediaInter
     uploadProgress: [],
     deleteMedia: () => {},
     reorderMedia: () => {},
-    pasteMedia: () => false,
     showImageDialog: () => {},
     copyImage: () => {},
     attachmentType: "image",
