@@ -142,15 +142,6 @@ const SAFE_PREVIEW_HTML_SETTINGS: IOptions = {
         tr: ["table-*"],
         td: ["table-*"],
         "*": ["text-start", "text-end", "text-center", "float-*"]
-    },
-    transformTags: {
-        ...BASE_SAFE_HTML_SETTINGS.transformTags,
-        h1: "b",
-        h2: "b",
-        h3: "b",
-        h4: "b",
-        h5: "b",
-        h6: "b"
     }
 };
 

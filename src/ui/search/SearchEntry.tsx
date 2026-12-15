@@ -97,10 +97,7 @@ export default function SearchEntry({entry}: Props) {
 
     return (
         <div
-            className={cx(
-                "entry",
-                {"posting preview": entry.commentId == null, "comment comment-panel": entry.commentId != null}
-            )}
+            className={cx("entry preview", entry.commentId == null ? "posting" : "comment comment-panel")}
             data-moment={entry.moment}
         >
             <SearchEntryMenu entry={entry}/>

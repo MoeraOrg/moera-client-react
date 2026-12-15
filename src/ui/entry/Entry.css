@@ -47,6 +47,11 @@
     margin-bottom: .5em;
 }
 
+.preview .entry-text :where(H1, H2, H3, H4, H5, H6) {
+    font-size: inherit;
+    font-weight: bold;
+}
+
 .entry-text HR {
     margin-top: 1em;
     margin-bottom: 1em;

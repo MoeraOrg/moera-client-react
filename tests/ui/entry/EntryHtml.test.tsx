@@ -39,10 +39,9 @@ test.each([safeHtml, safePreviewHtml])("renders entry directions prepared by %p"
         const sanitizedHtml = sanitize(html, null, false);
         await act(async () => root.render(<EntryHtml html={sanitizedHtml} media={media}/>));
 
-        const headings = Array.from(container.querySelectorAll(
-            sanitize === safeHtml ? "h1, h2, h3, h4, h5, h6" : "b"
-        ));
-        expect(headings.map(heading => heading.getAttribute("dir"))).toEqual(Array(6).fill("auto"));
+        for (let level = 1; level <= 6; level++) {
+            expect(container.querySelector(`h${level}`)?.getAttribute("dir")).toBe("auto");
+        }
         expect(container.querySelector("p[dir=auto]")?.textContent).toBe("שלום");
         expect(container.querySelectorAll("ol[dir=auto], blockquote > ul[dir=auto]")).toHaveLength(2);
         expect(container.querySelector("ol ul[dir], li[dir]")).toBeNull();
