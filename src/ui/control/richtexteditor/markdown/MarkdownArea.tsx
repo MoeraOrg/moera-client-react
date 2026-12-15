@@ -58,7 +58,7 @@ export default function MarkdownArea(
     const {focus, formatMention, handleHotKeys} = useRichTextEditorCommands();
 
     const textArea = useRef<HTMLTextAreaElement>(null);
-    const {onPaste: pasteFiles, ...dropzoneProps} = useEditorDropzone(composeRefs(ref, textArea), className);
+    useEditorDropzone(textArea);
     useStickerInput(textArea);
 
     const sentenceInput = useRef<boolean>(false);
@@ -133,7 +133,6 @@ export default function MarkdownArea(
     }, [format, updateUrls]);
 
     const onPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-        pasteFiles(event);
         if (event.defaultPrevented || !event.clipboardData || format === "plain-text" || pasteRich === "text") {
             return;
         }
@@ -265,7 +264,8 @@ export default function MarkdownArea(
     return (
         <>
             <TextareaAutosize
-                {...dropzoneProps}
+                ref={composeRefs(ref, textArea)}
+                className={className}
                 name={name}
                 value={value}
                 id={name}

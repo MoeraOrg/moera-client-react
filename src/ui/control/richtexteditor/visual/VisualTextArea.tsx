@@ -57,7 +57,7 @@ export default function VisualTextArea({
 }: VisualTextAreaProps) {
     const editor = useSlateStatic() as ReactEditor;
     const textArea = useRef<HTMLDivElement>(null);
-    const dropzoneProps = useEditorDropzone(textArea, "visual-text-area entry-text");
+    useEditorDropzone(textArea);
     useStickerInput(textArea);
     const {
         inBlockquote, inList, headingLevel, inVoid, inCodeBlock, inFormula, inImageEmbedded, inImageAttached,
@@ -278,7 +278,8 @@ export default function VisualTextArea({
 
     return (
         <Editable
-            {...dropzoneProps}
+            ref={textArea}
+            className="visual-text-area entry-text"
             id={name}
             style={{
                 minHeight: minHeight ?? (rows != null ? `${Math.ceil(rows * 18) / 10}em` : undefined),

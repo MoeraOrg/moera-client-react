@@ -24,6 +24,7 @@ let mockImageDialogProps: ImageDialogProps | undefined;
 let mockAndroid: Parameters<typeof useAndroidUploader>[0];
 const mockDispatch = jest.fn();
 const mockOnChange = jest.fn();
+const mockTextInput = jest.fn();
 const mockAndroidUploader = {upload: jest.fn(), discard: jest.fn(), expectSelection: jest.fn()};
 
 jest.mock('react-redux', () => ({
@@ -64,9 +65,9 @@ let container: HTMLDivElement;
 function Controls() {
     controls = useRichTextEditorMedia();
     const ref = useRef<HTMLTextAreaElement>(null);
-    const dropzoneProps = useEditorDropzone(ref);
+    useEditorDropzone(ref);
     return <>
-        <textarea {...dropzoneProps}/>
+        <textarea ref={ref} className="editor" onPaste={mockTextInput} onDrop={mockTextInput}/>
         <output {...controls.getRootProps()}>{controls.attachmentType}</output>
     </>;
 }
@@ -112,13 +113,16 @@ async function pasteFiles(...files: File[]) {
     return event.defaultPrevented;
 }
 
-async function dragFile(kind: string, file: File) {
+async function drag(kind: string, file?: File) {
     const event = new Event(kind, {bubbles: true, cancelable: true});
-    const items = [{kind: "file", type: file.type, getAsFile: () => file}];
-    Object.assign(event, {dataTransfer: {items, types: ["Files"], files: kind === "drop" ? [file] : []}});
+    const items = file ? [{kind: "file", type: file.type, getAsFile: () => file}] : [];
+    Object.assign(event, {dataTransfer: {
+        items, types: [file ? "Files" : "text/plain"], files: file && kind === "drop" ? [file] : []
+    }});
     await act(async () => {
         container.querySelector("textarea")!.dispatchEvent(event);
     });
+    return event.defaultPrevented;
 }
 
 function uploadRequest(): RichTextEditorMediaUploadAction["payload"] {
@@ -283,12 +287,17 @@ test("pastes all supported images and videos together and skips documents", asyn
     const video = new File(["video"], "clip.mp4", {type: "video/mp4"});
 
     expect(await pasteFiles(image, text, video)).toBe(true);
+    expect(mockTextInput).not.toHaveBeenCalled();
     expect(mockImageDialogProps!.files).toEqual([image, video]);
     expect(mockDispatch).not.toHaveBeenCalled();
 });
 
-test("leaves a text paste to the editor", async () => {
+test("leaves text pastes and drops to the editor", async () => {
     expect(await pasteFiles()).toBe(false);
+    expect(await drag("dragenter")).toBe(false);
+    await drag("dragover");
+    await drag("drop");
+    expect(mockTextInput).toHaveBeenCalledTimes(2);
     expect(mockImageDialogProps).toBeUndefined();
     expect(mockDispatch).not.toHaveBeenCalled();
 });
@@ -297,19 +306,36 @@ test("highlights only the editor during a file drag and clears it on leave and d
     const field = container.querySelector("textarea")!;
     const text = new File(["text"], "notes.txt", {type: "text/plain"});
 
-    await dragFile("dragenter", text);
+    await drag("dragenter", text);
+    expect(field.classList.contains("editor")).toBe(true);
     expect(field.classList.contains("drag-reject")).toBe(true);
     expect(controls.isDragReject).toBe(false);
-    await dragFile("dragleave", text);
-    expect(field.classList.contains("drag-reject")).toBe(false);
+    await drag("dragleave", text);
+    expect(field.className).toBe("editor");
 
     act(() => controls.setAttachmentType("file"));
-    await dragFile("dragenter", text);
+    await drag("dragenter", text);
     expect(field.classList.contains("drag-accept")).toBe(true);
     expect(controls.isDragAccept).toBe(false);
-    await dragFile("drop", text);
-    expect(field.classList.contains("drag-accept")).toBe(false);
+    expect(await drag("dragover", text)).toBe(true);
+    expect(await drag("drop", text)).toBe(true);
+    expect(field.className).toBe("editor");
+    expect(mockTextInput).not.toHaveBeenCalled();
     expect(uploadRequest().files).toEqual([text]);
+});
+
+test("removes the highlight and listeners when the editor unmounts", async () => {
+    const field = container.querySelector("textarea")!;
+    const image = new File(["image"], "image.png", {type: "image/png"});
+    await drag("dragenter", image);
+    expect(field.classList.contains("drag-accept")).toBe(true);
+
+    act(() => root.render(null));
+    expect(field.className).toBe("editor");
+    const event = new Event("dragover", {bubbles: true, cancelable: true});
+    Object.assign(event, {dataTransfer: {types: ["Files"]}});
+    field.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
 });
 
 test.each([{disabled: true}, {noMedia: true}])("ignores pasted files when uploads are disabled (%p)", async props => {
