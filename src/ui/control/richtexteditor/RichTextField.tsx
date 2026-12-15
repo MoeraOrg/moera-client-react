@@ -85,7 +85,6 @@ export function RichTextField({
             <RichTextEditor
                 name={name}
                 value={value}
-                touched={touched}
                 onChange={onChange}
                 onBlur={onBlur}
                 className={cx(

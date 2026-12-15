@@ -30,7 +30,7 @@ type Props = {
 } & Omit<MarkdownEditorProps, "onChange"> & Omit<VisualEditorProps, "onChange">;
 
 export function RichTextEditor({
-    name, value, touched, features, rows, minHeight, maxHeight, placeholder, className, autoFocus, autoComplete,
+    name, value, features, rows, minHeight, maxHeight, placeholder, className, autoFocus, autoComplete,
     disabled, smileysEnabled = true, commentQuote, panelMode, format, nodeName = REL_CURRENT, onChange, submitKey,
     onSubmit, onBlur, onUrls, noComplexBlocks, noEmbeddedMedia, noMedia, noVideo, draftId, draftReady, draftMedia,
     children
@@ -79,7 +79,6 @@ export function RichTextEditor({
                         <VisualEditor
                             name={name}
                             value={value}
-                            touched={touched}
                             nodeName={nodeName}
                             rows={rows}
                             minHeight={minHeight}

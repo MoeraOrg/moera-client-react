@@ -1,7 +1,6 @@
 import {
     BaseEditor,
     BaseElement,
-    BaseOperation,
     BasePoint,
     Descendant,
     Element as SlateElement,
@@ -120,8 +119,6 @@ export interface ScriptureEditorOptions {
     removeTracking: boolean;
 }
 
-export type EditorChangeListener = (operation: BaseOperation) => void;
-
 type ScriptureEditorInsertTextOptions = NonNullable<Parameters<BaseEditor["insertText"]>[1]> & {
     noHotKeys?: boolean;
 };
@@ -130,17 +127,12 @@ export type ScriptureEditor<T extends DOMEditor> = T & {
     options: ScriptureEditorOptions;
 
     insertText(text: string, options?: ScriptureEditorInsertTextOptions): void;
-
-    changeListeners: EditorChangeListener[];
-
-    addChangeListener(listener: EditorChangeListener): void;
-    removeChangeListener(listener: EditorChangeListener): void;
 }
 
 export function withScripture<T extends DOMEditor>(editor: T, options: ScriptureEditorOptions): ScriptureEditor<T> {
     const {
         isInline, isVoid, insertFragmentData, insertText, deleteBackward, deleteForward, deleteFragment,
-        normalizeNode, apply
+        normalizeNode
     } = editor;
 
     const scriptureEditor = editor as ScriptureEditor<T>;
@@ -319,26 +311,6 @@ export function withScripture<T extends DOMEditor>(editor: T, options: Scripture
         }
 
         normalizeNode(entry, options);
-    };
-
-    scriptureEditor.changeListeners = [];
-
-    scriptureEditor.addChangeListener = (listener: EditorChangeListener): void => {
-        if (!scriptureEditor.changeListeners.includes(listener)) {
-            scriptureEditor.changeListeners.push(listener);
-        }
-    };
-
-    scriptureEditor.removeChangeListener = (listener: EditorChangeListener): void => {
-        const index = scriptureEditor.changeListeners.indexOf(listener);
-        if (index !== -1) {
-            scriptureEditor.changeListeners.splice(index, 1);
-        }
-    };
-
-    scriptureEditor.apply = (operation: BaseOperation) => {
-        scriptureEditor.changeListeners.forEach(listener => listener(operation));
-        apply(operation);
     };
 
     return scriptureEditor;
