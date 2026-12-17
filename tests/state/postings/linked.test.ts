@@ -93,20 +93,26 @@ describe("linked posting loading", () => {
         expect(isPostingCached(store.getState(), "same-id", "second.example")).toBe(true);
     });
 
-    test("replaces references on refresh and clears them when previews disappear", async () => {
-        jest.mocked(Node.getPosting).mockResolvedValueOnce(posting("source", [preview("old.example", "old")]));
+    test("refreshing a parent replaces then clears links but keeps its cached copy available", async () => {
+        jest.mocked(Node.getPosting).mockResolvedValueOnce({
+            ...posting("source", [preview("old.example", "old")]),
+            linkedPostings: [{...posting("picked"), receiverName: "remote.example", receiverPostingId: "remote"}]
+        });
         store.dispatch(postingLoad("source", "source.example"));
         await tick();
+        const picked = getPickedPosting(store.getState(), "remote", "remote.example")?.posting;
+        expect(picked?.id).toBe("picked");
+
         jest.mocked(Node.getPosting).mockResolvedValueOnce(posting("source", [preview("new.example", "new")]));
         store.dispatch(postingLoad("source", "source.example"));
         await tick();
-
         expect(store.getState().postings["source.example"]?.source?.references)
             .toEqual([{nodeName: "new.example", postingId: "new"}]);
 
         store.dispatch(postingLoad("source", "source.example"));
         await tick();
         expect(store.getState().postings["source.example"]?.source?.references).toEqual([]);
+        expect(getPickedPosting(store.getState(), "remote", "remote.example")?.posting).toBe(picked);
     });
 
     test("saving a batch alone does not follow links between its posts", async () => {
@@ -119,8 +125,7 @@ describe("linked posting loading", () => {
         await tick();
         expect(Node.getPosting).not.toHaveBeenCalled();
         expect(store.getState().postings["source.example"]?.first?.references).toEqual([]);
-        expect(store.getState().postings["source.example"]?.second?.references)
-            .toEqual([]);
+        expect(store.getState().postings["source.example"]?.second?.references).toEqual([]);
     });
 
     test("loads links from feed stories after they have been cached under the feed node", async () => {
@@ -333,69 +338,18 @@ describe("linked posting loading", () => {
             .toBe(saved["9be1b1ca-39d6-45e5-9eea-73b960b6b659"]?.posting);
     });
 
-    test("refreshing a parent clears its links while keeping the cached picked copy available", async () => {
-        jest.mocked(Node.getPosting).mockResolvedValueOnce({
-            ...posting("source"),
-            linkedPostings: [{...posting("picked"), receiverName: "remote.example", receiverPostingId: "remote"}]
-        });
-        store.dispatch(postingLoad("source", "source.example"));
-        await tick();
-        const picked = getPickedPosting(store.getState(), "remote", "remote.example")?.posting;
-        expect(picked?.id).toBe("picked");
-
-        store.dispatch(postingLoad("source", "source.example"));
-        await tick();
-        expect(store.getState().postings["source.example"]?.source?.references).toEqual([]);
-        expect(getPickedPosting(store.getState(), "remote", "remote.example")?.posting).toBe(picked);
-    });
-
-    test.each([
-        ["POSTING_SET", "source.example"], ["POSTING_SET", "another.example"],
-        ["POSTINGS_SET", "source.example"], ["POSTINGS_SET", "another.example"],
-        ["FEED_PAST_SLICE_SET", "source.example"], ["FEED_PAST_SLICE_SET", "another.example"]
-    ])(
-        "%s makes a copy on %s available by the original node and ID", (type, nodeName) => {
-            const picked = {
-                ...posting("picked"), receiverName: "original.example", receiverPostingId: "original"
-            };
-            const action = type === "POSTING_SET"
-                ? postingSet(picked, nodeName)
-                : type === "POSTINGS_SET"
-                    ? postingsSet([picked], nodeName)
-                    : feedPastSliceSet(nodeName, "news", [{id: "story", posting: picked} as StoryInfo], 100, 0, 0, 0);
-
-            store.dispatch(action);
-
-            expect(getPickedPosting(store.getState(), "original", "original.example", nodeName))
-                .toMatchObject({
-                    posting: {id: "picked", receiverName: "original.example", receiverPostingId: "original"},
-                    nodeName
-                });
-            expect(isPostingCached(store.getState(), "original", "original.example")).toBe(false);
-        }
-    );
-
-    test("uses an alternative copy only when requested and prefers a home copy", () => {
-        const picked = {...posting("picked"), receiverName: "original.example", receiverPostingId: "original"};
-        store.dispatch(postingSet(picked, "another.example"));
-
-        expect(getPickedPosting(store.getState(), "original", "original.example")).toBeNull();
-        expect(getPickedPosting(store.getState(), "original", "original.example", "another.example")?.posting.id)
-            .toBe("picked");
-
-        store.dispatch(postingSet({...picked, id: "home-picked"}, "source.example"));
-        store.dispatch(postingSet(picked, "another.example"));
-
-        expect(getPickedPosting(store.getState(), "original", "original.example", "another.example")?.posting.id)
-            .toBe("home-picked");
-    });
-
     test("accumulates distinct copies across nodes and within a batch without duplicating refreshed copies", () => {
         const first = {...posting("first"), receiverName: "original.example", receiverPostingId: "original"};
         const second = {...first, id: "second"};
         store.dispatch(postingsSet([first, second, first], "another.example"));
+        expect(getPickedPosting(store.getState(), "original", "original.example")).toBeNull();
+        expect(getPickedPosting(store.getState(), "original", "original.example", "another.example"))
+            .toMatchObject({nodeName: "another.example", posting: {id: "first"}});
+
         store.dispatch(postingSet(first, "source.example"));
         store.dispatch(postingSet(first, "another.example"));
+        expect(getPickedPosting(store.getState(), "original", "original.example", "another.example"))
+            .toMatchObject({nodeName: "source.example", posting: {id: "first"}});
         store.dispatch(postingSet(posting("original"), "original.example"));
 
         expect(store.getState().postings["original.example"]?.original?.picked).toEqual([

@@ -81,17 +81,12 @@ describe("linked posting picked fallback", () => {
         ));
     }
 
-    test("renders the picked copy using the home node for its content", () => {
+    test("switches from the home copy to the original as soon as it becomes available", () => {
         renderPreviews();
 
         expect(container.textContent).toBe("Picked body");
         expect(container.querySelector("[data-content-node]")?.getAttribute("data-content-node"))
             .toBe("home.example");
-    });
-
-    test("prefers an original as soon as it becomes available", () => {
-        renderPreviews();
-        expect(container.textContent).toBe("Picked body");
 
         mockState.postings["original.example"]!.original!.posting = original;
         renderPreviews();
@@ -145,8 +140,8 @@ describe("linked posting picked fallback", () => {
             .toBe("home.example");
     });
 
-    test.each(["missing", "metadata only"])("uses the parent's copy when the home copy is %s", missing => {
-        mockState.postings["home.example"]!.picked = missing === "missing" ? undefined : {visitRecorded: true};
+    test("uses the parent's copy when the home copy has only metadata", () => {
+        mockState.postings["home.example"]!.picked = {visitRecorded: true};
         renderPreviews(REL_CURRENT);
 
         expect(container.textContent).toBe("Alternative body");

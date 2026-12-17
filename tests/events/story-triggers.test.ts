@@ -90,16 +90,9 @@ test.each(["reader_0", null])("counts each news story above a shared slice once 
     expect(feeds[feedNode]?.news).toMatchObject({totalInFuture: 0, status: {total: 0}});
 });
 
-interface StoryEventSource {
-    source: "NODE" | "HOME";
-    nodeName: string;
-    otherNodeName: string;
-}
-
-describe.each([
-    {source: "NODE" as const, nodeName: "author", otherNodeName: "reader"},
-    {source: "HOME" as const, nodeName: "reader", otherNodeName: "author"}
-])("$source story events update posting feed references", ({source, nodeName, otherNodeName}: StoryEventSource) => {
+function storyEvents(source: "NODE" | "HOME") {
+    const nodeName = source === "NODE" ? "author" : "reader";
+    const otherNodeName = source === "NODE" ? "reader" : "author";
     const added = eventAction({
         type: "STORY_ADDED" as const, sourceNode: nodeName, id: "story-1", storyType: "posting-added" as const,
         feedName: "timeline", postingId: "post-1", publishedAt: 100, pinned: false, moment: 100
@@ -122,18 +115,68 @@ describe.each([
         };
     }
 
-    test("adds a reference using postingId and preserves other stories and postings", () => {
+    return {nodeName, otherNodeName, added, deleted, updated, initialState};
+}
+
+describe.each(["NODE", "HOME"] as const)("%s story events update the correct posting", source => {
+    const {nodeName, otherNodeName, added, deleted, updated, initialState} = storyEvents(source);
+
+    test("adds a reference once and preserves other stories and postings", () => {
         const state = initialState([otherReference]);
         const result = applyEvent(state, added);
 
-        expect(result[nodeName]?.["post-1"]?.posting).toMatchObject({
-            ...posting, feedReferences: [otherReference, expect.objectContaining(reference)]
-        });
+        const feedReferences = [otherReference, expect.objectContaining(reference)];
+        expect(result[nodeName]?.["post-1"]?.posting).toMatchObject({...posting, feedReferences});
         expect(result[nodeName]?.["post-1"]?.visitRecorded).toBe(true);
         expect(result[nodeName]?.["other-post"]).toBe(state[nodeName]?.["other-post"]);
         expect(result[otherNodeName]).toBe(state[otherNodeName]);
         expect(state[nodeName]?.["post-1"]?.posting?.feedReferences).toEqual([otherReference]);
+        const repeated = applyEvent(result, added);
+        expect(repeated[nodeName]?.["post-1"]?.posting?.feedReferences).toEqual(feedReferences);
     });
+
+    test("removes only the deleted story from the posting on the event's node", () => {
+        const state = initialState([reference, otherReference]);
+        const result = applyEvent(state, deleted);
+
+        expect(result[nodeName]?.["post-1"]).toEqual({
+            posting: {...posting, feedReferences: [otherReference], earliestPublishedAt: 90}, visitRecorded: true
+        });
+        expect(result[nodeName]?.["other-post"]).toBe(state[nodeName]?.["other-post"]);
+        expect(result[otherNodeName]).toBe(state[otherNodeName]);
+        expect(state[nodeName]?.["post-1"]?.posting?.feedReferences).toEqual([reference, otherReference]);
+        expect(applyEvent(result, deleted)).toEqual(result);
+    });
+
+    test("pins the story without duplicating it or changing the earliest publication date", () => {
+        const state = initialState([reference, otherReference]);
+        state[nodeName]!["post-1"]!.posting!.earliestPublishedAt = 90;
+        const result = applyEvent(state, eventAction({
+            ...updated.payload, type: "STORY_UPDATED" as const, id: "story-2", publishedAt: 90,
+            pinned: true, moment: Number.MAX_SAFE_INTEGER
+        }, source));
+
+        expect(result[nodeName]?.["post-1"]?.posting).toMatchObject({
+            earliestPublishedAt: 90,
+            feedReferences: [reference, {...otherReference, pinned: true, moment: Number.MAX_SAFE_INTEGER}]
+        });
+        expect(result[otherNodeName]).toBe(state[otherNodeName]);
+    });
+
+    test.each([
+        {...added, payload: {...added.payload, postingId: null}},
+        {...deleted, payload: {...deleted.payload, postingId: null}},
+        {...updated, payload: {...updated.payload, postingId: null}}
+    ])("$type ignores stories without a postingId", (action: ClientAction) => {
+        const state = initialState([reference, otherReference]);
+
+        expect(applyEvent(state, action)).toEqual(state);
+    });
+});
+
+describe("posting feed references", () => {
+    const source = "NODE";
+    const {nodeName, otherNodeName, added, deleted, updated, initialState} = storyEvents(source);
 
     test.each([{references: undefined}, {references: null}, {references: []}])(
         "adds the first reference when feedReferences is $references",
@@ -144,35 +187,6 @@ describe.each([
                 .toEqual([expect.objectContaining(reference)]);
         }
     );
-
-    test("repeated additions do not duplicate an existing story", () => {
-        const state = initialState([otherReference, reference]);
-        const result = applyEvent(applyEvent(state, added), added);
-
-        expect(result[nodeName]?.["post-1"]?.posting?.feedReferences)
-            .toEqual([otherReference, expect.objectContaining(reference)]);
-    });
-
-    test("removes only the deleted story from the posting on the event's node", () => {
-        const state = initialState([reference, otherReference]);
-        const result = applyEvent(state, deleted);
-
-        expect(result[nodeName]?.["post-1"]?.posting).toEqual({
-            ...posting, feedReferences: [otherReference], earliestPublishedAt: 90
-        });
-        expect(result[nodeName]?.["other-post"]).toBe(state[nodeName]?.["other-post"]);
-        expect(result[otherNodeName]).toBe(state[otherNodeName]);
-        expect(state[nodeName]?.["post-1"]?.posting?.feedReferences).toEqual([reference, otherReference]);
-        expect(applyEvent(result, deleted)).toEqual(result);
-    });
-
-    test("updates reference attributes without duplicating the story", () => {
-        const result = applyEvent(initialState([otherReference, reference]), updated);
-
-        expect(result[nodeName]?.["post-1"]?.posting?.feedReferences).toEqual([
-            otherReference, expect.objectContaining({...reference, pinned: true, moment: 200})
-        ]);
-    });
 
     test("an earlier publication changes the earliest timeline date", () => {
         const state = initialState([reference]);
@@ -280,31 +294,9 @@ describe.each([
         expect(result[nodeName]?.["post-1"]?.posting?.earliestPublishedAt).toBe(100);
     });
 
-    test("pinning does not change the earliest publication date", () => {
-        const state = initialState([reference, otherReference]);
-        state[nodeName]!["post-1"]!.posting!.earliestPublishedAt = 90;
-
-        const result = applyEvent(state, eventAction({
-            ...updated.payload, type: "STORY_UPDATED" as const, id: "story-2", publishedAt: 90,
-            pinned: true, moment: Number.MAX_SAFE_INTEGER
-        }, source));
-
-        expect(result[nodeName]?.["post-1"]?.posting?.earliestPublishedAt).toBe(90);
-    });
-
     test.each([added, deleted, updated])("$type ignores missing postings and visit-only entries", (action: ClientAction) => {
         for (const state of [{}, {[nodeName]: {}}, {[nodeName]: {"post-1": {visitRecorded: true}}}]) {
             expect(applyEvent(state, action)).toEqual(state);
         }
-    });
-
-    test.each([
-        {...added, payload: {...added.payload, postingId: null}},
-        {...deleted, payload: {...deleted.payload, postingId: null}},
-        {...updated, payload: {...updated.payload, postingId: null}}
-    ])("$type ignores stories without a postingId", (action: ClientAction) => {
-        const state = initialState([reference, otherReference]);
-
-        expect(applyEvent(state, action)).toEqual(state);
     });
 });

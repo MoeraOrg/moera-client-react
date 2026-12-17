@@ -42,7 +42,7 @@ describe("emoji rendering in HTML", () => {
         expect(element.textContent).toBe("🤷‍♀ <img src=x onerror=alert(1)>");
     });
 
-    test.each([safeHtml, safePreviewHtml])("keeps composed emojis intact when sanitizing posts", sanitize => {
+    test.each([safeHtml, safePreviewHtml])("%p keeps composed emojis intact when sanitizing posts", sanitize => {
         const element = document.createElement("div");
         element.innerHTML = sanitize('<p>🤷‍♀ 👁️‍🗨️</p><script>alert(1)</script>', null, false);
 

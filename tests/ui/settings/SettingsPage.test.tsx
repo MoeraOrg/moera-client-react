@@ -66,13 +66,6 @@ describe("settings mobile navigation", () => {
         act(() => root.render(<SettingsPage/>));
     }
 
-    test("shows the recommendations sheet when entering through Tune Recommendations", () => {
-        navigate("/news", "/settings/node#news");
-
-        expect(mockState.settings).toMatchObject({tab: "node", sheet: "news"});
-        expect(container.querySelector(".settings-notebook.sheet-side")).not.toBeNull();
-    });
-
     test("shows a linked sheet when the page is already mounted", () => {
         navigate("/news", "/settings/node");
         navigate("/settings/node", "/settings/node#news");
@@ -100,8 +93,11 @@ describe("settings mobile navigation", () => {
         expect(container.querySelector(".settings-notebook.sheet-side")).not.toBeNull();
     });
 
-    test("can return to the menu and reopen the selected sheet", () => {
+    test("opens Tune Recommendations, returns to the menu and reopens the selected sheet", () => {
         navigate("/news", "/settings/node#news");
+        expect(mockState.settings).toMatchObject({tab: "node", sheet: "news"});
+        expect(container.querySelector(".settings-notebook.sheet-side")).not.toBeNull();
+
         act(() => container.querySelector<HTMLButtonElement>(".back-to-menu")!.click());
         expect(container.querySelector(".settings-notebook.menu-side")).not.toBeNull();
 

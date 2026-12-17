@@ -1,4 +1,7 @@
 /** @jest-environment node */
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, expect, jest, test } from '@jest/globals';
 
 import createDevServerConfig from "../../config/dev-server";
@@ -35,4 +38,25 @@ test("uses the certificates and port passed by the HTTPS launcher", () => {
             options: {cert: ".ssl/localhost.pem", key: ".ssl/localhost-key.pem"}
         }
     });
+});
+
+test("dev server uses local overrides and gives the shell precedence over .env files", () => {
+    const directory = mkdtempSync(join(tmpdir(), "moera-env-"));
+    const dotenv = join(directory, ".env");
+    try {
+        writeFileSync(dotenv, "PORT=3001\nHTTPS=true\n");
+        writeFileSync(dotenv + ".development", "HOST=other.org\nBROWSER=none\n");
+        writeFileSync(dotenv + ".local", "HOST=local.example.org\nBROWSER=default\n");
+        writeFileSync(dotenv + ".development.local", "HOST=example.org\n");
+        jest.replaceProperty(process, "env", {PORT: "3002", HTTPS: ""});
+
+        expect(createDevServerConfig(directory)).toMatchObject({
+            host: "example.org",
+            port: 3002,
+            open: true,
+            server: {type: "http"}
+        });
+    } finally {
+        rmSync(directory, {recursive: true});
+    }
 });

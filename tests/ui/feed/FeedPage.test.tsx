@@ -143,30 +143,7 @@ describe("feed scrolling", () => {
         expect(mockDispatch).toHaveBeenLastCalledWith(feedScrolled("alice", "news", 100));
     });
 
-    test("ignores linked postings when scrolling to an anchor", () => {
-        render();
-        addLinkedPosting();
-        jest.mocked(window.scrollBy).mockClear();
-
-        feed.anchor = 100;
-        render();
-
-        expect(window.scrollBy).toHaveBeenCalledWith(0, 205);
-    });
-
-    test("ignores linked postings when reporting the not viewed moment", () => {
-        render();
-        const linked = addLinkedPosting();
-        linked.dataset.viewed = "false";
-        container.querySelector<HTMLElement>('[data-moment="100"]')!.dataset.viewed = "false";
-
-        render();
-        act(() => jest.advanceTimersByTime(1000));
-
-        expect(mockDispatch).toHaveBeenCalledWith(feedStatusUpdate(REL_HOME, "news", true, null, 100));
-    });
-
-    test("does not mark linked postings as viewed", () => {
+    test("reports the unread moment and marks only feed postings as viewed", () => {
         render();
         const linked = addLinkedPosting();
         linked.classList.add("not-viewed");
@@ -176,14 +153,17 @@ describe("feed scrolling", () => {
         render();
         act(() => jest.advanceTimersByTime(1000));
 
+        expect(mockDispatch).toHaveBeenCalledWith(feedStatusUpdate(REL_HOME, "news", true, null, 100));
         expect(linked.dataset.viewed).toBe("false");
         expect(linked.classList.contains("not-viewed")).toBe(true);
         expect(container.querySelector<HTMLElement>('[data-moment="100"]')!.dataset.viewed).toBe("true");
     });
 
-    test("does not realign the current posting when a new story is prepended", () => {
+    test.each(["before", "after"])("keeps the feed in place when prepending %s the first scroll event", timing => {
         render();
-        act(() => window.dispatchEvent(new Event("scroll")));
+        if (timing === "after") {
+            act(() => window.dispatchEvent(new Event("scroll")));
+        }
         jest.mocked(window.scrollTo).mockClear();
         jest.mocked(window.scrollBy).mockClear();
 
@@ -194,19 +174,7 @@ describe("feed scrolling", () => {
         expect(window.scrollBy).not.toHaveBeenCalled();
     });
 
-    test("does not jump to the top when a story arrives before the first scroll event", () => {
-        render();
-        jest.mocked(window.scrollTo).mockClear();
-        jest.mocked(window.scrollBy).mockClear();
-
-        feed.stories = [story(400), ...feed.stories];
-        render();
-
-        expect(window.scrollTo).not.toHaveBeenCalled();
-        expect(window.scrollBy).not.toHaveBeenCalled();
-    });
-
-    test("preserves the exact posting offset when the browser does not anchor a prepend", () => {
+    test("preserves the posting offset across consecutive prepends without a scroll event", () => {
         render();
         act(() => window.dispatchEvent(new Event("scroll")));
         jest.mocked(window.scrollTo).mockClear();
@@ -217,7 +185,14 @@ describe("feed scrolling", () => {
         render();
 
         expect(window.scrollTo).not.toHaveBeenCalled();
-        expect(window.scrollBy).toHaveBeenCalledWith(0, 501);
+        expect(window.scrollBy).toHaveBeenNthCalledWith(1, 0, 501);
+
+        positions[100] += 200;
+        feed.stories = [story(500), ...feed.stories];
+        render();
+
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(window.scrollBy).toHaveBeenNthCalledWith(2, 0, 200);
     });
 
     test("preserves the posting with 25 pixels of extra space when prepending at the page top", () => {
@@ -235,21 +210,6 @@ describe("feed scrolling", () => {
         expect(window.scrollTo).not.toHaveBeenCalled();
         expect(window.scrollBy).toHaveBeenCalledTimes(1);
         expect(window.scrollBy).toHaveBeenCalledWith(0, 275);
-    });
-
-    test("refreshes the saved offset between consecutive prepends without a scroll event", () => {
-        render();
-        act(() => window.dispatchEvent(new Event("scroll")));
-        positions[100] += 501;
-        feed.stories = [story(400), ...feed.stories];
-        render();
-        jest.mocked(window.scrollBy).mockClear();
-
-        positions[100] += 200;
-        feed.stories = [story(500), ...feed.stories];
-        render();
-
-        expect(window.scrollBy).toHaveBeenCalledWith(0, 200);
     });
 
     test("does not scroll when older stories are appended", () => {
@@ -276,8 +236,9 @@ describe("feed scrolling", () => {
         expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     });
 
-    test("scrolls to an explicitly requested anchor in the loaded slice", () => {
+    test("scrolls to the requested feed anchor, ignoring linked postings", () => {
         render();
+        addLinkedPosting();
         jest.mocked(window.scrollTo).mockClear();
         jest.mocked(window.scrollBy).mockClear();
 
@@ -297,14 +258,19 @@ describe("feed scrolling", () => {
         expect(window.scrollBy).not.toHaveBeenCalled();
     });
 
-    test("preserves the posting offset when a linked posting grows without a feed render", () => {
+    test("preserves the offset across consecutive linked posting resizes without a feed render", () => {
         render();
         addLinkedPosting();
         positions[100] += 636;
 
         resizePosting(300);
 
-        expect(window.scrollBy).toHaveBeenCalledWith(0, 636);
+        expect(window.scrollBy).toHaveBeenNthCalledWith(1, 0, 636);
+        expect(positions[100]).toBe(240);
+
+        positions[100] += 80;
+        resizePosting(300);
+        expect(window.scrollBy).toHaveBeenNthCalledWith(2, 0, 80);
         expect(positions[100]).toBe(240);
     });
 
@@ -316,18 +282,6 @@ describe("feed scrolling", () => {
         resizePosting(300);
 
         expect(window.scrollBy).toHaveBeenCalledTimes(1);
-        expect(positions[100]).toBe(240);
-    });
-
-    test("preserves the offset across consecutive resizes without a scroll event", () => {
-        render();
-        positions[100] += 636;
-        resizePosting(300);
-        positions[100] += 80;
-        resizePosting(300);
-
-        expect(window.scrollBy).toHaveBeenNthCalledWith(1, 0, 636);
-        expect(window.scrollBy).toHaveBeenNthCalledWith(2, 0, 80);
         expect(positions[100]).toBe(240);
     });
 

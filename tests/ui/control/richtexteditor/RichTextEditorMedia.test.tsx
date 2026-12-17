@@ -148,14 +148,6 @@ afterEach(() => {
     container.remove();
 });
 
-const documents = [
-    {name: "drawing.SVG", type: "image/svg+xml"},
-    {name: "drawing.SVG", type: ""},
-    {name: "drawing.SVG", type: "application/octet-stream"},
-    {name: "notes.txt", type: "text/plain"},
-    {name: "notes.txt", type: ""}
-];
-
 test("accepts keyboard stickers only for the supported images in a writable media editor", () => {
     expect(mockAndroid.stickerAccept).toBe("image/png,image/webp");
     act(() => root.render(<Editor disabled/>));
@@ -234,51 +226,60 @@ test.each(["success", "failure"])("submit waits for an attachment, then sends th
     expect(onSubmit.mock.calls[0][0].body).toEqual({value: "Existing text", media: outcome === "success" ? [media] : []});
 });
 
-test.each(documents)("uploads $name ($type) through the document picker", async ({name, type}) => {
-    const file = new File(["content"], name, {type});
-    act(() => controls.setAttachmentType("file"));
+const documents = [
+    {name: "drawing.SVG", type: "image/svg+xml"},
+    {name: "drawing.SVG", type: ""},
+    {name: "drawing.SVG", type: "application/octet-stream"},
+    {name: "notes.txt", type: "text/plain"},
+    {name: "notes.txt", type: ""}
+];
 
-    await selectFiles([file]);
+function documentFiles() {
+    return documents.map(({name, type}) => new File(["content"], name, {type}));
+}
 
+function expectDocumentUpload(files: LocalMediaUploadSource[]) {
     const request = uploadRequest();
-    expect(request.files).toEqual([file]);
     expect(request.compress).toBe(false);
+    expect(request.files).toHaveLength(files.length);
+    files.forEach((file, index) => expect(request.files[index]).toBe(file));
+    return request;
+}
+
+test("selects SVG and text files only in document mode, including unknown MIME types", async () => {
+    const files = documentFiles();
+    await selectFiles(files);
+    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(mockImageDialogProps).toBeUndefined();
+
+    act(() => controls.setAttachmentType("file"));
+    await selectFiles(files);
+
+    const request = expectDocumentUpload(files);
     expect(container.querySelector("output")?.textContent).toBe("file");
-    const document = uploaded("document", file.type, true);
-    act(() => request.onSuccess(0, document));
-    expect(mockOnChange).toHaveBeenLastCalledWith([document]);
+    const media = files.map((file, index) => uploaded(`document-${index}`, file.type, true));
+    act(() => media.forEach((item, index) => request.onSuccess(index, item)));
+    expect(mockOnChange).toHaveBeenCalledTimes(1);
+    expect(mockOnChange).toHaveBeenCalledWith(media);
 });
 
-test.each(documents)("excludes $name ($type) from the image picker", async ({name, type}) => {
-    const file = new File(["content"], name, {type});
-
-    await selectFiles([file]);
-
-    expect(mockDispatch).not.toHaveBeenCalled();
-    expect(mockImageDialogProps).toBeUndefined();
-});
-
-test.each(documents)("uploads Android document $name ($type) without image settings", ({name, type}) => {
-    const file = {id: "document", name, type, size: 100, thumbnail: null};
+test("uploads Android documents together without image settings", () => {
+    const files = documents.map((file, index) => ({...file, id: `document-${index}`, size: 100, thumbnail: null}));
     act(() => controls.setAttachmentType("file"));
+    act(() => mockAndroid.onSelectedMedia(files));
 
-    act(() => mockAndroid.onSelectedMedia([file]));
-
-    const request = uploadRequest();
-    expect(request.files).toEqual([file]);
-    expect(request.compress).toBe(false);
+    expectDocumentUpload(files);
 });
 
-test.each(documents)("pastes $name ($type) only in document mode", async ({name, type}) => {
-    const file = new File(["content"], name, {type});
-
-    await pasteFiles(file);
+test("pastes SVG and text files only in document mode", async () => {
+    const files = documentFiles();
+    await pasteFiles(...files);
     expect(mockDispatch).not.toHaveBeenCalled();
     expect(mockImageDialogProps).toBeUndefined();
 
     act(() => controls.setAttachmentType("file"));
-    expect(await pasteFiles(file)).toBe(true);
-    expect(uploadRequest().files).toEqual([file]);
+    expect(await pasteFiles(...files)).toBe(true);
+    expectDocumentUpload(files);
 });
 
 test("pastes all supported images and videos together and skips documents", async () => {
@@ -362,18 +363,6 @@ test("excludes documents from a mixed image selection before opening the dialog"
     act(() => request.onSuccess(0, image));
     expect(mockOnChange).toHaveBeenLastCalledWith([image]);
     expect(onInsert).toHaveBeenCalledWith([image], "large", undefined, undefined, undefined);
-});
-
-test("attaches SVG and TXT together through the same document upload", async () => {
-    const svg = new File(["<svg/>"], "drawing.svg", {type: "image/svg+xml"});
-    const txt = new File(["text"], "notes.txt", {type: "text/plain"});
-    act(() => controls.setAttachmentType("file"));
-
-    await selectFiles([svg, txt]);
-
-    const request = uploadRequest();
-    expect(request.files).toEqual([svg, txt]);
-    expect(request.compress).toBe(false);
 });
 
 test.each([null, {imageFormats: [], videoFormats: []} as unknown as PostingFeatures])(

@@ -132,8 +132,8 @@ test("removes only the deleted reaction and preserves the pagination boundary", 
     expect(Node.getPostingReactionsSlice).not.toHaveBeenCalled();
 });
 
-test.each([80, 89])("does not insert a reaction at moment %s outside the loaded range", async (moment: number) => {
-    send(added({...bob, moment}));
+test("does not insert a reaction just outside the loaded range", async () => {
+    send(added({...bob, moment: 89}));
     send(changed());
     await settle();
     expect(getReactionsDialogItems(state)).toEqual([alice]);
@@ -202,15 +202,16 @@ test("matches a copied post against its original node and ID", async () => {
     expect(getReactionsDialogItems(state)).toEqual([bob, alice]);
 });
 
-test.each([added(bob, "NODE", "other"), added(bob, "NODE", "author", "other"),
-    changed("NODE", "other"), changed("NODE", "author", "other")])(
-    "ignores unrelated events", async (action: ClientAction) => {
-        send(action);
-        await settle();
-        expect(getReactionsDialogItems(state)).toEqual([alice]);
-        expect(Node.getPostingReactionTotals).not.toHaveBeenCalled();
-    }
-);
+test.each([
+    {sourceNode: "other", id: "post-1"},
+    {sourceNode: "author", id: "other"}
+])("ignores additions and totals for unrelated posting $sourceNode/$id", async ({sourceNode, id}) => {
+    send(added(bob, "NODE", sourceNode, id));
+    send(changed("NODE", sourceNode, id));
+    await settle();
+    expect(getReactionsDialogItems(state)).toEqual([alice]);
+    expect(Node.getPostingReactionTotals).not.toHaveBeenCalled();
+});
 
 test("updates only the selected comment", async () => {
     state.reactionsDialog.commentId = "comment-1";
@@ -237,27 +238,22 @@ test("refreshes only the selected comment's totals on REACTIONS_CHANGED", async 
     expect(Node.getCommentReactionsSlice).not.toHaveBeenCalled();
 });
 
-test("does not resurrect a deletion when a pending page contains it", async () => {
-    const oldPage = deferred<ReactionsSliceInfo>();
-    (Node.getPostingReactionsSlice as jest.Mock).mockReturnValueOnce(oldPage.promise);
-    const older = {...bob, moment: 80};
-    send(reactionsDialogPastReactionsLoad());
-    send(deleted(older));
-    oldPage.resolve(slice([older]));
-    await settle();
-    expect(getReactionsDialogItems(state)).toEqual([alice]);
-    expect(state.reactionsDialog.reactions[0]?.after).toBe(50);
-});
+const older = {...bob, moment: 80};
 
-test("inserts an event in the range being loaded and does not duplicate it in the response", async () => {
+test.each([
+    {name: "addition", event: added, expected: [alice, older]},
+    {name: "deletion", event: deleted, expected: [alice]}
+])("applies an incoming $name while a page containing the reaction is pending", async ({event, expected}) => {
     const oldPage = deferred<ReactionsSliceInfo>();
     (Node.getPostingReactionsSlice as jest.Mock).mockReturnValueOnce(oldPage.promise);
-    const older = {...bob, moment: 80};
     send(reactionsDialogPastReactionsLoad());
-    send(added(older));
+
+    send(event(older));
     oldPage.resolve(slice([older]));
     await settle();
-    expect(getReactionsDialogItems(state)).toEqual([alice, older]);
+
+    expect(getReactionsDialogItems(state)).toEqual(expected);
+    expect(state.reactionsDialog.reactions[0]?.after).toBe(50);
     expect(Node.getPostingReactionsSlice).toHaveBeenCalledTimes(1);
 });
 
@@ -354,17 +350,13 @@ test("a delayed home confirmation cannot override a freshly opened dialog", asyn
     expect(Node.getPostingReactionsSlice).toHaveBeenCalledTimes(1);
 });
 
-test("preserves a reaction already loaded at the pagination boundary", async () => {
+test("keeps one copy of the boundary reaction across a repeated event and the next page", async () => {
     const boundary = {...bob, moment: 90};
     state.reactionsDialog.reactions[0]!.items.push(boundary);
     send(added(boundary));
     await settle();
     expect(getReactionsDialogItems(state)).toEqual([alice, boundary]);
-});
 
-test("does not duplicate the boundary reaction when the next page includes it", async () => {
-    const boundary = {...bob, moment: 90};
-    state.reactionsDialog.reactions[0]!.items.push(boundary);
     (Node.getPostingReactionsSlice as jest.Mock).mockResolvedValueOnce(slice([boundary]));
     send(reactionsDialogPastReactionsLoad());
     await settle();

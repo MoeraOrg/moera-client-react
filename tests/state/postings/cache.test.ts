@@ -50,32 +50,26 @@ describe("posting cache lifetime", () => {
     beforeEach(() => jest.spyOn(Date, "now").mockReturnValue(1_000_000));
     afterEach(() => jest.restoreAllMocks());
 
-    test("starts a grace period when a posting is loaded", () => {
-        const state = reducer({}, {...postingSet(posting, "remote.example"), context});
+    const copy = {...posting, receiverName: "original.example", receiverPostingId: "original"};
 
-        expect(state["remote.example"]?.post?.lastUsedAt).toBe(1000);
+    test.each([
+        postingSet(copy, "remote.example"),
+        postingsSet([copy], "remote.example"),
+        feedPastSliceSet("remote.example", "news", [{id: "story", posting: {...copy}} as StoryInfo], 100, 0, 0, 0)
+    ])("$type timestamps the copy on its node and indexes it under the original", action => {
+        const state = reducer({}, {...action, context});
+
+        expect(state["remote.example"]?.post).toMatchObject({lastUsedAt: 1000, posting: copy});
+        expect(state.current).toBeUndefined();
+        expect(state["original.example"]?.original).toEqual({
+            picked: [{nodeName: "remote.example", postingId: "post"}]
+        });
     });
 
     test("keeps remote postings across an owner switch", () => {
         const state = {remote: {post: {posting}}};
 
         expect(reducer(state, {...ownerSwitch("other", "https://other"), context})).toBe(state);
-    });
-
-    test("timestamps batch loads and stores them under their requested node", () => {
-        const state = reducer({}, {...postingsSet([posting], "remote.example"), context});
-
-        expect(state["remote.example"]?.post?.lastUsedAt).toBe(1000);
-        expect(state.current).toBeUndefined();
-    });
-
-    test("timestamps feed postings under the feed's node", () => {
-        const story = {id: "story", posting} as StoryInfo;
-        const action = feedPastSliceSet("home", "news", [story], 100, 0, 0, 0);
-        const state = reducer({}, {...action, context});
-
-        expect(state.home?.post?.lastUsedAt).toBe(1000);
-        expect(state.current).toBeUndefined();
     });
 
     test("evicts the oldest unused entry and removes its empty node bucket", () => {

@@ -28,22 +28,22 @@ function clickSocialButton(type: SocialButtonType) {
         act(() => root.render(<SocialButton type={type} url={url} title={title}/>));
         act(() => container.querySelector("button")!.click());
         expect(open).toHaveBeenCalledTimes(1);
-        return open.mock.calls[0];
+        expect(open.mock.calls[0]).toEqual([expect.any(String), "_blank"]);
+        return String(open.mock.calls[0][0]);
     } finally {
         act(() => root.unmount());
         open.mockRestore();
     }
 }
 
-test.each(SOCIAL_BUTTONS.filter(type => type !== "email"))("opens %s in a new tab", type => {
-    expect(clickSocialButton(type)).toEqual([expect.any(String), "_blank"]);
+test.each(SOCIAL_BUTTONS.filter(type => type !== "email" && type !== "x"))("opens %s in a new tab", type => {
+    clickSocialButton(type);
 });
 
-test("shares on X and preserves the combined Twitter and X usage count", () => {
+test("shares on X in a new tab and preserves the combined Twitter and X usage count", () => {
     expect(getSocialButtons(mockState).slice(0, 3)).toEqual(["x", "telegram", "email"]);
 
-    const [link] = clickSocialButton("x");
-    const intent = new URL(String(link));
+    const intent = new URL(clickSocialButton("x"));
     expect(intent.origin + intent.pathname).toBe("https://x.com/intent/post");
     expect(intent.searchParams.get("url")).toBe(url);
     expect(intent.searchParams.get("text")).toBe(title);

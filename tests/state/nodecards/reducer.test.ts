@@ -53,3 +53,14 @@ describe.each<[EventSource, string, string]>([
         expect(reducer(state, statusEvent("news", 20))).toBe(state);
     });
 });
+
+test("updates the profile source URI from a remote full-name event", () => {
+    const action = eventAction({
+        type: "REMOTE_NODE_FULL_NAME_CHANGED" as const, sourceNode: "bob",
+        name: "alice", fullName: "Alice", nodeSourceUri: "source:https://t.me/alice", title: "Writer"
+    }, "HOME");
+
+    const state = reducer(undefined, {...action, context});
+
+    expect(state.cards.alice?.details.profile.sourceUri).toBe("source:https://t.me/alice");
+});

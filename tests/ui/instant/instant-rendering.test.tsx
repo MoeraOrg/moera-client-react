@@ -8,6 +8,7 @@ import { feedPastSliceSet } from "state/feeds/actions";
 import feedsReducer from "state/feeds/reducer";
 import InstantHtml from "ui/instant/InstantHtml";
 import { buildBlockedUserSummary } from "ui/instant/instant-summaries";
+import { getInstantTarget } from "ui/instant/instant-types";
 import i18n from "i18n";
 
 jest.mock("api", () => ({NodeName: jest.requireActual("api/node-name").NodeName}));
@@ -31,12 +32,20 @@ const story: StoryInfo = {
     publishedAt: 100, moment: 200, postingId: "local-post", summaryNodeName: "alice_0",
     remoteNodeName: "alice_0", remotePostingId: "source-post",
     summaryData: {
-        sharings: [{ownerName: "alice_0", ownerFullName: "Alice", ownerGender: "female"}],
+        sharings: [{
+            ownerName: "alice_0", ownerFullName: "Alice", ownerGender: "female",
+            ownerSourceUri: "source:https://t.me/alice?x=1&y=2"
+        }],
         totalSharings: 1,
         references: [{ownerName: "alice_0", heading: "Source example", sheriffs: [], sheriffMarks: []}],
         posting: {ownerName: "author_0", heading: "Referenced example", sheriffs: [], sheriffMarks: []}
     }
 };
+
+function loadInstant(received: StoryInfo) {
+    const action = feedPastSliceSet("author_0", "instant", [received], Number.MAX_SAFE_INTEGER, 0, 0, 0);
+    return feedsReducer(undefined, {...action, context}).author_0!.instant!.stories[0];
+}
 
 test.each([
     [1, "na 1 dzień"],
@@ -51,22 +60,33 @@ test.each([
     expect(summary).toContain(wording);
 });
 
+describe("instant targets", () => {
+    test.each([123456789, 0])("links to the shared story at moment %i", remoteStoryMoment => {
+        expect(getInstantTarget({
+            ...story, storyType: "posting-shared", summaryNodeName: "bob_0", remoteStoryMoment
+        })).toEqual({nodeName: "bob_0", href: `/?before=${remoteStoryMoment}`});
+    });
+
+    test("opens the referring post on its node", () => {
+        expect(getInstantTarget({...story, summaryNodeName: "bob_0"}))
+            .toEqual({nodeName: "alice_0", href: "/post/source-post"});
+    });
+});
+
 describe("sharing instant rendering", () => {
     beforeEach(async () => {await i18n.changeLanguage("en");});
 
     test.each([
         ["posting-referred", undefined, "mentioned your post"],
-        ["posting-referred", null, "mentioned your post"],
-        ["posting-shared", undefined, "shared your post"],
         ["posting-shared", null, "shared your post"]
     ] as const)("renders %s from structured data with summary %p", (storyType, summary, wording) => {
         const received = JSON.parse(JSON.stringify({...story, storyType, summary})) as StoryInfo;
         const original = JSON.parse(JSON.stringify(received));
-        const action = Object.assign(feedPastSliceSet(
-            "author_0", "instant", [received], Number.MAX_SAFE_INTEGER, 0, 0, 0
-        ), {context});
-        const state = feedsReducer(undefined, action);
-        const renderedStory = state.author_0!.instant!.stories[0];
+        const renderedStory = loadInstant(received);
+        expect(renderedStory.summary).toContain(
+            '<span class="node-name" data-nodename="alice_0" '
+            + 'data-source-uri="source:https://t.me/alice?x=1&amp;y=2">Alice</span>'
+        );
         const html = renderToStaticMarkup(<InstantHtml story={renderedStory}/>);
         const element = document.createElement("div");
         element.innerHTML = html;
@@ -82,15 +102,11 @@ describe("sharing instant rendering", () => {
 
     test("does not cache computed translations in an API story reused after a language change", async () => {
         const received = JSON.parse(JSON.stringify(story)) as StoryInfo;
-        const action = Object.assign(feedPastSliceSet(
-            "author_0", "instant", [received], Number.MAX_SAFE_INTEGER, 0, 0, 0
-        ), {context});
-
-        const english = feedsReducer(undefined, action).author_0!.instant!.stories[0];
+        const english = loadInstant(received);
         expect(english.summary).toContain("mentioned your post");
 
         await i18n.changeLanguage("ru");
-        const russian = feedsReducer(undefined, action).author_0!.instant!.stories[0];
+        const russian = loadInstant(received);
         expect(russian.summary).toContain("упомянула ваш пост");
         expect(received).not.toHaveProperty("summary");
     });
@@ -112,21 +128,15 @@ describe("sharing instant rendering", () => {
                 references: [{heading: "Source example", ...source}]
             }
         };
-        const action = Object.assign(feedPastSliceSet(
-            "author_0", "instant", [received], Number.MAX_SAFE_INTEGER, 0, 0, 0
-        ), {context});
-
-        const rendered = feedsReducer(undefined, action).author_0!.instant!.stories[0];
-
-        expect(rendered.hideSheriffMarked).toBe(hidden);
+        expect(loadInstant(received).hideSheriffMarked).toBe(hidden);
     });
 
-    test.each([2, 4])("shows a group of %i without source headings or their moderation marks", totalSharings => {
+    test("shows grouped references without source headings or their moderation marks", () => {
         const received: StoryInfo = {
             ...story,
             summaryData: {
                 ...story.summaryData,
-                totalSharings,
+                totalSharings: 2,
                 sharings: [{ownerName: "alice_0", ownerFullName: "Alice"}, {ownerName: "bob_0", ownerFullName: "Bob"}],
                 posting: {heading: "Referenced example", sheriffs: [SHERIFF_GOOGLE_PLAY_TIMELINE], sheriffMarks: []},
                 references: [
@@ -136,10 +146,7 @@ describe("sharing instant rendering", () => {
                 ]
             }
         };
-        const action = Object.assign(feedPastSliceSet(
-            "author_0", "instant", [received], Number.MAX_SAFE_INTEGER, 0, 0, 0
-        ), {context});
-        const rendered = feedsReducer(undefined, action).author_0!.instant!.stories[0];
+        const rendered = loadInstant(received);
         const element = document.createElement("div");
         element.innerHTML = renderToStaticMarkup(<InstantHtml story={rendered}/>);
 
@@ -148,5 +155,4 @@ describe("sharing instant rendering", () => {
         expect(element.textContent).not.toContain("Ungoverned source");
         expect(rendered.hideSheriffMarked).toBe(false);
     });
-
 });

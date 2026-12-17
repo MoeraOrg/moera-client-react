@@ -109,26 +109,33 @@ afterEach(() => {
     }
 });
 
-test.each(["news", "explore"])(
-    "deletes the selected %s story of a remote post along with its timeline", async (feedName: string) => {
-        posting.receiverName = "remote";
-        posting.receiverPostingId = "remote-post";
-        const ref = posting.feedReferences!.find((ref: FeedReference) => ref.feedName === feedName)!;
-
-        await deletePosting(feedName, {id: ref.storyId, publishedAt: ref.publishedAt, moment: ref.moment});
-
-        expect(Node.deletePosting).not.toHaveBeenCalled();
-        expect(Node.deleteStory).toHaveBeenCalledWith(expect.anything(), nodeName, ref.storyId);
-        expect(jest.mocked(Node.deleteFeedStories).mock.calls.map((call: DeleteFeedStoriesCall) => call[2]))
-            .toEqual(["timeline"]);
-        expect(storyIds("timeline")).toEqual(["timeline-unrelated"]);
-        expect(storyIds("news")).toEqual(feedName === "news" ? ["news-2", "news-unrelated"]
-            : ["news-1", "news-2", "news-unrelated"]);
-        expect(storyIds("explore")).toEqual(feedName === "explore" ? ["explore-unrelated"]
-            : ["explore-1", "explore-unrelated"]);
-        expect(state.postings[nodeName]?.[posting.id]?.deleting).toBe(false);
+test.each([
+    {feedName: "news", receiverName: "remote"},
+    {feedName: "explore", receiverName: "remote"},
+    {feedName: "news", receiverName: nodeName}
+])("deletes the selected $feedName story of a copy from $receiverName along with its timeline", async ({
+    feedName, receiverName
+}) => {
+    if (receiverName === nodeName) {
+        useOwnOriginal();
     }
-);
+    posting.receiverName = receiverName;
+    posting.receiverPostingId = "original-post";
+    const ref = posting.feedReferences!.find((ref: FeedReference) => ref.feedName === feedName)!;
+
+    await deletePosting(feedName, {id: ref.storyId, publishedAt: ref.publishedAt, moment: ref.moment});
+
+    expect(Node.deletePosting).not.toHaveBeenCalled();
+    expect(Node.deleteStory).toHaveBeenCalledWith(expect.anything(), nodeName, ref.storyId);
+    expect(jest.mocked(Node.deleteFeedStories).mock.calls.map((call: DeleteFeedStoriesCall) => call[2]))
+        .toEqual(["timeline"]);
+    expect(storyIds("timeline")).toEqual(["timeline-unrelated"]);
+    expect(storyIds("news")).toEqual(feedName === "news" ? ["news-2", "news-unrelated"]
+        : ["news-1", "news-2", "news-unrelated"]);
+    expect(storyIds("explore")).toEqual(feedName === "explore" ? ["explore-unrelated"]
+        : ["explore-1", "explore-unrelated"]);
+    expect(state.postings[nodeName]?.[posting.id]?.deleting).toBe(false);
+});
 
 test("deletes the selected story even when it is absent from cached feed references", async () => {
     posting.receiverName = "remote";
@@ -300,20 +307,4 @@ test("a failure deleting an own original preserves all stories and clears the de
     expect(state.postings[nodeName]?.[posting.id]).toMatchObject({deleting: false, posting});
     expect(dispatched).not.toHaveBeenCalledWith(expect.objectContaining({type: "POSTING_DELETED"}));
     expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN", payload: {e: error}}));
-});
-
-test("deletes stories for a picked copy of an own posting", async () => {
-    useOwnOriginal();
-    posting.receiverName = nodeName;
-    posting.receiverPostingId = "original-post";
-
-    await deletePosting("news", {id: "news-1", publishedAt: 300, moment: 300});
-
-    expect(Node.deletePosting).not.toHaveBeenCalled();
-    expect(Node.deleteStory).toHaveBeenCalledWith(expect.anything(), nodeName, "news-1");
-    expect(jest.mocked(Node.deleteFeedStories).mock.calls.map((call: DeleteFeedStoriesCall) => call[2]))
-        .toEqual(["timeline"]);
-    expect(storyIds("timeline")).toEqual(["timeline-unrelated"]);
-    expect(storyIds("news")).toEqual(["news-2", "news-unrelated"]);
-    expect(storyIds("explore")).toEqual(["explore-1", "explore-unrelated"]);
 });

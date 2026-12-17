@@ -60,25 +60,17 @@ describe("posting visibility", () => {
         }));
     });
 
-    test.each([null, {}, {view: null}, {view: "unset" as const}])(
-        "changes the posting visibility when story view is unset (%j)", (operations: MinimalStoryInfo["operations"]) => {
-            act(() => root.render(<PostingVisibility posting={posting} story={{...story, operations}}/>));
-
-            act(() => container.querySelector("button")!.click());
-
-            expect(mockDispatch).toHaveBeenCalledTimes(1);
-            expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({
-                type: "POSTING_OPERATIONS_UPDATE",
-                payload: {id: "post-1", nodeName: REL_CURRENT, operations: {view: "private"}}
-            }));
-        }
-    );
-
-    test("changes the posting visibility when there is no story", () => {
-        act(() => root.render(<PostingVisibility posting={posting} story={null}/>));
-
+    test.each([
+        {story: null},
+        {story: {...story, operations: null}},
+        {story: {...story, operations: {}}},
+        {story: {...story, operations: {view: null}}},
+        {story: {...story, operations: {view: "unset" as const}}}
+    ])("changes posting visibility when there is no story override (%j)", ({story}) => {
+        act(() => root.render(<PostingVisibility posting={posting} story={story}/>));
         act(() => container.querySelector("button")!.click());
 
+        expect(mockDispatch).toHaveBeenCalledTimes(1);
         expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({
             type: "POSTING_OPERATIONS_UPDATE",
             payload: {id: "post-1", nodeName: REL_CURRENT, operations: {view: "private"}}

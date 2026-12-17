@@ -28,10 +28,18 @@ beforeEach(() => {
     } as unknown as ClientState;
 });
 
-test("subscribes to the original posting node while the dialog is open on a feed", () => {
+test("subscribes to the original node until the closed dialog leaves the cache", () => {
     expect(getReactionsReceiverNodeName(state)).toBe("author");
     expect(getReactionsReceiverNodeUri(state)).toBe("https://author.example/moera");
     expect(getReceiverNodeName(state)).toBeNull();
+
+    state.reactionsDialog.show = false;
+    expect(getReactionsReceiverNodeName(state)).toBe("author");
+    expect(getReactionsReceiverNodeUri(state)).toBe("https://author.example/moera");
+
+    state.reactionsDialog.postingId = null;
+    expect(getReactionsReceiverNodeName(state)).toBeNull();
+    expect(getReactionsReceiverNodeUri(state)).toBeNull();
 });
 
 test("uses the posting's node when a remote posting is not a copy", () => {
@@ -41,20 +49,6 @@ test("uses the posting's node when a remote posting is not a copy", () => {
 
     expect(getReactionsReceiverNodeName(state)).toBe("author");
     expect(getReactionsReceiverNodeUri(state)).toBe("https://author.example/moera");
-});
-
-test("keeps the cached dialog subscribed after closing", () => {
-    state.reactionsDialog.show = false;
-
-    expect(getReactionsReceiverNodeName(state)).toBe("author");
-    expect(getReactionsReceiverNodeUri(state)).toBe("https://author.example/moera");
-});
-
-test("disconnects the extra subscription when the dialog cache is cleared", () => {
-    state.reactionsDialog.postingId = null;
-
-    expect(getReactionsReceiverNodeName(state)).toBeNull();
-    expect(getReactionsReceiverNodeUri(state)).toBeNull();
 });
 
 test("waits for the posting and its naming lookup", () => {

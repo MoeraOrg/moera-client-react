@@ -13,7 +13,7 @@ import reducer from "state/postings/reducer";
 import { getPosting, isPostingCached } from "state/postings/selectors";
 import { PostingsState } from "state/postings/state";
 import { ClientState } from "state/state";
-import { storyAdded, storyDeleted, storyUpdated } from "state/stories/actions";
+import { storyAdded, storyUpdated } from "state/stories/actions";
 import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { REL_CURRENT } from "util/rel-node-name";
 
@@ -33,7 +33,8 @@ const context: ActionContext = {
 const posting: PostingInfo = {
     id: "post-1", revisionId: "revision-1", totalRevisions: 1, ownerName: "author", bodySrcHash: "hash",
     body: {text: "Normal post"}, heading: "Normal post", createdAt: 100, revisionCreatedAt: 100,
-    totalComments: 4, sheriffs: [SHERIFF_GOOGLE_PLAY_TIMELINE]
+    totalComments: 4, sheriffs: [SHERIFF_GOOGLE_PLAY_TIMELINE],
+    feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 90, moment: 90}]
 };
 const story: StoryInfo = {
     id: "story-1", feedName: "timeline", storyType: "posting-added", createdAt: 100, publishedAt: 100,
@@ -45,12 +46,13 @@ const remoteReaction = eventAction({
     type: "REMOTE_REACTION_ADDED" as const, sourceNode: "author", remoteNodeName: "author",
     remotePostingId: "post-1", ...reaction, createdAt: 100
 }, "HOME");
-const blockReaction = eventAction({
-    type: "BLOCKED_BY_USER_ADDED" as const, sourceNode: "author",
-    blockedByUser: {
-        id: "block-1", nodeName: "author", postingId: "post-1", blockedOperation: "reaction" as const, createdAt: 100
-    }
-}, "HOME");
+
+function blockUser(blockedOperation: "comment" | "reaction", postingId: string | null = "post-1") {
+    return eventAction({
+        type: "BLOCKED_BY_USER_ADDED" as const, sourceNode: "author",
+        blockedByUser: {id: "block-1", nodeName: "author", postingId, blockedOperation, createdAt: 100}
+    }, "HOME");
+}
 
 interface PostingUpdate {
     action: ClientAction;
@@ -68,15 +70,6 @@ const updates: PostingUpdate[] = [
         action: postingOperationsUpdated("post-1", REL_CURRENT, {view: "public"}),
         changes: {operations: {view: "public"}}
     },
-    {
-        action: storyAdded(REL_CURRENT, story),
-        changes: {feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 100, moment: 100}]}
-    },
-    {
-        action: storyUpdated(REL_CURRENT, story),
-        changes: {feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 100, moment: 100}]}
-    },
-    {action: storyDeleted(REL_CURRENT, story, "timeline", "post-1"), changes: {feedReferences: []}},
     {action: postingReact("post-1", false, 128077, REL_CURRENT), changes: {clientReaction: reaction}},
     {action: postingsReactionSet([], [totals], "author"), changes: {reactions: totals}},
     {action: postingCommentCountUpdate("post-1", "author", 1), changes: {totalComments: 5}},
@@ -95,49 +88,46 @@ const updates: PostingUpdate[] = [
             blockedInstant: {id: "block-1", storyType: "comment-added" as const, entryId: "post-1", createdAt: 100}
         }, "HOME"),
         changes: {blockedInstants: [{id: "block-1", storyType: "comment-added"}]}
-    },
-    {
-        action: eventAction({
-            type: "BLOCKED_BY_USER_ADDED" as const, sourceNode: "author",
-            blockedByUser: {
-                id: "block-1", nodeName: "author", postingId: "post-1",
-                blockedOperation: "comment" as const, createdAt: 100
-            }
-        }, "HOME"),
-        changes: {blockedOperations: ["addComment"]}
-    },
-    {
-        action: blockReaction,
-        changes: {blockedOperations: ["addReaction"], blockedCommentOperations: ["addReaction"]}
     }
 ];
 
+function expectNoPostingCreated(action: ClientAction) {
+    const signal = {...action, context};
+    expect(reducer({}, signal)).toEqual({});
+    expect(reducer({author: {}}, signal)).toEqual({author: {}});
+    const visited = {author: {"post-1": {visitRecorded: true}}};
+    expect(reducer(visited, signal)).toEqual(visited);
+}
+
 describe.each(updates)("posting partial update $action.type", ({action, changes}: PostingUpdate) => {
-    test.each<[string, PostingsState]>([
-        ["a missing node", {}],
-        ["a missing posting entry", {author: {}}],
-        ["visit metadata without a posting", {author: {"post-1": {visitRecorded: true}}}]
-    ])("ignores %s without creating an incomplete posting", (_name: string, state: PostingsState) => {
-        expect(reducer(state, {...action, context})).toEqual(state);
+    test("ignores missing nodes, absent postings and visit-only entries", () => {
+        expectNoPostingCreated(action);
     });
 
     test("updates a loaded posting and preserves its content", () => {
-        const original = {
-            ...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 90, moment: 90}]
-        };
+        const original = {...posting};
         const state: PostingsState = {author: {"post-1": {posting: original, visitRecorded: true}}};
         const updated = reducer(state, {...action, context});
 
-        expect(updated.author?.["post-1"]?.posting).toMatchObject(changes);
-        expect(updated.author?.["post-1"]?.posting?.body).toEqual({text: "Normal post"});
-        expect(updated.author?.["post-1"]?.posting?.sheriffs).toEqual([SHERIFF_GOOGLE_PLAY_TIMELINE]);
-        expect(updated.author?.["post-1"]?.visitRecorded).toBe(true);
+        expect(updated.author?.["post-1"]).toEqual({posting: {...posting, ...changes}, visitRecorded: true});
         expect(state.author?.["post-1"]?.posting).toBe(original);
-        expect(original).toEqual({
-            ...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 90, moment: 90}]
-        });
+        expect(original).toEqual(posting);
     });
 });
+
+test.each([storyAdded(REL_CURRENT, story), storyUpdated(REL_CURRENT, story)])(
+    "$type uses the embedded posting ID when postingId is absent", action => {
+        const state: PostingsState = {author: {"post-1": {posting, visitRecorded: true}}};
+        const updated = reducer(state, {...action, context});
+
+        expect(updated.author?.["post-1"]).toMatchObject({
+            visitRecorded: true,
+            posting: {
+                ...posting, feedReferences: [{feedName: "timeline", storyId: "story-1", publishedAt: 100, moment: 100}]
+            }
+        });
+    }
+);
 
 describe("posting updates with partially populated caches", () => {
     test.each<[EventSource, string | null, string, boolean]>([
@@ -224,11 +214,7 @@ describe("posting updates with partially populated caches", () => {
 
     test("a node-wide block applies only to loaded postings", () => {
         const state: PostingsState = {author: {"post-1": {posting}, pending: {visitRecorded: true}}};
-        const updated = reducer(state, {
-            ...blockReaction,
-            payload: {...blockReaction.payload, blockedByUser: {...blockReaction.payload.blockedByUser, postingId: null}},
-            context
-        });
+        const updated = reducer(state, {...blockUser("reaction", null), context});
 
         expect(updated.author?.["post-1"]?.posting?.blockedOperations).toEqual(["addReaction"]);
         expect(updated.author?.["post-1"]?.posting?.blockedCommentOperations).toEqual(["addReaction"]);
@@ -261,20 +247,23 @@ describe.each([
     });
 });
 
-describe.each(["comment", "reaction"] as const)("posting %s block removal", blockedOperation => {
-    const added = eventAction({
-        type: "BLOCKED_BY_USER_ADDED" as const, sourceNode: "author",
-        blockedByUser: {id: "block-1", nodeName: "author", postingId: "post-1", blockedOperation, createdAt: 100}
-    }, "HOME");
+describe.each(["comment", "reaction"] as const)("posting %s block", blockedOperation => {
+    const added = blockUser(blockedOperation);
     const deleted = eventAction({type: "BLOCKED_BY_USER_DELETED" as const, ...added.payload}, "HOME");
 
-    test.each<[string, PostingsState]>([
-        ["an uncached posting", {}],
-        ["visit metadata without a posting", {author: {"post-1": {visitRecorded: true}}}]
-    ])("does not create %s after skipping a block", (_name: string, state: PostingsState) => {
-        const blocked = reducer(state, {...added, context});
+    test("ignores missing nodes, absent postings and visit-only entries on add and removal", () => {
+        expectNoPostingCreated(added);
+        expectNoPostingCreated(deleted);
+    });
 
-        expect(reducer(blocked, {...deleted, context})).toEqual(state);
+    test("initializes the block lists without replacing the posting", () => {
+        const state: PostingsState = {author: {"post-1": {posting, visitRecorded: true}}};
+        const changes = blockedOperation === "comment"
+            ? {blockedOperations: ["addComment"]}
+            : {blockedOperations: ["addReaction"], blockedCommentOperations: ["addReaction"]};
+
+        expect(reducer(state, {...added, context}).author?.["post-1"])
+            .toEqual({posting: {...posting, ...changes}, visitRecorded: true});
     });
 
     test.each([undefined, null])("handles a newly loaded posting with block lists set to %s", (missing: null | undefined) => {
