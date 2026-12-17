@@ -91,6 +91,7 @@ export function InputField(
                         autoComplete={autoComplete}
                         disabled={disabled}
                         maxLength={maxLength}
+                        dir={type === "text" ? "auto" : undefined}
                         ref={composeRefs(ref, inputRef)}
                     />
                     {showError && error ?
