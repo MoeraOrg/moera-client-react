@@ -58,3 +58,8 @@
 1. Keep all project documentation under `doc/`. Do not create documentation files in `docs/` or elsewhere.
 2. Use directories like `doc/plans/` or `doc/specs/`. Do not use `doc/superpowers/`, because this is plugin-specific.
 3. Format all documents with a maximum line length of 120 characters.
+
+# Commit messages
+
+1. Limit the subject line and each line of the commit message body to 72 characters.
+2. End the subject line with a period if the message has no body. Omit the period if the message has a body.

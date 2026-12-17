@@ -19,33 +19,27 @@ export function getCanonicalLocation(
     hash: string | null | undefined, header: string | null
 ): DocumentLocation {
     let name: string | null = null;
-    if (header) {
-        header
-            .split(/\s*;\s*/)
-            .filter(s => s.includes("="))
-            .map(s => s.split("="))
-            .map(([name, value]) => ([name.toLowerCase(), decodeURIComponent(value)]))
-            .forEach(([name, value]) => {
-                let components;
-                switch(name) {
-                    case "name":
-                        name = decodeURIComponent(value);
-                        break;
-                    case "root":
-                        components = URI.parse(value);
-                        rootLocation += components.path || "";
-                        break;
-
-                    case "page":
-                        components = URI.parse(value);
-                        path = components.path || "";
-                        query = components.query || "";
-                        break;
-
-                    default:
-                        break;
-                }
-            });
+    for (const field of header?.split(/\s+/) ?? []) {
+        const separator = field.indexOf("=");
+        if (separator < 1) {
+            continue;
+        }
+        const key = field.slice(0, separator).toLowerCase();
+        const value = field.slice(separator + 1);
+        switch (key) {
+            case "name":
+                name = decodeURIComponent(value);
+                break;
+            case "root":
+                rootLocation += URI.parse(value).path || "";
+                break;
+            case "page": {
+                const components = URI.parse(value);
+                path = components.path || "";
+                query = components.query || "";
+                break;
+            }
+        }
     }
 
     return {name, rootLocation, path, query, hash};

@@ -33,10 +33,7 @@ export function interceptLinkClick(event: MouseEvent | React.MouseEvent): void {
     }
 
     fetch(URI.serialize(parts), {
-        method: "GET",
-        headers: {
-            "X-Accept-Moera": "1.0"
-        },
+        method: "HEAD",
         referrerPolicy: "no-referrer",
         signal: AbortSignal.timeout(1000)
     }).then(response => {
