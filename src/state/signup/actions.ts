@@ -72,6 +72,20 @@ export type SignUpDomainRegisteredAction = ActionWithPayload<"SIGN_UP_DOMAIN_REG
 export const signUpDomainRegistered = (domainName: string): SignUpDomainRegisteredAction =>
     actionWithPayload("SIGN_UP_DOMAIN_REGISTERED", {domainName});
 
+export type SignUpPopulateFeedsAction = ActionWithPayload<"SIGN_UP_POPULATE_FEEDS", {
+    languages: string[];
+}>;
+export const signUpPopulateFeeds = (languages: string[]): SignUpPopulateFeedsAction =>
+    actionWithPayload("SIGN_UP_POPULATE_FEEDS", {languages});
+
+export type SignUpPopulateFeedsSucceededAction = ActionWithoutPayload<"SIGN_UP_POPULATE_FEEDS_SUCCEEDED">;
+export const signUpPopulateFeedsSucceeded = (): SignUpPopulateFeedsSucceededAction =>
+    actionWithoutPayload("SIGN_UP_POPULATE_FEEDS_SUCCEEDED");
+
+export type SignUpPopulateFeedsFailedAction = ActionWithoutPayload<"SIGN_UP_POPULATE_FEEDS_FAILED">;
+export const signUpPopulateFeedsFailed = (): SignUpPopulateFeedsFailedAction =>
+    actionWithoutPayload("SIGN_UP_POPULATE_FEEDS_FAILED");
+
 export type SignUpAnyAction =
     SignUpAction
     | SignUpSucceededAction
@@ -79,4 +93,7 @@ export type SignUpAnyAction =
     | SignUpNameVerifyAction
     | SignUpFindDomainAction
     | SignUpDomainVerifyAction
-    | SignUpDomainRegisteredAction;
+    | SignUpDomainRegisteredAction
+    | SignUpPopulateFeedsAction
+    | SignUpPopulateFeedsSucceededAction
+    | SignUpPopulateFeedsFailedAction;

@@ -9,6 +9,7 @@ const GrantPage = React.lazy(() => import("ui/grant/GrantPage"));
 const ConnectPage = React.lazy(() => import("ui/connectpage/ConnectPage"));
 const SignUpPage = React.lazy(() => import("ui/signup/SignUpPage"));
 const MnemonicPage = React.lazy(() => import("ui/profile/manage/MnemonicPage"));
+const RecommendationLanguagesPage = React.lazy(() => import("ui/signup/RecommendationLanguagesPage"));
 const StartReadingPage = React.lazy(() => import("ui/explore/StartReadingPage"));
 const EmailVerifiedPage = React.lazy(() => import("ui/profile/EmailVerifiedPage"));
 const VerifyEmailPage = React.lazy(() => import("ui/signup/VerifyEmailPage"));
@@ -45,6 +46,12 @@ export default function GlobalPage() {
             return (
                 <Suspense fallback={null}>
                     <MnemonicPage/>
+                </Suspense>
+            );
+        case "recommendation-languages":
+            return (
+                <Suspense fallback={null}>
+                    <RecommendationLanguagesPage/>
                 </Suspense>
             );
         case "start-reading":

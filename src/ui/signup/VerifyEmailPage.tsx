@@ -17,7 +17,7 @@ export default function VerifyEmailPage() {
                 <div className="title">{t("confirm-your-email-address")}</div>
                 <p>{t("you-will-receive-confirm-email")}</p>
                 <p>{t("if-not-received-check-spam")}</p>
-                <Jump nodeName={REL_HOME} href="/start-reading" className="btn btn-primary submit-button">
+                <Jump nodeName={REL_HOME} href="/recommendation-languages" className="btn btn-primary submit-button">
                     {t("continue")}
                 </Jump>
             </main>

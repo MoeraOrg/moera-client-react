@@ -112,6 +112,12 @@ pl: serwer domowy
 ru: домашний сервер
 uk: домашній сервер
 
+en: language
+he: שפה
+pl: język
+ru: язык
+uk: мова
+
 en: link preview
 he: תצוגה מקדימה של קישור
 pl: podgląd linku
@@ -171,6 +177,12 @@ he: ריאקציה
 pl: reakcja
 ru: реакция
 uk: реакція
+
+en: recommendation
+he: המלצה
+pl: rekomendacja
+ru: рекомендация
+uk: рекомендація
 
 en: safe search
 he: חיפוש בטוח

@@ -80,6 +80,10 @@ export function isAtMnemonicPage(state: ClientState): boolean {
     return state.navigation.page === "mnemonic";
 }
 
+export function isAtRecommendationLanguagesPage(state: ClientState): boolean {
+    return state.navigation.page === "recommendation-languages";
+}
+
 export function isAtStartReadingPage(state: ClientState): boolean {
     return state.navigation.page === "start-reading";
 }

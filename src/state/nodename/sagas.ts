@@ -85,7 +85,7 @@ async function mnemonicStoreSaga(action: WithContext<MnemonicStoreAction>): Prom
         if (email) {
             dispatch(jumpNear("/profile/verify-email", null, null).causedBy(action));
         } else {
-            dispatch(jumpNear("/start-reading", null, null).causedBy(action));
+            dispatch(jumpNear("/recommendation-languages", null, null).causedBy(action));
         }
     } catch {
         dispatch(jumpNear("/mnemonic", null, null).causedBy(action));

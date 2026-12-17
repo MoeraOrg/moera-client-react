@@ -25,9 +25,13 @@ import {
     signUpFailed,
     SignUpFindDomainAction,
     SignUpNameVerifyAction,
+    SignUpPopulateFeedsAction,
+    signUpPopulateFeedsFailed,
+    signUpPopulateFeedsSucceeded,
     signUpSucceeded
 } from "state/signup/actions";
 import { getHomeRootLocation } from "state/home/selectors";
+import { REL_HOME } from "util/rel-node-name";
 import { serializeSheriffs } from "util/sheriff";
 import { rootUrl } from "util/url";
 
@@ -35,7 +39,8 @@ export default [
     saga("SIGN_UP", "", signUpSaga),
     saga("SIGN_UP_NAME_VERIFY", "", signUpNameVerifySaga),
     saga("SIGN_UP_FIND_DOMAIN", "", signUpFindDomainSaga),
-    saga("SIGN_UP_DOMAIN_VERIFY", "", signUpDomainVerifySaga)
+    saga("SIGN_UP_DOMAIN_VERIFY", "", signUpDomainVerifySaga),
+    saga("SIGN_UP_POPULATE_FEEDS", "", signUpPopulateFeedsSaga)
 ];
 
 function getProvider(name: string): Provider {
@@ -242,5 +247,16 @@ async function signUpDomainVerifySaga(action: WithContext<SignUpDomainVerifyActi
             dispatch(errorThrown(e));
         }
         onVerify(name, true);
+    }
+}
+
+async function signUpPopulateFeedsSaga(action: WithContext<SignUpPopulateFeedsAction>): Promise<void> {
+    try {
+        await Node.populateFeeds(action, REL_HOME, action.payload);
+        dispatch(jumpNear("/start-reading", null, null).causedBy(action));
+        dispatch(signUpPopulateFeedsSucceeded().causedBy(action));
+    } catch (e) {
+        dispatch(signUpPopulateFeedsFailed().causedBy(action));
+        dispatch(errorThrown(e));
     }
 }

@@ -788,6 +788,17 @@ export async function getFeeds(
     });
 }
 
+export async function populateFeeds(
+    caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, population: API.FeedPopulation,
+    errorFilter: ErrorFilter = false, auth: true | string = true
+): Promise<API.Result> {
+
+    const location = "/feeds/populate";
+    return callApi<API.Result>({
+        caller, nodeName, method: "POST", location, body: population, auth, schema: "Result", errorFilter
+    });
+}
+
 export async function getFeedGeneral(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, feedName: string,
     errorFilter: ErrorFilter = false, auth: boolean | string = true

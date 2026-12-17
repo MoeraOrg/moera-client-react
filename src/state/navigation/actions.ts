@@ -134,6 +134,10 @@ export type GoToMnemonicAction = GoToPageAction<"mnemonic", {}>;
 export const goToMnemonic = (): GoToMnemonicAction =>
     goToPage("mnemonic", {});
 
+export type GoToRecommendationLanguagesAction = GoToPageAction<"recommendation-languages", {}>;
+export const goToRecommendationLanguages = (): GoToRecommendationLanguagesAction =>
+    goToPage("recommendation-languages", {}, true);
+
 export type GoToStartReadingAction = GoToPageAction<"start-reading", {}>;
 export const goToStartReading = (): GoToStartReadingAction =>
     goToPage("start-reading", {});
@@ -178,6 +182,7 @@ export type GoToPageAnyAction =
     | GoToConnectAction
     | GoToSignUpAction
     | GoToMnemonicAction
+    | GoToRecommendationLanguagesAction
     | GoToStartReadingAction
     | GoToEmailVerifiedAction
     | GoToVerifyEmailAction

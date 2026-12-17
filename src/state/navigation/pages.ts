@@ -16,6 +16,7 @@ export type Page =
     | "connect"
     | "signup"
     | "mnemonic"
+    | "recommendation-languages"
     | "start-reading"
     | "email-verified"
     | "verify-email"
@@ -23,5 +24,6 @@ export type Page =
     | "discussions";
 
 export const GLOBAL_PAGES: Page[] = [
-    "removal", "grant", "connect", "signup", "mnemonic", "start-reading", "email-verified", "verify-email"
+    "removal", "grant", "connect", "signup", "mnemonic", "recommendation-languages", "start-reading",
+    "email-verified", "verify-email"
 ];

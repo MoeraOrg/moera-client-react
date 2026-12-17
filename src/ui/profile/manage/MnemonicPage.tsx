@@ -60,7 +60,7 @@ const mnemonicPageLogic = {
         if (email) {
             dispatch(jumpNear("/profile/verify-email", null, null));
         } else {
-            dispatch(jumpNear("/start-reading", null, null));
+            dispatch(jumpNear("/recommendation-languages", null, null));
         }
         formik.setSubmitting(false);
     }

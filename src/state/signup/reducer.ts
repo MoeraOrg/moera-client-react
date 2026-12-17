@@ -55,6 +55,19 @@ export default (state: SignUpState = initialState, action: ClientAction): SignUp
                 nodeDomainName: action.payload.domainName
             };
 
+        case "SIGN_UP_POPULATE_FEEDS":
+            return {
+                ...state,
+                processing: true
+            };
+
+        case "SIGN_UP_POPULATE_FEEDS_SUCCEEDED":
+        case "SIGN_UP_POPULATE_FEEDS_FAILED":
+            return {
+                ...state,
+                processing: false
+            };
+
         default:
             return state;
     }

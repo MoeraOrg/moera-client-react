@@ -10,6 +10,7 @@ import {
     isAtNewsPage,
     isAtPeoplePage,
     isAtProfilePage,
+    isAtRecommendationLanguagesPage,
     isAtRemovalPage,
     isAtSearchPage,
     isAtSettingsPage,
@@ -30,6 +31,10 @@ import { build as newsBuild, transform as newsTransform } from "location/news";
 import { build as peopleBuild, transform as peopleTransform } from "location/people";
 import { build as postBuild, transform as postTransform } from "location/post";
 import { build as profileBuild, transform as profileTransform } from "location/profile";
+import {
+    build as recommendationLanguagesBuild,
+    transform as recommendationLanguagesTransform
+} from "location/recommendation-languages";
 import { build as removalBuild, transform as removalTransform } from "location/removal";
 import { build as searchBuild, transform as searchTransform } from "location/search";
 import { build as settingsBuild, transform as settingsTransform } from "location/settings";
@@ -91,6 +96,9 @@ export function transform(srcInfo: LocationInfo, dstInfo: LocationInfo): ClientA
     if (dstInfo.directories[0] === "mnemonic") {
         return mnemonicTransform(srcInfo, dstInfo);
     }
+    if (dstInfo.directories[0] === "recommendation-languages") {
+        return recommendationLanguagesTransform(srcInfo, dstInfo);
+    }
     if (dstInfo.directories[0] === "start-reading") {
         return startReadingTransform(srcInfo, dstInfo);
     }
@@ -149,6 +157,9 @@ export function build(state: ClientState, info: LocationInfo): LocationInfo {
     }
     if (isAtMnemonicPage(state)) {
         return mnemonicBuild(state, info);
+    }
+    if (isAtRecommendationLanguagesPage(state)) {
+        return recommendationLanguagesBuild(state, info);
     }
     if (isAtStartReadingPage(state)) {
         return startReadingBuild(state, info);

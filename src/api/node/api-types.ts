@@ -426,6 +426,10 @@ export interface EmailHint {
     emailHint: string;
 }
 
+export interface FeedPopulation {
+    languages: string[];
+}
+
 export interface FeedReference {
     feedName: string;
     publishedAt: number;
