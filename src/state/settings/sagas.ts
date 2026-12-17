@@ -7,7 +7,8 @@ import {
     HomeNotConnectedError,
     Node,
     NodeApiError,
-    NodeName
+    NodeName,
+    SettingInfo
 } from "api";
 import { Storage } from "storage";
 import { ClientAction } from "state/action";
@@ -42,7 +43,6 @@ import {
     settingsNodeMetaLoadFailed,
     SettingsNodeValuesLoadAction,
     settingsNodeValuesLoaded,
-    SettingsNodeValuesLoadedAction,
     settingsNodeValuesLoadFailed,
     SettingsTokensCreateAction,
     settingsTokensCreated,
@@ -56,7 +56,6 @@ import {
     SettingsTokensUpdateAction,
     settingsTokensUpdated,
     settingsTokensUpdateFailed,
-    settingsUpdate,
     SettingsUpdateAction,
     settingsUpdateFailed,
     settingsUpdateSucceeded,
@@ -69,7 +68,6 @@ import {
     getSettingNode,
     getSettingsClient,
     getSettingsClientMeta,
-    isSettingsClientValuesLoaded,
     isSettingsNodeLoaded
 } from "state/settings/selectors";
 import { mnemonicSet } from "state/nodename/actions";
@@ -81,7 +79,6 @@ import { clipboardCopy } from "util/clipboard";
 
 export default [
     saga("SETTINGS_NODE_VALUES_LOAD", "", settingsNodeValuesLoadSaga),
-    saga("SETTINGS_NODE_VALUES_LOADED", "", settingsNodeValuesLoadedSaga),
     saga("SETTINGS_NODE_META_LOAD", "", settingsNodeMetaLoadSaga),
     saga("SETTINGS_CLIENT_VALUES_LOAD", "", settingsClientValuesLoadSaga),
     saga("SETTINGS_CLIENT_VALUES_LOADED", "", settingsClientValuesLoadedSaga),
@@ -161,18 +158,19 @@ async function settingsClientValuesLoadSaga(action: WithContext<SettingsClientVa
     }
 }
 
+function resolveLanguage(language: string): string {
+    return language === "auto" ? findPreferredLanguage() : language;
+}
+
 async function updateLanguage(caller: ClientAction): Promise<void> {
-    let lang = select(state => getSetting(state, "language") as string);
-    if (lang != null) {
-        if (lang === "auto") {
-            lang = findPreferredLanguage();
-        }
+    const language = select(state => getSetting(state, "language"));
+    if (typeof language === "string") {
+        const lang = resolveLanguage(language);
         if (lang !== i18n.language) {
             await Browser.changeLanguage(lang);
             dispatch(settingsLanguageChanged().causedBy(caller));
         }
     }
-    updateEmailLanguage(caller);
 }
 
 async function settingsClientValuesLoadedSaga(action: SettingsClientValuesLoadedAction): Promise<void> {
@@ -182,26 +180,28 @@ async function settingsClientValuesLoadedSaga(action: SettingsClientValuesLoaded
     }
 }
 
-function settingsNodeValuesLoadedSaga(action: SettingsNodeValuesLoadedAction): void {
-    updateEmailLanguage(action);
-}
-
-function updateEmailLanguage(caller: ClientAction): void {
-    const clientSettingsLoaded = select(isSettingsClientValuesLoaded);
-    const nodeSettingsLoaded = select(isSettingsNodeLoaded);
-
-    if (!clientSettingsLoaded || !nodeSettingsLoaded) {
-        return;
+function withEmailLanguage(settings: SettingInfo[]): SettingInfo[] {
+    // Only the client changing the language should sync it. In auto mode devices can prefer different languages.
+    const language = settings.find(t => t.name === CLIENT_SETTINGS_PREFIX + "language");
+    const hasEmailLanguage = settings.some(t => t.name === "email.language");
+    if (language == null || hasEmailLanguage) {
+        return settings;
     }
 
-    const lang = select(state => getSettingNode(state, "email.language") as string);
-    if (lang !== i18n.language) {
-        dispatch(settingsUpdate([{name: "email.language", value: i18n.language}]).causedBy(caller));
+    const lang = language.value ?? "auto";
+    const currentLanguage = select(state => getSetting(state, "language"));
+    if (lang === currentLanguage || !select(isSettingsNodeLoaded)) {
+        return settings;
     }
+
+    const value = resolveLanguage(lang);
+    const current = select(state => getSettingNode(state, "email.language"));
+    return current != null && current !== value ? [...settings, {name: "email.language", value}] : settings;
 }
 
 async function settingsUpdateSaga(action: WithContext<SettingsUpdateAction>): Promise<void> {
-    const {settings, onSuccess} = action.payload;
+    const {onSuccess} = action.payload;
+    const settings = withEmailLanguage(action.payload.settings);
 
     const clientMeta = select(getSettingsClientMeta);
     const toHome = settings
