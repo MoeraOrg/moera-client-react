@@ -1,117 +1,387 @@
 # Video.js v10 — React Documentation
 
-## Getting started
+> Every page below is also available as Markdown at its `.md` URL. The whole set in one file (about 363k tokens): https://videojs.org/docs/framework/react/llms-full.txt
 
-Installation, project setup, and introductory guides.
+> Install the [Video.js skill](https://github.com/videojs/skills) to help AI coding agents find version-matched pages from this index.
 
-- [Installation](https://videojs.org/docs/framework/react/how-to/installation.md): Install Video.js and build your first player with streaming support and accessible controls
-- [Why Video.js?](https://videojs.org/docs/framework/react/concepts/why-videojs.md): The open-source video player for React and HTML. Lightweight, accessible components built for performance and streaming.
-- [Overview](https://videojs.org/docs/framework/react/concepts/overview.md): How Video.js players are structured — state, UI, and media
-- [Build with AI](https://videojs.org/docs/framework/react/how-to/build-with-ai.md): How to give AI tools the context they need to build Video.js players alongside you
-- [v10 Roadmap](https://videojs.org/docs/framework/react/concepts/v10-roadmap.md): Timeline and milestones for Video.js v10 rebuild and the future of v8
-- [Browser Support](https://videojs.org/docs/framework/react/concepts/browser-support.md): Which browsers Video.js 10 supports and how it handles newer platform features
+> The `video.js` package on npm contains no player; install `video.js@8` to stay on Video.js 8. Video.js 10 ships as `@videojs/react`; to move existing Video.js 8 code, read https://videojs.org/docs/framework/react/guides/migrate-from-video-js-8.md
 
-## Concepts
+> Vidstack Player is in security-only maintenance. To move existing `@vidstack/react` code, read https://videojs.org/docs/framework/react/guides/migrate-from-vidstack.md
+
+> Video-React is in security-only maintenance. To move existing `video-react` code, read https://videojs.org/docs/framework/react/guides/migrate-from-video-react.md
+
+> Print version-matched installation options without changing files: `npx @videojs/cli agents init`, then pass `--framework react` with the other choices. Installation guide index: https://videojs.org/docs/guides/installation.md
+
+## Guides
+
+Installation, migration, concepts, playback guides, customization, and tooling for Video.js.
+
+Section index: [guides/llms.txt](https://videojs.org/docs/framework/react/guides/llms.txt). This section in one file (about 140k tokens): https://videojs.org/docs/framework/react/guides/llms-full.txt
+
+### Getting Started
+
+Install Video.js, customize a skin, understand its main pieces, check browser and AI tool support, and contribute.
+
+- [React Installation Guide](https://videojs.org/docs/guides/installation/react.md): Install Video.js in React and build an accessible, customizable video player with composable controls
+- [Shadcn Installation Guide](https://videojs.org/docs/guides/installation/shadcn.md): Add editable React or HTML skin source with the Shadcn registry
+- [Build your own UI component](https://videojs.org/docs/framework/react/guides/build-your-own-component.md): Create custom player controls that read state, dispatch actions, and stay accessible.
+- [Architecture](https://videojs.org/docs/framework/react/guides/architecture.md): How Video.js players are structured — state, UI, media, and extensions
+- [Customize skins](https://videojs.org/docs/framework/react/guides/customize-skins.md): Style a packaged Video.js skin or add its source to change controls, layout, styles, and interactions
+- [Build your own skin](https://videojs.org/docs/framework/react/guides/build-your-own-skin.md): Create a skin project, preview it locally, and compose your own player interface from Video.js UI components
+- [Why Video.js?](https://videojs.org/docs/framework/react/guides/why-videojs.md): The open-source video player for React and HTML. Lightweight, accessible components built for performance and streaming.
+- [Browser support](https://videojs.org/docs/framework/react/guides/browser-support.md): Browsers and rendering environments supported by Video.js 10, and how the packaged skins reach them
+- [Build with AI](https://videojs.org/docs/framework/react/guides/build-with-ai.md): Install the Video.js skill and give AI coding agents version-matched docs for building and migrating players
+- [v10 Roadmap](https://videojs.org/docs/framework/react/guides/v10-roadmap.md): Where Video.js v10 stands, what comes after 10.0, and the support plan for Video.js 8
+- [Contribute to Video.js](https://github.com/videojs/video.js/blob/main/CONTRIBUTING.md)
+
+### Environment
+
+TypeScript, bundlers, and Content Security Policy.
+
+- [TypeScript](https://videojs.org/docs/framework/react/guides/typescript.md): TypeScript version and module resolution requirements for Video.js packages
+- [Bundlers](https://videojs.org/docs/framework/react/guides/bundlers.md): Bundler requirements for Video.js package exports, CSS, and wrapper libraries
+- [Content Security Policy](https://videojs.org/docs/framework/react/guides/content-security-policy.md): Allow the media, images, workers, and styles a Video.js player needs when your page enforces a Content Security Policy
+
+### Concepts
 
 Understanding-oriented pages that explain how and why things work. Read these to build a mental model of the library.
 
-- [Features](https://videojs.org/docs/framework/react/concepts/features.md): The state and actions each feature adds to the player
-- [Skins](https://videojs.org/docs/framework/react/concepts/skins.md): Packaged player designs that include both UI components and their styles.
-- [Presets](https://videojs.org/docs/framework/react/concepts/presets.md): Pre-packaged player configurations that bundle state management, skins, and media elements for specific use cases.
-- [UI components](https://videojs.org/docs/framework/react/concepts/ui-components.md): How Video.js UI components work — one element per component, data attributes for state, and compound composition.
-- [Accessibility](https://videojs.org/docs/framework/react/concepts/accessibility.md): How Video.js approaches accessibility, and what you should consider if you're deeply customizing your player
-- [Google Cast](https://videojs.org/docs/framework/react/concepts/cast.md): Cast playback to Chromecast devices with built-in Google Cast support, and configure the receiver and load request
+- [Features](https://videojs.org/docs/framework/react/guides/features.md): The state and actions each feature adds to the player
+- [Skins](https://videojs.org/docs/framework/react/guides/skins.md): Packaged player designs that include both UI components and their styles.
+- [Presets](https://videojs.org/docs/framework/react/guides/presets.md): Pre-packaged player configurations that bundle state management, skins, and media components for specific use cases.
+- [UI components](https://videojs.org/docs/framework/react/guides/ui-components.md): How Video.js UI components use focused elements, data attributes for state, and compound composition.
+- [Accessibility](https://videojs.org/docs/framework/react/guides/accessibility.md): How Video.js approaches accessibility, and what you should consider if you're deeply customizing your player
+- [Media sources](https://videojs.org/docs/framework/react/guides/media-sources.md): Set what a media component plays and how its engine plays it with the structured source property
 
-## How to
+### Playback
 
-Task-oriented guides with step-by-step instructions to achieve a specific outcome by applying one or more concepts. Each guide may assume you already understand the relevant concepts.
+Guides for one player capability each: the recommended setup, how it works, browser constraints, variations, and troubleshooting.
 
-- [Customize skins](https://videojs.org/docs/framework/react/how-to/customize-skins.md): Learn how to customize Video.js v10 skins by copying and modifying them
-- [Build your own UI component](https://videojs.org/docs/framework/react/how-to/build-your-own-component.md): Create custom player controls that read state, dispatch actions, and stay accessible.
+- [Autoplay](https://videojs.org/docs/framework/react/guides/autoplay.md): Start playback automatically and handle browser autoplay restrictions.
+- [Automatically show and hide controls](https://videojs.org/docs/framework/react/guides/controls.md): Show controls while the user is active, hide them during playback, and toggle them by touch.
+- [Add a poster and loading placeholder](https://videojs.org/docs/framework/react/guides/poster.md): Set the image shown before playback, then add a lightweight placeholder while it loads
+- [Show captions and subtitles](https://videojs.org/docs/framework/react/guides/captions.md): Show captions and subtitles, and let users turn them on and pick a language.
+- [Sync content with timed metadata](https://videojs.org/docs/framework/react/guides/timed-metadata.md): Show quizzes, product cards, ad markers, chapters, and transcripts in time with playback, from cues in the media or cues your app adds.
+- [Add keyboard shortcuts and gestures](https://videojs.org/docs/framework/react/guides/keyboard-shortcuts.md): Add keyboard shortcuts, tap and double-tap gestures, and on-screen feedback for input actions.
+- [Play live streams](https://videojs.org/docs/framework/react/guides/live-streams.md): Play live streams with live-edge tracking, DVR windows, and stream-type detection.
+- [Add a quality selector](https://videojs.org/docs/framework/react/guides/quality.md): Read available renditions, let the engine adapt automatically, and offer manual quality selection.
+- [Go fullscreen and lock orientation](https://videojs.org/docs/framework/react/guides/fullscreen.md): Present the player fullscreen with custom controls intact, and lock screen orientation on mobile.
+- [Use picture-in-picture](https://videojs.org/docs/framework/react/guides/picture-in-picture.md): Pop the video into a floating window, with availability detection and state that tracks every entry path.
+- [Show timeline thumbnail previews](https://videojs.org/docs/framework/react/guides/thumbnails.md): Preview frames along the timeline while the user scrubs, powered by a storyboard track.
+- [Cast to AirPlay and Chromecast](https://videojs.org/docs/framework/react/guides/casting.md): Send playback to AirPlay and Google Cast devices, with availability detection and connection state.
+- [Handle playback errors](https://videojs.org/docs/framework/react/guides/playback-errors.md): Display playback failures, report them, and choose a useful recovery action.
+- [Remember user preferences](https://videojs.org/docs/framework/react/guides/user-preferences.md): Save volume and caption preferences, restore them after loading, and adapt the pattern for quality selection.
+- [Add a background video](https://videojs.org/docs/framework/react/guides/background-video.md): Add an accessible background video from an MP4, WebM, HLS, or Mux source
+- [Internationalize the player](https://videojs.org/docs/framework/react/guides/internationalization.md): Translate player labels and announcements: shipped locale packs, custom translations, runtime switching, and server rendering.
+- [Track video telemetry with Google Analytics 4](https://videojs.org/docs/framework/react/guides/google-analytics.md): Track video engagement, progress milestones, and playback interactions by adding the Google Analytics extension to a player
+- [Monitor playback with Mux Data](https://videojs.org/docs/framework/react/guides/mux-data.md): Measure startup time, rebuffering, failures, and watch time by adding the Mux Data extension to a player
+
+### Migrate
+
+Guides for moving an existing player integration to Video.js v10, one per player you might be coming from.
+
+- [Migrate to Video.js v10](https://videojs.org/docs/framework/react/guides/migrate.md): Understand how Video.js v10 differs from the players it brings together, and choose the migration guide for the player you use today.
+- [Migrate from Video.js 8](https://videojs.org/docs/framework/react/guides/migrate-from-video-js-8.md): Move a Video.js 8 integration to v10, mapping the options object, techs, plugins, and player API onto composed components
+- [Migrate from Mux Player](https://videojs.org/docs/framework/react/guides/migrate-from-mux-player.md): Move a Mux Player embed to Video.js v10 using a player, media component, skin, and analytics extension
+- [Migrate from Plyr](https://videojs.org/docs/framework/react/guides/migrate-from-plyr.md): Move an existing Plyr integration to Video.js v10, mapping Plyr options and its instance API onto components and player state
+- [Migrate from Media Chrome](https://videojs.org/docs/framework/react/guides/migrate-from-media-chrome.md): Move a Media Chrome player to Video.js v10, mapping its controller, controls, styles, and imperative calls
+- [Migrate from Vidstack](https://videojs.org/docs/framework/react/guides/migrate-from-vidstack.md): Move a Vidstack Player integration to Video.js 10, mapping the player, providers, layouts, and media store onto composed components
+- [Migrate from Video-React](https://videojs.org/docs/framework/react/guides/migrate-from-video-react.md): Move a Video-React integration to Video.js 10, mapping the Player component, control bar children, player ref, and Redux state onto composed components and hooks
 
 ## Components
 
-API Reference for UI components for building media player interfaces.
+API reference for skins, media components, extensions, and interface components.
 
-- [Player.Provider](https://videojs.org/docs/framework/react/reference/player-provider.md): The state boundary — creates a store and broadcasts it to all descendants.
-- [Player.Container](https://videojs.org/docs/framework/react/reference/player-container.md): The player's interaction surface — handles layout, fullscreen, media attachment, and user activity detection.
-- [AirPlayButton](https://videojs.org/docs/framework/react/reference/airplay-button.md): Accessible AirPlay toggle button that opens the WebKit playback target picker and reflects session state
-- [AudioTrackRadioGroup](https://videojs.org/docs/framework/react/reference/audio-track-radio-group.md): A menu radio group for selecting an audio track
-- [BufferingIndicator](https://videojs.org/docs/framework/react/reference/buffering-indicator.md): Loading indicator that displays when the video player is buffering or waiting for data
-- [CaptionsButton](https://videojs.org/docs/framework/react/reference/captions-button.md): Accessible captions toggle button with availability detection and state reflection
-- [CastButton](https://videojs.org/docs/framework/react/reference/cast-button.md): Accessible Cast toggle button with state reflection and keyboard support
-- [Controls](https://videojs.org/docs/framework/react/reference/controls.md): Container component for composing and auto-hiding video player controls on user interaction
-- [FullscreenButton](https://videojs.org/docs/framework/react/reference/fullscreen-button.md): Accessible fullscreen toggle button with keyboard support and state reflection
-- [Menu](https://videojs.org/docs/framework/react/reference/menu.md): A composable menu component for settings, option selection, and actions
-- [MuteButton](https://videojs.org/docs/framework/react/reference/mute-button.md): Accessible mute/unmute button with keyboard support and volume state reflection
-- [PiPButton](https://videojs.org/docs/framework/react/reference/pip-button.md): Accessible picture-in-picture toggle button with keyboard support and state reflection
-- [PlayButton](https://videojs.org/docs/framework/react/reference/play-button.md): Accessible play/pause button with keyboard support and customizable rendering
-- [PlaybackRateButton](https://videojs.org/docs/framework/react/reference/playback-rate-button.md): A button that cycles through playback speed rates
-- [Popover](https://videojs.org/docs/framework/react/reference/popover.md): A popover component for displaying contextual content anchored to a trigger
-- [Poster](https://videojs.org/docs/framework/react/reference/poster.md): Poster image component that displays a thumbnail until video playback starts
-- [QualityRadioGroup](https://videojs.org/docs/framework/react/reference/quality-radio-group.md): A menu radio group for selecting video quality
-- [SeekButton](https://videojs.org/docs/framework/react/reference/seek-button.md): Accessible seek button for skipping forward or backward by a configurable number of seconds
-- [Slider](https://videojs.org/docs/framework/react/reference/slider.md): A composable slider component with track, fill, thumb, preview, and value parts
-- [Thumbnail](https://videojs.org/docs/framework/react/reference/thumbnail.md): Time-based thumbnail preview component for timeline scrubbing and hover previews
-- [Time](https://videojs.org/docs/framework/react/reference/time.md): Time display components for showing current time, duration, and remaining time in a video player
-- [TimeSlider](https://videojs.org/docs/framework/react/reference/time-slider.md): A slider component for seeking through media playback time
-- [Tooltip](https://videojs.org/docs/framework/react/reference/tooltip.md): A tooltip component for displaying contextual labels on hover and focus
-- [VolumeSlider](https://videojs.org/docs/framework/react/reference/volume-slider.md): A slider component for controlling media playback volume
+Section index: [reference/components/llms.txt](https://videojs.org/docs/framework/react/reference/components/llms.txt). This section in one file (about 154k tokens): https://videojs.org/docs/framework/react/reference/components/llms-full.txt
 
-## Media Elements
+### Layout
 
-API Reference for media elements that handle streaming protocols and media playback.
+API reference for the components that establish a player and lay out its interface.
 
-- [BackgroundVideo](https://videojs.org/docs/framework/react/reference/background-video.md): Decorative background video element with automatic muting and looping
-- [DashVideo](https://videojs.org/docs/framework/react/reference/dash-video.md): DASH video element powered by dash.js for adaptive bitrate streaming
-- [HlsJsVideo](https://videojs.org/docs/framework/react/reference/hlsjs-video.md): HLS video element powered by hls.js for adaptive bitrate streaming
-- [MuxAudio](https://videojs.org/docs/framework/react/reference/mux-audio.md): Audio element for Mux-hosted HLS streams
-- [MuxVideo](https://videojs.org/docs/framework/react/reference/mux-video.md): Video element for Mux-hosted HLS streams
-- [NativeHlsVideo](https://videojs.org/docs/framework/react/reference/native-hls-video.md): HLS video element using the browser's built-in HLS support
-- [SimpleHlsAudioOnly](https://videojs.org/docs/framework/react/reference/simple-hls-audio-only.md): Audio-only HLS element that plays the audio rendition of an HLS stream
-- [SimpleHlsVideo](https://videojs.org/docs/framework/react/reference/simple-hls-video.md): Lightweight HLS video element with minimal bundle size
+- [Player](https://videojs.org/docs/framework/react/reference/components/player.md): The state boundary — creates a store and broadcasts it to all descendants.
+- [Container](https://videojs.org/docs/framework/react/reference/components/player-container.md): The player's visual and interaction surface for layout, fullscreen, focus, and user activity.
+- [Controls](https://videojs.org/docs/framework/react/reference/components/controls.md): Container component for composing and auto-hiding video player controls on user interaction
 
-## Hooks & Utilities
+### Skins
 
-API Reference for React hooks and utilities for player integration.
+API reference for the packaged skins each preset ships.
 
-- [createPlayer](https://videojs.org/docs/framework/react/reference/create-player.md): Factory function that creates a player instance with typed store, Provider component, Container, and hooks
-- [Player.usePlayer](https://videojs.org/docs/framework/react/reference/use-player.md): Hook to access the player store from within a Player.Provider
-- [Player.useMedia](https://videojs.org/docs/framework/react/reference/use-media.md): Hook to access the media object from within a Player.Provider
-- [useStore](https://videojs.org/docs/framework/react/reference/use-store.md): Hook to access store state and actions with optional selector-based subscriptions
-### Advanced
+- [VideoSkin](https://videojs.org/docs/framework/react/reference/components/video-skin.md): The video preset's default skin with the modern, frosted look
+- [NeutralVideoSkin](https://videojs.org/docs/framework/react/reference/components/video-neutral-skin.md): The video preset's visually lighter skin, closer to a classic control bar
+- [CompatVideoSkin](https://videojs.org/docs/framework/react/reference/components/video-compat-skin.md): The video preset's plain, unbranded skin, a polished step above native controls
+- [ScaffoldVideoSkin](https://videojs.org/docs/framework/react/reference/components/video-scaffold-skin.md): A video skin with minimal styling for custom skins
+- [AudioSkin](https://videojs.org/docs/framework/react/reference/components/audio-skin.md): The audio preset's default skin with the modern, frosted look
+- [NeutralAudioSkin](https://videojs.org/docs/framework/react/reference/components/audio-neutral-skin.md): The audio preset's visually lighter skin, closer to a classic control bar
+- [CompatAudioSkin](https://videojs.org/docs/framework/react/reference/components/audio-compat-skin.md): The audio preset's plain, unbranded skin, a polished step above native controls
+- [ScaffoldAudioSkin](https://videojs.org/docs/framework/react/reference/components/audio-scaffold-skin.md): An audio skin with minimal styling for custom skins
+- [LiveVideoSkin](https://videojs.org/docs/framework/react/reference/components/live-video-skin.md): The live video preset's default skin, which swaps time controls for a Live button
+- [NeutralLiveVideoSkin](https://videojs.org/docs/framework/react/reference/components/live-video-neutral-skin.md): The live video preset's visually lighter skin, closer to a classic control bar
+- [CompatLiveVideoSkin](https://videojs.org/docs/framework/react/reference/components/live-video-compat-skin.md): The live video preset's plain, unbranded skin, a polished step above native controls
+- [ScaffoldLiveVideoSkin](https://videojs.org/docs/framework/react/reference/components/live-video-scaffold-skin.md): A live video skin with minimal styling for custom skins
+- [LiveAudioSkin](https://videojs.org/docs/framework/react/reference/components/live-audio-skin.md): The live audio preset's default skin, which swaps time controls for a Live button
+- [NeutralLiveAudioSkin](https://videojs.org/docs/framework/react/reference/components/live-audio-neutral-skin.md): The live audio preset's visually lighter skin, closer to a classic control bar
+- [CompatLiveAudioSkin](https://videojs.org/docs/framework/react/reference/components/live-audio-compat-skin.md): The live audio preset's plain, unbranded skin, a polished step above native controls
+- [ScaffoldLiveAudioSkin](https://videojs.org/docs/framework/react/reference/components/live-audio-scaffold-skin.md): A live audio skin with minimal styling for custom skins
+- [BackgroundVideoSkin](https://videojs.org/docs/framework/react/reference/components/background-video-skin.md): The background preset's chrome-less skin for ambient video
 
-- [renderElement](https://videojs.org/docs/framework/react/reference/render-element.md): Utility for rendering UI component elements with state-driven props and render prop support
-- [useButton](https://videojs.org/docs/framework/react/reference/use-button.md): Hook for creating accessible button components with keyboard and pointer interaction
-- [useContainerAttach](https://videojs.org/docs/framework/react/reference/use-container-attach.md): Hook to register a custom container element with the player context
-- [useMediaAttach](https://videojs.org/docs/framework/react/reference/use-media-attach.md): Hook to register a custom media element with the player context
-- [usePlayerContext](https://videojs.org/docs/framework/react/reference/use-player-context.md): Hook to access the full player context including store, media element, and media setter
-- [useSelector](https://videojs.org/docs/framework/react/reference/use-selector.md): Low-level hook for subscribing to derived state with customizable equality checks
-- [useSnapshot](https://videojs.org/docs/framework/react/reference/use-snapshot.md): Hook to subscribe to a State container's current value
+### Media
 
-## Features
+API reference for media components that handle streaming protocols and playback.
 
-API reference for feature modules that provide player capabilities and state.
+- [Audio](https://videojs.org/docs/framework/react/reference/components/audio.md): Native audio playback that can provide media to a Video.js player
+- [BackgroundVideo](https://videojs.org/docs/framework/react/reference/components/background-video.md): Decorative background video element with automatic muting and looping
+- [CloudflareVideo](https://videojs.org/docs/framework/react/reference/components/cloudflare-video.md): Video component that plays Cloudflare Stream videos through the Stream player
+- [DailymotionVideo](https://videojs.org/docs/framework/react/reference/components/dailymotion-video.md): Video component that plays Dailymotion videos through a Dailymotion player configuration
+- [DashVideo](https://videojs.org/docs/framework/react/reference/components/dash-video.md): DASH video element powered by dash.js for adaptive bitrate streaming
+- [HlsAudio](https://videojs.org/docs/framework/react/reference/components/hls-audio.md): Audio-only HLS element that plays the audio rendition of an HLS stream
+- [HlsBackgroundVideo](https://videojs.org/docs/framework/react/reference/components/hls-background-video.md): HLS background video without controls, audio, captions, or adaptive quality
+- [HlsVideo](https://videojs.org/docs/framework/react/reference/components/hls-video.md): Lightweight HLS video element with minimal bundle size
+- [HlsJsVideo](https://videojs.org/docs/framework/react/reference/components/hlsjs-video.md): HLS video element powered by hls.js for adaptive bitrate streaming
+- [HyperFramesVideo](https://videojs.org/docs/framework/react/reference/components/hyperframes-video.md): Video component that plays HyperFrames compositions, HTML clips animated by a seekable timeline
+- [LazyAudio](https://videojs.org/docs/framework/react/reference/components/lazy-audio.md): Audio media that picks the media component for its source and loads only that component's code
+- [LazyVideo](https://videojs.org/docs/framework/react/reference/components/lazy-video.md): Video media that picks the media component for its source and loads only that component's code
+- [MixcloudAudio](https://videojs.org/docs/framework/react/reference/components/mixcloud-audio.md): Audio component that plays Mixcloud shows through the Mixcloud Widget
+- [MuxAudio](https://videojs.org/docs/framework/react/reference/components/mux-audio.md): Audio element for Mux-hosted HLS streams
+- [MuxBackgroundVideo](https://videojs.org/docs/framework/react/reference/components/mux-background-video.md): Mux-specific name for the HLS background video component
+- [MuxVideo](https://videojs.org/docs/framework/react/reference/components/mux-video.md): Video element for Mux-hosted HLS streams
+- [NativeHlsVideo](https://videojs.org/docs/framework/react/reference/components/native-hls-video.md): HLS video element using the browser's built-in HLS support
+- [PlayerJsVideo](https://videojs.org/docs/framework/react/reference/components/playerjs-video.md): Video component that plays any embed implementing the player.js protocol, such as Mux Player, Gumlet, FrameRate, Livid, Bunny Stream, and Streamable
+- [ShakaVideo](https://videojs.org/docs/framework/react/reference/components/shaka-video.md): Video element powered by Shaka Player for DASH, HLS, and progressive playback with DRM
+- [SoundCloudAudio](https://videojs.org/docs/framework/react/reference/components/soundcloud-audio.md): Audio component that plays SoundCloud tracks and sets through the SoundCloud Widget
+- [SpotifyAudio](https://videojs.org/docs/framework/react/reference/components/spotify-audio.md): Audio component that plays Spotify tracks, episodes, playlists, and shows through the Spotify embed
+- [TikTokVideo](https://videojs.org/docs/framework/react/reference/components/tiktok-video.md): Video component that plays TikTok videos through the TikTok embed player
+- [TwitchVideo](https://videojs.org/docs/framework/react/reference/components/twitch-video.md): Video component that plays Twitch videos and live channels through the Twitch embed player
+- [Video](https://videojs.org/docs/framework/react/reference/components/video.md): Native video playback that can provide media to a Video.js player
+- [VimeoVideo](https://videojs.org/docs/framework/react/reference/components/vimeo-video.md): Video component that plays Vimeo videos and live events through the Vimeo player
+- [WistiaVideo](https://videojs.org/docs/framework/react/reference/components/wistia-video.md): Video component that plays Wistia-hosted videos through Wistia's web component
+- [YouTubeVideo](https://videojs.org/docs/framework/react/reference/components/youtube-video.md): Video component that plays YouTube videos and playlists through the YouTube IFrame player
 
-- [createSelector](https://videojs.org/docs/framework/react/reference/create-selector.md): Create a type-safe selector for a store slice's state
-- [Buffer](https://videojs.org/docs/framework/react/reference/feature-buffer.md): Buffered and seekable time range state for the player store
-- [Controls](https://videojs.org/docs/framework/react/reference/feature-controls.md): User activity and controls visibility state for the player store
-- [Error](https://videojs.org/docs/framework/react/reference/feature-error.md): Media error state and actions for the player store
-- [Fullscreen](https://videojs.org/docs/framework/react/reference/feature-fullscreen.md): Fullscreen state and actions for the player store
-- [Live](https://videojs.org/docs/framework/react/reference/feature-live.md): Live edge state for the player store
-- [Orientation lock](https://videojs.org/docs/framework/react/reference/feature-orientation-lock.md): Screen orientation locking while fullscreen is active
-- [Picture-in-picture](https://videojs.org/docs/framework/react/reference/feature-pip.md): Picture-in-picture state and actions for the player store
-- [Playback](https://videojs.org/docs/framework/react/reference/feature-playback.md): Play/pause state and actions for the player store
-- [Playback rate](https://videojs.org/docs/framework/react/reference/feature-playback-rate.md): Playback speed state and actions for the player store
-- [Quality](https://videojs.org/docs/framework/react/reference/feature-quality.md): Video rendition state and actions for the player store
-- [Audio track](https://videojs.org/docs/framework/react/reference/feature-audio-track.md): Audio track state and actions for the player store
-- [Remote Playback](https://videojs.org/docs/framework/react/reference/feature-remote-playback.md): Remote playback state and actions for the player store
-- [Source](https://videojs.org/docs/framework/react/reference/feature-source.md): Media source state and actions for the player store
-- [Stream type](https://videojs.org/docs/framework/react/reference/feature-stream-type.md): Stream delivery type (live / on-demand) state for the player store
-- [Text tracks](https://videojs.org/docs/framework/react/reference/feature-text-tracks.md): Subtitles, captions, and chapter track state for the player store
-- [Time](https://videojs.org/docs/framework/react/reference/feature-time.md): Playback position and duration state for the player store
-- [Volume](https://videojs.org/docs/framework/react/reference/feature-volume.md): Volume level and mute state for the player store
+### Extensions
 
+API reference for extensions that connect external services to the player.
+
+- [GoogleAnalytics](https://videojs.org/docs/framework/react/reference/components/google-analytics.md): Options for the Google Analytics 4 extension that tracks video engagement and playback events
+- [GoogleCast](https://videojs.org/docs/framework/react/reference/components/google-cast.md): Options for the Google Cast extension that configures the receiver and load request
+- [MuxData](https://videojs.org/docs/framework/react/reference/components/mux-data.md): Options for the Mux Data extension that monitors playback quality
+
+### Buttons
+
+API reference for the button components that trigger playback actions.
+
+- [PlayButton](https://videojs.org/docs/framework/react/reference/components/play-button.md): Accessible play/pause button with keyboard support and customizable rendering
+- [MuteButton](https://videojs.org/docs/framework/react/reference/components/mute-button.md): Accessible mute/unmute button with keyboard support and volume state reflection
+- [SeekButton](https://videojs.org/docs/framework/react/reference/components/seek-button.md): Accessible seek button for skipping forward or backward by a configurable number of seconds
+- [FullscreenButton](https://videojs.org/docs/framework/react/reference/components/fullscreen-button.md): Accessible fullscreen toggle button with keyboard support and state reflection
+- [PiPButton](https://videojs.org/docs/framework/react/reference/components/pip-button.md): Accessible picture-in-picture toggle button with keyboard support and state reflection
+- [CaptionsButton](https://videojs.org/docs/framework/react/reference/components/captions-button.md): Accessible captions toggle button with availability detection and state reflection
+- [PlaybackRateButton](https://videojs.org/docs/framework/react/reference/components/playback-rate-button.md): A button that cycles through playback speed rates
+- [LoopButton](https://videojs.org/docs/framework/react/reference/components/loop-button.md): Accessible button that turns looping on and off, with keyboard support and state reflection
+- [ShowControlsButton](https://videojs.org/docs/framework/react/reference/components/show-controls-button.md): Accessible button that turns the player controls on and off, like a native player's Show controls item
+- [LiveButton](https://videojs.org/docs/framework/react/reference/components/live-button.md): Accessible live indicator button that seeks to the live edge when pressed
+- [AirPlayButton](https://videojs.org/docs/framework/react/reference/components/airplay-button.md): Accessible AirPlay toggle button that opens the WebKit playback target picker and reflects session state
+- [CastButton](https://videojs.org/docs/framework/react/reference/components/cast-button.md): Accessible Cast toggle button with state reflection and keyboard support
+
+### Sliders
+
+API reference for the slider components that scrub time and adjust volume.
+
+- [Slider](https://videojs.org/docs/framework/react/reference/components/slider.md): A composable slider component with track, fill, thumb, preview, and value parts
+- [TimeSlider](https://videojs.org/docs/framework/react/reference/components/time-slider.md): A slider component for seeking through media playback time
+- [TimeSlider.Markers](https://videojs.org/docs/framework/react/reference/components/time-slider-markers.md): Draws a marker on the time slider for each cue on the text tracks a filter matches, such as ad breaks
+- [VolumeSlider](https://videojs.org/docs/framework/react/reference/components/volume-slider.md): A slider component for controlling media playback volume
+
+### Menus
+
+API reference for menus, the context menu, popovers, and the radio groups that pick tracks, quality, and speed.
+
+- [Menu](https://videojs.org/docs/framework/react/reference/components/menu.md): A composable menu component for settings, option selection, and actions
+- [ContextMenu](https://videojs.org/docs/framework/react/reference/components/context-menu.md): A menu that replaces the browser's context menu over the player and opens at the pointer
+- [Popover](https://videojs.org/docs/framework/react/reference/components/popover.md): A popover component for displaying contextual content anchored to a trigger
+- [VolumePopover](https://videojs.org/docs/framework/react/reference/components/volume-popover.md): A volume-aware popover that keeps mute available when volume level controls are unavailable
+- [AudioTrackRadioGroup](https://videojs.org/docs/framework/react/reference/components/audio-track-radio-group.md): A menu radio group for selecting an audio track
+- [CaptionsRadioGroup](https://videojs.org/docs/framework/react/reference/components/captions-radio-group.md): A menu radio group for selecting caption and subtitle tracks
+- [PlaybackRateRadioGroup](https://videojs.org/docs/framework/react/reference/components/playback-rate-radio-group.md): A menu radio group for selecting playback speed
+- [QualityRadioGroup](https://videojs.org/docs/framework/react/reference/components/quality-radio-group.md): A menu radio group for selecting video quality
+
+### Display
+
+API reference for components that display player state, media metadata, and previews.
+
+- [Time](https://videojs.org/docs/framework/react/reference/components/time.md): Time display components for showing current time, duration, and remaining time in a video player
+- [Title](https://videojs.org/docs/framework/react/reference/components/title.md): Displays the resolved content title for the current media
+- [Poster](https://videojs.org/docs/framework/react/reference/components/poster.md): Poster image component that displays a thumbnail until video playback starts
+- [Thumbnail](https://videojs.org/docs/framework/react/reference/components/thumbnail.md): Time-based thumbnail preview component for timeline scrubbing and hover previews
+- [Tooltip](https://videojs.org/docs/framework/react/reference/components/tooltip.md): A tooltip component for displaying contextual labels on hover and focus
+- [BufferingIndicator](https://videojs.org/docs/framework/react/reference/components/buffering-indicator.md): Loading indicator that displays when the video player is buffering or waiting for data
+- [SeekIndicator](https://videojs.org/docs/framework/react/reference/components/seek-indicator.md): A temporary visual indicator for keyboard and gesture seeking
+- [StatusIndicator](https://videojs.org/docs/framework/react/reference/components/status-indicator.md): Display temporary visual feedback for keyboard and gesture actions
+- [VolumeIndicator](https://videojs.org/docs/framework/react/reference/components/volume-indicator.md): Display temporary visual feedback for keyboard and gesture volume actions
+- [VideoJsVersion](https://videojs.org/docs/framework/react/reference/components/videojs-version.md): Text of the Video.js version, such as 10.0.0, for an about item in a menu
+
+### Dialogs
+
+API reference for modal dialogs, alerts, and playback error surfaces.
+
+- [Dialog](https://videojs.org/docs/framework/react/reference/components/dialog.md): A modal dialog for application content, including players opened from a thumbnail
+- [AlertDialog](https://videojs.org/docs/framework/react/reference/components/alert-dialog.md): A modal alert dialog for urgent messages that require acknowledgement
+- [ErrorDialog](https://videojs.org/docs/framework/react/reference/components/error-dialog.md): An alert dialog that presents and dismisses playback errors
+
+### Behavior
+
+API reference for the non-visual components that add gestures, hotkeys, and announcements.
+
+- [Gesture](https://videojs.org/docs/framework/react/reference/components/gesture.md): Map tap and double-tap gestures to player actions
+- [Hotkey](https://videojs.org/docs/framework/react/reference/components/hotkey.md): Register a keyboard shortcut that invokes a player action
+- [StatusAnnouncer](https://videojs.org/docs/framework/react/reference/components/status-announcer.md): Announce player state changes through a persistent status live region
+
+### Icons
+
+API reference for the icon sets the skins use, available for your own controls.
+
+- [Icons](https://videojs.org/docs/framework/react/reference/components/icons.md): The SVG icon sets used by the packaged skins, as React components, SVG strings, and the media-icon element
+
+## API
+
+API reference for the player factory, presets, store, features, text tracks, menus, gestures, translation tools, and utilities.
+
+Section index: [reference/api/llms.txt](https://videojs.org/docs/framework/react/reference/api/llms.txt). This section in one file (about 69k tokens): https://videojs.org/docs/framework/react/reference/api/llms-full.txt
+
+### Player
+
+API reference for creating a player and reaching it and its container from your own code.
+
+- [createPlayer](https://videojs.org/docs/framework/react/reference/api/create-player.md): Factory function that creates a typed Player component and hooks
+- [usePlayer](https://videojs.org/docs/framework/react/reference/api/use-player.md): Hook to access the player store from within a Player
+- [useOptionalPlayer](https://videojs.org/docs/framework/react/reference/api/use-optional-player.md): Hook to access or select Player state when a Player is available
+- [useMedia](https://videojs.org/docs/framework/react/reference/api/use-media.md): Hook to access the media attached to the nearest Player
+- [useContainer](https://videojs.org/docs/framework/react/reference/api/use-container.md): Hook to access the media container from the nearest Player
+- [useOptionalContainer](https://videojs.org/docs/framework/react/reference/api/use-optional-container.md): Hook to access a Player container when one is available
+- [useContainerAttach](https://videojs.org/docs/framework/react/reference/api/use-container-attach.md): Hook to register a custom container element with the player context
+- [Media capability guards](https://videojs.org/docs/framework/react/reference/api/media-capabilities.md): Type guards that narrow a Media object to the capabilities it supports
+
+### Presets
+
+API reference for the presets: each bundles a player, feature bundle, skins, and media for one use case.
+
+- [Video preset](https://videojs.org/docs/framework/react/reference/api/preset-video.md): The general-purpose video preset — a player, feature bundle, skins, and media for on-demand video
+- [Audio preset](https://videojs.org/docs/framework/react/reference/api/preset-audio.md): The audio-only preset — a player, feature bundle, skins, and media for on-demand audio
+- [Live video preset](https://videojs.org/docs/framework/react/reference/api/preset-live-video.md): The live video preset — a player, feature bundle, skins, and media for live video streams
+- [Live audio preset](https://videojs.org/docs/framework/react/reference/api/preset-live-audio.md): The live audio preset — a player, feature bundle, skins, and media for live audio streams
+- [Background preset](https://videojs.org/docs/framework/react/reference/api/preset-background.md): The background video preset — a player, feature bundle, skin, and media for ambient video with no controls
+
+### Store
+
+API reference for reading and subscribing to player state: selectors, the store hooks, and snapshots.
+
+- [Player store](https://videojs.org/docs/framework/react/reference/api/player-store.md): Every state field and action on the player store, grouped by the feature that adds it
+- [createSelector](https://videojs.org/docs/framework/react/reference/api/create-selector.md): Create a type-safe selector for a store slice's state
+- [useStore](https://videojs.org/docs/framework/react/reference/api/use-store.md): Hook to access store state and actions with optional selector-based subscriptions
+- [useSelector](https://videojs.org/docs/framework/react/reference/api/use-selector.md): Low-level hook for subscribing to derived state with customizable equality checks
+- [useSnapshot](https://videojs.org/docs/framework/react/reference/api/use-snapshot.md): Hook to subscribe to a State container's current value
+
+### Features
+
+API reference for the feature modules passed to createPlayer, which provide player capabilities and state.
+
+- [Buffer](https://videojs.org/docs/framework/react/reference/api/feature-buffer.md): Buffered and seekable time range state for the player store
+- [Controls](https://videojs.org/docs/framework/react/reference/api/feature-controls.md): User activity and controls visibility state for the player store
+- [Error](https://videojs.org/docs/framework/react/reference/api/feature-error.md): Media error state and actions for the player store
+- [Fullscreen](https://videojs.org/docs/framework/react/reference/api/feature-fullscreen.md): Fullscreen state and actions for the player store
+- [Live](https://videojs.org/docs/framework/react/reference/api/feature-live.md): Live edge state for the player store
+- [Metadata](https://videojs.org/docs/framework/react/reference/api/feature-metadata.md): Resolved title and poster values for the player store
+- [Orientation lock](https://videojs.org/docs/framework/react/reference/api/feature-orientation-lock.md): Screen orientation locking while fullscreen is active
+- [Picture-in-picture](https://videojs.org/docs/framework/react/reference/api/feature-pip.md): Picture-in-picture state and actions for the player store
+- [Playback](https://videojs.org/docs/framework/react/reference/api/feature-playback.md): Play/pause state and actions for the player store
+- [Playback rate](https://videojs.org/docs/framework/react/reference/api/feature-playback-rate.md): Playback speed state and actions for the player store
+- [Quality](https://videojs.org/docs/framework/react/reference/api/feature-quality.md): Video rendition state and actions for the player store
+- [Audio track](https://videojs.org/docs/framework/react/reference/api/feature-audio-track.md): Audio track state and actions for the player store
+- [Remote Playback](https://videojs.org/docs/framework/react/reference/api/feature-remote-playback.md): Remote playback state and actions for the player store
+- [Source](https://videojs.org/docs/framework/react/reference/api/feature-source.md): Media source state and actions for the player store
+- [Stream type](https://videojs.org/docs/framework/react/reference/api/feature-stream-type.md): Stream delivery type (live / on-demand) state for the player store
+- [Text cues](https://videojs.org/docs/framework/react/reference/api/feature-text-cues.md): Cues and active cues from metadata, chapters, and app text tracks
+- [Text tracks](https://videojs.org/docs/framework/react/reference/api/feature-text-tracks.md): Subtitles, captions, and chapter track state for the player store
+- [Time](https://videojs.org/docs/framework/react/reference/api/feature-time.md): Playback position and duration state for the player store
+- [Volume](https://videojs.org/docs/framework/react/reference/api/feature-volume.md): Volume level and mute state for the player store
+
+### Text tracks
+
+API reference for adding text tracks to the player and reading their cues: track definitions, readers, and hooks.
+
+- [defineTextTrack](https://videojs.org/docs/framework/react/reference/api/define-text-track.md): Define a text track once, with the type of its cue values, to add and read it with
+- [useCreateTextTrack](https://videojs.org/docs/framework/react/reference/api/use-create-text-track.md): Hook that adds a text track to the player while the component is mounted
+- [useTextTracks](https://videojs.org/docs/framework/react/reference/api/use-text-tracks.md): Hook that returns the text tracks a filter or track definition matches, from the media or the app
+- [useTextCues](https://videojs.org/docs/framework/react/reference/api/use-text-cues.md): Hook that returns every cue on the text tracks a filter or track definition matches
+- [useActiveTextCues](https://videojs.org/docs/framework/react/reference/api/use-active-text-cues.md): Hook that returns the cues active now on the text tracks a filter or track definition matches
+- [getTextTracks](https://videojs.org/docs/framework/react/reference/api/get-text-tracks.md): The text tracks a filter or track definition matches, from the media or the app
+- [getTextCues](https://videojs.org/docs/framework/react/reference/api/get-text-cues.md): Every cue on the text tracks a filter or track definition matches
+- [getActiveTextCues](https://videojs.org/docs/framework/react/reference/api/get-active-text-cues.md): The cues active now on the text tracks a filter or track definition matches
+- [chaptersTrack](https://videojs.org/docs/framework/react/reference/api/chapters-track.md): A track definition for chapters, and converters that turn chapter JSON formats into cues
+- [hlsMetadataTrack](https://videojs.org/docs/framework/react/reference/api/hls-metadata-track.md): A track definition for the ID3 and EXT-X-DATERANGE metadata hls.js publishes
+- [muxStoryboard](https://videojs.org/docs/framework/react/reference/api/mux-storyboard.md): A converter that turns a Mux storyboard JSON file into thumbnail cues
+
+### Menu
+
+API reference for the option lists behind the track, quality, and speed menus.
+
+- [useAudioTrackOptions](https://videojs.org/docs/framework/react/reference/api/use-audio-track-options.md): Hook to build audio track menu options from the player audio track state
+- [useCaptionsOptions](https://videojs.org/docs/framework/react/reference/api/use-captions-options.md): Hook to build captions menu options from the player text track state
+- [usePlaybackRateOptions](https://videojs.org/docs/framework/react/reference/api/use-playback-rate-options.md): Hook to build playback rate menu options from the player playback rate state
+- [useQualityOptions](https://videojs.org/docs/framework/react/reference/api/use-quality-options.md): Hook to build video quality menu options from the player rendition state
+
+### Gestures
+
+API reference for tap and double-tap gestures and keyboard hotkeys.
+
+- [useTapGesture](https://videojs.org/docs/framework/react/reference/api/use-tap-gesture.md): Hook that registers a tap gesture for the current Player
+- [useDoubleTapGesture](https://videojs.org/docs/framework/react/reference/api/use-double-tap-gesture.md): Hook that registers a double-tap gesture for the current Player
+- [useHotkey](https://videojs.org/docs/framework/react/reference/api/use-hotkey.md): Hook that registers a keyboard shortcut for the current Player
+- [useHotkeyShortcut](https://videojs.org/docs/framework/react/reference/api/use-hotkey-shortcut.md): Hook that reads display and ARIA metadata for a registered Player hotkey
+
+### i18n
+
+API reference for translating the player: the provider, hooks, and the phrase registry.
+
+- [I18nProvider](https://videojs.org/docs/framework/react/reference/api/i18n-provider.md): React provider that resolves locale and supplies a typed translator to descendants
+- [createI18n](https://videojs.org/docs/framework/react/reference/api/create-i18n.md): Factory that creates framework i18n helpers with custom loading options
+- [useTranslator](https://videojs.org/docs/framework/react/reference/api/use-translator.md): React hook that returns the typed translator for the nearest I18nProvider
+- [useLocale](https://videojs.org/docs/framework/react/reference/api/use-locale.md): React hook that returns the active BCP 47 locale from the nearest I18nProvider
+- [Translation phrases](https://videojs.org/docs/framework/react/reference/api/translation-phrases.md): Semantic i18n keys, their English defaults, and the player UI that uses them
+- [registerI18n](https://videojs.org/docs/framework/react/reference/api/register-i18n.md): Register or merge translation strings for a BCP 47 locale tag in the global i18n registry
+- [getI18nTranslations](https://videojs.org/docs/framework/react/reference/api/get-i18n-translations.md): Read the merged translation map for a locale using BCP 47 parent-chain fallback
+- [hasRegisteredLocale](https://videojs.org/docs/framework/react/reference/api/has-registered-locale.md): Check whether an exact locale tag exists in the global i18n registry
+- [onI18nRegistryChange](https://videojs.org/docs/framework/react/reference/api/on-i18n-registry-change.md): Subscribe to global i18n registry mutations
+- [createTranslator](https://videojs.org/docs/framework/react/reference/api/create-translator.md): Build a typed translator from a resolved translation map
+- [translateText](https://videojs.org/docs/framework/react/reference/api/translate-text.md): Translate a text descriptor, or fall back to its English default
+- [resolveTranslation](https://videojs.org/docs/framework/react/reference/api/resolve-translation.md): Translate a key with the params its English default requires
+- [isText](https://videojs.org/docs/framework/react/reference/api/is-text.md): Check whether a value is a text descriptor
+- [loadLocale](https://videojs.org/docs/framework/react/reference/api/load-locale.md): Lazy-load the built-in translation pack for a locale
+- [getLocaleKey](https://videojs.org/docs/framework/react/reference/api/get-locale-key.md): Normalize a locale tag to the key the i18n registry stores it under
+- [findLocaleKeys](https://videojs.org/docs/framework/react/reference/api/find-locale-keys.md): List the locale tags a lookup falls back through, most specific first
+
+### Utils
+
+Lower-level building blocks: adapter and MIME type resolution, and refs, buttons, sliders, and rendering for custom components.
+
+- [resolveAdapterType](https://videojs.org/docs/framework/react/reference/api/resolve-adapter-type.md): Resolve which type of adapter plays a source URL, from its host, MIME type, or file extension
+- [resolveMimeType](https://videojs.org/docs/framework/react/reference/api/resolve-mime-type.md): Resolve a source's MIME type from its file extension
+- [useButton](https://videojs.org/docs/framework/react/reference/api/use-button.md): Hook for creating accessible button components with keyboard and pointer interaction
+- [useSlider](https://videojs.org/docs/framework/react/reference/api/use-slider.md): Hook for connecting slider input behavior to custom React elements
+- [useComposedRefs](https://videojs.org/docs/framework/react/reference/api/use-composed-refs.md): Hook that updates multiple React refs through one stable callback ref
+- [useLatestRef](https://videojs.org/docs/framework/react/reference/api/use-latest-ref.md): Hook that exposes the latest rendered value through a stable ref
+- [useDestroy](https://videojs.org/docs/framework/react/reference/api/use-destroy.md): Hook that destroys an imperative instance after a real React unmount
+- [mergeProps](https://videojs.org/docs/framework/react/reference/api/merge-props.md): Utility for combining React props with predictable handler, class, and style precedence
+- [renderElement](https://videojs.org/docs/framework/react/reference/api/render-element.md): Utility for rendering UI component elements with state-driven props and render prop support
+
+### Error codes
+
+Reference for codes thrown when Video.js 8 APIs are used with the Video.js 10 package.
+
+- [Error Codes](https://videojs.org/docs/framework/react/reference/api/error-codes.md): Error codes emitted by the video.js package and how to resolve them
+- [VJS8_LEGACY_INIT](https://videojs.org/docs/framework/react/reference/api/vjs8-legacy-init.md): Legacy Video.js 8 player initialization error
+- [VJS8_LEGACY_PLUGIN](https://videojs.org/docs/framework/react/reference/api/vjs8-legacy-plugin.md): Legacy Video.js 8 plugin registration error
+- [VJS8_LEGACY_COMPONENT](https://videojs.org/docs/framework/react/reference/api/vjs8-legacy-component.md): Legacy Video.js 8 component registration error
+- [VJS8_LEGACY_GET_PLAYER](https://videojs.org/docs/framework/react/reference/api/vjs8-legacy-get-player.md): Legacy Video.js 8 player lookup error
+- [VJS8_LEGACY_OPTIONS](https://videojs.org/docs/framework/react/reference/api/vjs8-legacy-options.md): Legacy Video.js 8 global options error
 
 ---
 

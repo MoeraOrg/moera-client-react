@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "videojs": {
+      "commit": "66afaeb4508f324b0b554700d52cb6a5a7a5b14c",
+      "computedHash": "dd552b3c24e76e5c2fe09d4f3621c34bdfc5625cff003fa3a801f95040068aa5",
+      "skillPath": "skills/videojs/SKILL.md",
+      "source": "videojs/skills",
+      "sourceType": "github"
+    },
+    "videojs-skin": {
+      "commit": "66afaeb4508f324b0b554700d52cb6a5a7a5b14c",
+      "computedHash": "b86520404f77db4f4adf479063c647963a5dce70d4f66db159af83a9728e4608",
+      "skillPath": "skills/videojs-skin/SKILL.md",
+      "source": "videojs/skills",
+      "sourceType": "github"
+    },
+    "videojs-ui": {
+      "commit": "66afaeb4508f324b0b554700d52cb6a5a7a5b14c",
+      "computedHash": "3c0340735e5e3b454d041b03079e90e8a0e744b6ee7442365abca239e7f48666",
+      "skillPath": "skills/videojs-ui/SKILL.md",
+      "source": "videojs/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
