@@ -13,9 +13,10 @@ export interface VideoPlayerProps extends Omit<
     ref?: React.Ref<HTMLVideoElement>;
 }
 
-export default function VideoJsPlayer({className, poster, ref, ...props}: VideoPlayerProps) {
+export default function VideoJsPlayer({className, ref, ...props}: VideoPlayerProps) {
+    // Keep poster on the native video. The skin hides its poster on play even if the first frame is still loading.
     return (
-        <Player poster={poster}>
+        <Player>
             <NeutralVideoSkin className={className}>
                 <Video
                     {...props}
