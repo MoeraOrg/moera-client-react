@@ -34,6 +34,12 @@ pl: odpowiedź na post
 ru: ответ на пост
 uk: відповідь на пост
 
+en: allow to recommend
+he: לאפשר להמליץ
+pl: zezwolić na polecanie
+ru: разрешить рекомендовать
+uk: дозволити рекомендувати
+
 en: attachment
 he: קובץ מצורף
 pl: załącznik

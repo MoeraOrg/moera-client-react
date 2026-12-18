@@ -1473,6 +1473,19 @@ export const NODE_API_SCHEMAS = {
             additionalProperties: false
         },
 
+        NodeStatusInRecommendations: {
+            type: "object",
+            properties: {
+                "excluded": {
+                    type: "boolean"
+                },
+            },
+            required: [
+                "excluded",
+            ],
+            additionalProperties: false
+        },
+
         ParentMediaInfo: {
             type: "object",
             properties: {

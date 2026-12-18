@@ -1681,6 +1681,17 @@ export async function getRecommendedNodesByActivity(
     });
 }
 
+export async function getNodeStatusInRecommendations(
+    caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string,
+    errorFilter: ErrorFilter = false, auth: true | string = true
+): Promise<API.NodeStatusInRecommendations> {
+
+    const location = ut`/recommendations/nodes/excluded/${remoteNodeName}`;
+    return callApi<API.NodeStatusInRecommendations>({
+        caller, nodeName, method: "GET", location, auth, schema: "NodeStatusInRecommendations", errorFilter
+    });
+}
+
 export async function excludeNodeFromRecommendations(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string,
     errorFilter: ErrorFilter = false, auth: true | string = true

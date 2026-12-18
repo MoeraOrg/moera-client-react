@@ -9,7 +9,7 @@ import { getHomeFriendsId, getHomeOwnerGender, getHomeOwnerName } from "state/ho
 import { getOwnerName, isPrincipalIn } from "state/node/selectors";
 import { sheriffListAdd, sheriffListDelete } from "state/nodecards/actions";
 import { getNodeCard } from "state/nodecards/selectors";
-import { feedSubscribe, feedUnsubscribe } from "state/feeds/actions";
+import { feedSubscribe, feedUnsubscribe, recommendationAllow, recommendationDont } from "state/feeds/actions";
 import { isFeedSheriff, isFeedSheriffMarked } from "state/feeds/selectors";
 import { friendshipUpdate } from "state/people/actions";
 import { openFriendGroupsDialog } from "state/friendgroupsdialog/actions";
@@ -48,6 +48,7 @@ export default function SubscribeButtonMenu({nodeName, feedName, addon, buttonOn
     const dispatch = useDispatcher();
 
     const fullName = card?.details.profile.fullName ?? null;
+    const gender = card?.details.profile.gender;
     const blogName = formatFullName(nodeName, fullName);
     const subscribing = card?.subscription.subscribing ?? false;
     const unsubscribing = card?.subscription.unsubscribing ?? false;
@@ -58,6 +59,7 @@ export default function SubscribeButtonMenu({nodeName, feedName, addon, buttonOn
     const updatingFriendship = card?.friendship.updating;
     const blockedList = card?.blocking.blocked;
     const blockedByList = card?.blocking.blockedBy;
+    const notRecommended = card?.recommendations.excluded ?? false;
 
     const {t} = useTranslation();
 
@@ -84,6 +86,20 @@ export default function SubscribeButtonMenu({nodeName, feedName, addon, buttonOn
     const onHideDialog = () => dispatch(openPeopleHideDialog(nodeName, feedName));
 
     const onBlockDialog = () => dispatch(openBlockDialog(nodeName, fullName, null, null, blockedList ?? []));
+
+    const onDontRecommend = () => {
+        dispatch(confirmBox({
+            message: t("dont-recommend-user", {name: formatFullName(nodeName, fullName)}),
+            yes: t("dont-recommend"),
+            no: t("cancel"),
+            onYes: deleteAll => nodeName ? recommendationDont(nodeName, deleteAll) : null,
+            variant: "danger",
+            dontShowAgain: t("delete-all-his-recommended", {gender: gender}),
+            dontShowAgainBox: true
+        }));
+    }
+
+    const onAllowRecommend = () => dispatch(recommendationAllow(nodeName));
 
     const onHideInGooglePlay = () =>
         dispatch(openSheriffOrderDialog({nodeName, fullName, feedName: "timeline"}));
@@ -224,6 +240,23 @@ export default function SubscribeButtonMenu({nodeName, feedName, addon, buttonOn
                 onClick: onBlockDialog,
                 opensDialog: true,
                 show: true
+            },
+            {
+                divider: true
+            },
+            {
+                title: t("dont-recommend"),
+                nodeName,
+                href: "/",
+                onClick: onDontRecommend,
+                show: !subscribed && !blocked && !notRecommended
+            },
+            {
+                title: t("allow-recommend"),
+                nodeName,
+                href: "/",
+                onClick: onAllowRecommend,
+                show: !subscribed && !blocked && notRecommended
             },
             {
                 divider: true

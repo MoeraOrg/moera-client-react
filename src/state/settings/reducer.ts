@@ -8,10 +8,12 @@ const emptySettings = {
     node: {
         loadingValues: false,
         loadedValues: false,
+        loadingValuesFailed: false,
         conflict: false,
         values: new Map(),
         loadingMeta: false,
         loadedMeta: false,
+        loadingMetaFailed: false,
         meta: new Map()
     },
     client: {
@@ -84,21 +86,19 @@ export default (state: SettingsState = initialState, action: ClientAction): Sett
             };
 
         case "SETTINGS_NODE_VALUES_LOAD":
-            return immutable.set(state, "node.loadingValues", true);
+            return immutable.assign(state, "node", {loadingValues: true, loadingValuesFailed: false});
 
         case "SETTINGS_NODE_VALUES_LOADED": {
             let values = new Map();
             action.payload.settings.forEach(({name, value}) => values.set(name, value));
             return immutable.wrap(state)
-                .set("node.loadingValues", false)
-                .set("node.loadedValues", true)
-                .set("node.values", values)
+                .assign("node", {loadingValues: false, loadedValues: true, loadingValuesFailed: false, values})
                 .update("formId", formId => formId + 1)
                 .value();
         }
 
         case "SETTINGS_NODE_VALUES_LOAD_FAILED":
-            return immutable.set(state, "node.loadingValues", false);
+            return immutable.assign(state, "node", {loadingValues: false, loadingValuesFailed: true});
 
         case "SETTINGS_NODE_CONFLICT":
             return immutable.set(state, "node.conflict", true);
@@ -107,21 +107,19 @@ export default (state: SettingsState = initialState, action: ClientAction): Sett
             return immutable.set(state, "node.conflict", false);
 
         case "SETTINGS_NODE_META_LOAD":
-            return immutable.set(state, "node.loadingMeta", true);
+            return immutable.assign(state, "node", {loadingMeta: true, loadingMetaFailed: false});
 
         case "SETTINGS_NODE_META_LOADED": {
             const metadata = new Map();
             action.payload.meta.forEach(meta => metadata.set(meta.name, meta));
             return immutable.wrap(state)
-                .set("node.loadingMeta", false)
-                .set("node.loadedMeta", true)
-                .set("node.meta", metadata)
+                .assign("node", {loadingMeta: false, loadedMeta: true, loadingMetaFailed: false, meta: metadata})
                 .update("formId", formId => formId + 1)
                 .value();
         }
 
         case "SETTINGS_NODE_META_LOAD_FAILED":
-            return immutable.set(state, "node.loadingMeta", false);
+            return immutable.assign(state, "node", {loadingMeta: false, loadingMetaFailed: true});
 
         case "SETTINGS_CLIENT_VALUES_LOAD":
             return immutable.set(state, "client.loadingValues", true);

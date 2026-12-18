@@ -608,6 +608,10 @@ export interface NodeNameInfo {
     operations?: NodeNameOperations | null;
 }
 
+export interface NodeStatusInRecommendations {
+    excluded: boolean;
+}
+
 export interface ParentMediaInfo {
     nodeName?: string | null;
     mediaId: string;

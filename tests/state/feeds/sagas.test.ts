@@ -1,12 +1,12 @@
 import { Node, NodeApiError, SubscriptionInfo } from "api";
 import { ClientAction } from "state/action";
 import { ActionContext } from "state/action-types";
-import { feedSubscribe, feedSubscribed, recommendationDont } from "state/feeds/actions";
+import { feedSubscribe, feedSubscribed, recommendationAllow, recommendationDont } from "state/feeds/actions";
 import { emptyFeed } from "state/feeds/empty";
 import sagas from "state/feeds/sagas";
 import triggers from "state/feeds/triggers";
 import { wakeUp } from "state/navigation/actions";
-import { nodeCardPeopleSet, nodeCardSubscriptionSet } from "state/nodecards/actions";
+import { nodeCardPeopleSet, nodeCardRecommendationsSet, nodeCardSubscriptionSet } from "state/nodecards/actions";
 import nodeCardsReducer from "state/nodecards/reducer";
 import {
     peopleGeneralLoaded, peopleSelectedSubscribe, peopleSelectToggle, subscribersLoaded, subscriptionsLoaded
@@ -23,7 +23,7 @@ import { REL_HOME } from "util/rel-node-name";
 jest.mock("api", () => ({
     Node: {
         getFeedStatus: jest.fn(), getFeedSlice: jest.fn(),
-        excludeNodeFromRecommendations: jest.fn(), deleteFeedStories: jest.fn(),
+        excludeNodeFromRecommendations: jest.fn(), allowNodeInRecommendations: jest.fn(), deleteFeedStories: jest.fn(),
         createSubscription: jest.fn(), searchSubscriptions: jest.fn(), getPeopleGeneral: jest.fn()
     },
     NodeApiError: jest.requireActual("api/error").NodeApiError,
@@ -137,33 +137,98 @@ describe("feed refresh after waking up", () => {
     });
 });
 
-describe("do not recommend a node", () => {
-    test.each([false, true])("handles existing recommendations with deleteAll=%s", async (deleteAll: boolean) => {
+describe("node recommendation settings", () => {
+    const context = {searchName: "search_0"} as ActionContext;
+
+    beforeEach(() => {
         state = {
-            home: {introduced: true},
+            node: {introduced: true},
+            home: {introduced: true, root: {location: "https://reader.example"}},
+            tokens: {"https://reader.example": {token: "token", permissions: []}},
+            nodeCards: {cards: {}},
             settings: {
                 node: {
+                    loadingMeta: false,
+                    loadingValues: false,
+                    loadedMeta: true,
+                    loadedValues: true,
+                    loadingMetaFailed: false,
+                    loadingValuesFailed: false,
                     meta: new Map([["recommendations.source", {type: "string"}]]),
                     values: new Map([["recommendations.source", "recommendations.example"]])
                 }
             }
         } as unknown as ClientState;
         selected.mockImplementation((selector?: (state: ClientState) => unknown) => selector ? selector(state) : state);
-        const action = Object.assign(recommendationDont("bob", deleteAll), {context: {} as ActionContext});
+        dispatched.mockImplementation((signal: ClientAction) => {
+            state.nodeCards = nodeCardsReducer(state.nodeCards, {...signal, context});
+        });
+    });
 
-        await sagas.find((entry: {action: string}) => entry.action === "RECOMMENDATION_DONT")!.saga(action);
+    test.each([false, true])("handles existing recommendations with deleteAll=%s", async (deleteAll: boolean) => {
+        const action = {...recommendationDont("author_2", deleteAll), context};
 
-        expect(Node.excludeNodeFromRecommendations).toHaveBeenCalledWith(action, "recommendations.example", "bob");
+        await invokeSaga(collectSagas(sagas), action);
+
+        expect(Node.excludeNodeFromRecommendations).toHaveBeenCalledWith(action, "recommendations.example", "author_2");
+        expect(state.nodeCards.cards.author_2?.recommendations.excluded).toBe(true);
         if (deleteAll) {
             expect(Node.deleteFeedStories)
-                .toHaveBeenCalledWith(action, REL_HOME, "news", "posting-added", "bob", null, null, true);
+                .toHaveBeenCalledWith(action, REL_HOME, "news", "posting-added", "author_2", null, null, true);
             expect(Node.deleteFeedStories)
-                .toHaveBeenCalledWith(action, REL_HOME, "explore", "posting-added", "bob", null, null, true);
+                .toHaveBeenCalledWith(action, REL_HOME, "explore", "posting-added", "author_2", null, null, true);
             expect(Node.deleteFeedStories).toHaveBeenCalledTimes(2);
         } else {
             expect(Node.deleteFeedStories).not.toHaveBeenCalled();
         }
         expect(dispatched).not.toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN"}));
+    });
+
+    test("allows a node again without changing existing feed stories", async () => {
+        dispatch(nodeCardRecommendationsSet("author_2", true));
+        const action = {...recommendationAllow("author_2"), context};
+
+        await invokeSaga(collectSagas(sagas), action);
+
+        expect(Node.allowNodeInRecommendations).toHaveBeenCalledWith(action, "recommendations.example", "author_2");
+        expect(state.nodeCards.cards.author_2?.recommendations.excluded).toBe(false);
+        expect(Node.excludeNodeFromRecommendations).not.toHaveBeenCalled();
+        expect(Node.deleteFeedStories).not.toHaveBeenCalled();
+        expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({type: "FLASH_BOX", cause: action}));
+    });
+
+    test.each(["missing", "empty", "failed"])("skips recommendation changes with %s settings", async scenario => {
+        if (scenario === "missing") {
+            state.settings.node.meta.clear();
+        } else if (scenario === "empty") {
+            state.settings.node.values.set("recommendations.source", "");
+        } else {
+            state.settings.node.loadedValues = false;
+            state.settings.node.loadingValuesFailed = true;
+        }
+        const handlers = collectSagas(sagas);
+        await invokeSaga(handlers, {...recommendationDont("author_2", true), context});
+        await invokeSaga(handlers, {...recommendationAllow("author_2"), context});
+
+        expect(Node.excludeNodeFromRecommendations).not.toHaveBeenCalled();
+        expect(Node.allowNodeInRecommendations).not.toHaveBeenCalled();
+        expect(Node.deleteFeedStories).not.toHaveBeenCalled();
+        expect(dispatched).not.toHaveBeenCalled();
+    });
+
+    test.each([true, false])("keeps excluded=%s when changing recommendations fails", async excluded => {
+        const error = new Error("Recommendation service unavailable");
+        dispatch(nodeCardRecommendationsSet("author_2", excluded));
+        const update = excluded ? Node.allowNodeInRecommendations : Node.excludeNodeFromRecommendations;
+        jest.mocked(update).mockRejectedValue(error);
+        const action = excluded ? recommendationAllow("author_2") : recommendationDont("author_2", true);
+
+        await invokeSaga(collectSagas(sagas), {...action, context});
+
+        expect(state.nodeCards.cards.author_2?.recommendations.excluded).toBe(excluded);
+        expect(Node.deleteFeedStories).not.toHaveBeenCalled();
+        expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN", payload: {e: error}}));
+        expect(dispatched).not.toHaveBeenCalledWith(expect.objectContaining({type: "FLASH_BOX"}));
     });
 });
 

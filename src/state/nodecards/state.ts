@@ -50,6 +50,11 @@ export interface NodeCardState {
         loading: boolean;
         loaded: boolean;
         blocked: boolean | null;
+    },
+    recommendations: {
+        loading: boolean;
+        loaded: boolean;
+        excluded: boolean | null;
     }
 }
 

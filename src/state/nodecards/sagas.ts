@@ -8,11 +8,12 @@ import {
     HomeNotConnectedError,
     Node,
     NodeApiError,
+    NodeName,
     SubscriberInfo,
     SubscriptionInfo
 } from "api";
 import { saga } from "state/saga";
-import { homeIntroduced, mutuallyIntroduced } from "state/init-barriers";
+import { homeIntroduced, mutuallyIntroduced, nodeSettingsLoaded } from "state/init-barriers";
 import { dispatch, select } from "state/store-sagas";
 import {
     nodeCardBlockingLoad,
@@ -34,6 +35,10 @@ import {
     nodeCardPrepare,
     NodeCardPrepareAction,
     NodeCardPrepareOwnersAction,
+    nodeCardRecommendationsLoad,
+    NodeCardRecommendationsLoadAction,
+    nodeCardRecommendationsLoadFailed,
+    nodeCardRecommendationsSet,
     nodeCardSheriffListLoad,
     NodeCardSheriffListLoadAction,
     nodeCardSheriffListSet,
@@ -54,6 +59,7 @@ import { errorThrown } from "state/error/actions";
 import { flashBox } from "state/flashbox/actions";
 import { NodeCardState } from "state/nodecards/state";
 import { getNodeCard } from "state/nodecards/selectors";
+import { getSettingNode } from "state/settings/selectors";
 import { REL_HOME } from "util/rel-node-name";
 
 export default [
@@ -67,6 +73,7 @@ export default [
     saga("NODE_CARD_BLOCKING_LOAD", payload => payload.nodeName, nodeCardBlockingLoadSaga),
     saga("NODE_CARDS_PRELOAD", null, nodeCardsPreloadSaga),
     saga("NODE_CARD_SHERIFF_LIST_LOAD", payload => payload.nodeName, nodeCardSheriffListLoadSaga),
+    saga("NODE_CARD_RECOMMENDATIONS_LOAD", payload => payload.nodeName, nodeCardRecommendationsLoadSaga),
     saga("SHERIFF_LIST_ADD", payload => payload.nodeName, sheriffListAddSaga),
     saga("SHERIFF_LIST_DELETE", payload => payload.nodeName, sheriffListDeleteSaga)
 ];
@@ -110,6 +117,9 @@ async function nodeCardPrepareSaga(action: WithContext<NodeCardPrepareAction>): 
         && (card == null || (!card.sheriffList.loaded && !card.sheriffList.loading))
     ) {
         dispatch(nodeCardSheriffListLoad(nodeName).causedBy(action));
+    }
+    if (card == null || (!card.recommendations.loaded && !card.recommendations.loading)) {
+        dispatch(nodeCardRecommendationsLoad(nodeName).causedBy(action));
     }
 }
 
@@ -338,6 +348,40 @@ async function nodeCardSheriffListLoadSaga(action: WithContext<NodeCardSheriffLi
             if (!(e instanceof HomeNotConnectedError)) {
                 dispatch(errorThrown(e));
             }
+        }
+    }
+}
+
+async function nodeCardRecommendationsLoadSaga(action: WithContext<NodeCardRecommendationsLoadAction>): Promise<void> {
+    await mutuallyIntroduced();
+    const {nodeName} = action.payload;
+    const {homeOwnerName} = action.context;
+
+    if (!homeOwnerName || !nodeName || nodeName === homeOwnerName) {
+        dispatch(nodeCardRecommendationsSet(nodeName, false).causedBy(action));
+        return;
+    }
+
+    if (!await nodeSettingsLoaded()) {
+        dispatch(nodeCardRecommendationsLoadFailed(nodeName).causedBy(action));
+        return;
+    }
+
+    const sourceName = select(state => getSettingNode(state, "recommendations.source") as string);
+    if (!sourceName?.trim()) {
+        dispatch(nodeCardRecommendationsLoadFailed(nodeName).causedBy(action));
+        return;
+    }
+
+    try {
+        const {excluded} = await Node.getNodeStatusInRecommendations(
+            action, sourceName, NodeName.expand(nodeName), ["not-found", "authentication.required"]
+        );
+        dispatch(nodeCardRecommendationsSet(nodeName, excluded).causedBy(action));
+    } catch (e) {
+        dispatch(nodeCardRecommendationsLoadFailed(nodeName).causedBy(action));
+        if (!(e instanceof NodeApiError) && !(e instanceof HomeNotConnectedError)) {
+            dispatch(errorThrown(e));
         }
     }
 }

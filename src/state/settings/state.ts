@@ -9,10 +9,12 @@ export interface SettingsState {
     node: {
         loadingValues: boolean;
         loadedValues: boolean;
+        loadingValuesFailed: boolean;
         conflict: boolean;
         values: Map<string, string | null>;
         loadingMeta: boolean;
         loadedMeta: boolean;
+        loadingMetaFailed: boolean;
         meta: Map<string, SettingMetaInfo>;
     },
     client: {

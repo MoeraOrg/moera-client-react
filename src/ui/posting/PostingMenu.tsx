@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -30,7 +30,7 @@ import {
 import { commentsShowInvisibleSet } from "state/detailedposting/actions";
 import { hasInvisibleComments, isCommentsShowInvisible } from "state/detailedposting/selectors";
 import { openSheriffOrderDialog, sheriffOrderDelete } from "state/sherifforderdialog/actions";
-import { recommendationDont } from "state/feeds/actions";
+import { recommendationAllow, recommendationDont } from "state/feeds/actions";
 import { useDispatcher } from "ui/hook";
 import { MinimalStoryInfo } from "ui/types";
 import { DropdownMenu, DropdownMenuItems } from "ui/control";
@@ -38,6 +38,8 @@ import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
 import { formatFullName } from "util/names";
 import { ut } from "util/url";
 import "ui/entry/EntryMenu.css";
+import { nodeCardPrepare } from "state/nodecards/actions";
+import { getNodeCard } from "state/nodecards/selectors";
 
 interface Props {
     posting: PostingInfo;
@@ -84,9 +86,20 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const gender = (posting.receiverName != null ? posting.receiverGender : posting.ownerGender) ?? null;
     const postingId = posting.receiverPostingId ?? posting.id;
 
+    const card = useSelector((state: ClientState) => getNodeCard(state, ownerName));
+    const subscribed = card?.subscription.subscription != null;
+    const blocked = card?.blocking.blocked != null && card.blocking.blocked.length > 0;
+    const notRecommended = card?.recommendations.excluded ?? false;
+
     const ownPosting = ownerName === homeOwnerName;
     const followingComments = ownPosting ? commentAddedInstantBlockId == null : commentsSubscriptionId != null;
     const originalDeleted = posting.receiverDeletedAt != null;
+
+    useEffect(() => {
+        if (homeOwnerName != null && ownerName != null && !ownPosting) {
+            dispatch(nodeCardPrepare(ownerName));
+        }
+    }, [dispatch, homeOwnerName, ownPosting, ownerName]);
 
     const onFollowComments = () => {
         if (ownPosting) {
@@ -137,18 +150,17 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
 
     const onDontRecommend = () => {
         dispatch(confirmBox({
-            message: t(
-                "dont-recommend-user",
-                {name: formatFullName(posting.receiverName, posting.receiverFullName)}
-            ),
+            message: t("dont-recommend-user", {name: formatFullName(ownerName, fullName)}),
             yes: t("dont-recommend"),
             no: t("cancel"),
-            onYes: deleteAll => posting.receiverName ? recommendationDont(posting.receiverName, deleteAll) : null,
+            onYes: deleteAll => ownerName ? recommendationDont(ownerName, deleteAll) : null,
             variant: "danger",
-            dontShowAgain: t("delete-all-his-recommended", {gender: posting.receiverGender}),
+            dontShowAgain: t("delete-all-his-recommended", {gender: gender}),
             dontShowAgainBox: true
         }));
     }
+
+    const onAllowRecommend = () => dispatch(recommendationAllow(ownerName));
 
     const onViewSource = () => {
         if (posting.receiverName == null) {
@@ -248,7 +260,14 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
                 nodeName: REL_CURRENT,
                 href: postingHref,
                 onClick: onDontRecommend,
-                show: posting.recommended ?? false
+                show: homeOwnerName != null && !subscribed && !blocked && !notRecommended
+            },
+            {
+                title: t("allow-recommend"),
+                nodeName: REL_CURRENT,
+                href: postingHref,
+                onClick: onAllowRecommend,
+                show: homeOwnerName != null && !subscribed && !blocked && notRecommended
             },
             {
                 title: t("tune-recommendations"),

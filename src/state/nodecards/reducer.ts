@@ -62,7 +62,12 @@ const emptyCard: NodeCardState = {
         loaded: false,
         loading: false,
         blocked: null
-    }
+    },
+    recommendations: {
+        loaded: false,
+        loading: false,
+        excluded: null
+    },
 };
 
 const initialState: NodeCardsState = {
@@ -411,6 +416,31 @@ export default (state: NodeCardsState = initialState, action: WithContext<Client
                 .value();
         }
 
+        case "NODE_CARD_RECOMMENDATIONS_LOAD": {
+            const {nodeName} = action.payload;
+            return getCard(state, nodeName).istate
+                .set(["cards", nodeName, "recommendations", "loading"], true)
+                .value();
+        }
+
+        case "NODE_CARD_RECOMMENDATIONS_LOAD_FAILED": {
+            const {nodeName} = action.payload;
+            return getCard(state, nodeName).istate
+                .set(["cards", nodeName, "recommendations", "loading"], false)
+                .value();
+        }
+
+        case "NODE_CARD_RECOMMENDATIONS_SET": {
+            const {nodeName, excluded} = action.payload;
+            return getCard(state, nodeName).istate
+                .assign(["cards", nodeName, "recommendations"], {
+                    loading: false,
+                    loaded: true,
+                    excluded
+                })
+                .value();
+        }
+
         case "FEED_SUBSCRIBE": {
             const {nodeName} = action.payload;
             return getCard(state, nodeName).istate
@@ -522,7 +552,8 @@ export default (state: NodeCardsState = initialState, action: WithContext<Client
             for (const nodeName of Object.keys(state.cards)) {
                 istate.assign(["cards", nodeName], { // Other parts are refreshed by events
                     stories: cloneDeep(emptyCard.stories),
-                    people: cloneDeep(emptyCard.people)
+                    people: cloneDeep(emptyCard.people),
+                    recommendations: cloneDeep(emptyCard.recommendations)
                 });
             }
             return istate.value();

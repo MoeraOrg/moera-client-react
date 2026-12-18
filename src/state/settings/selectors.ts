@@ -19,8 +19,16 @@ export function isSettingsNodeMetaToBeLoaded(state: ClientState): boolean {
     return !state.settings.node.loadedMeta && !state.settings.node.loadingMeta;
 }
 
+export function isSettingsNodeLoading(state: ClientState): boolean {
+    return state.settings.node.loadingMeta || state.settings.node.loadingValues;
+}
+
 export function isSettingsNodeLoaded(state: ClientState): boolean {
     return state.settings.node.loadedMeta && state.settings.node.loadedValues;
+}
+
+export function isSettingsNodeLoadFailed(state: ClientState): boolean {
+    return state.settings.node.loadingMetaFailed || state.settings.node.loadingValuesFailed;
 }
 
 export function isSettingsClientValuesToBeLoaded(state: ClientState): boolean {

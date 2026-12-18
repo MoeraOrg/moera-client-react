@@ -285,6 +285,12 @@ export type RecommendationDontAction = ActionWithPayload<"RECOMMENDATION_DONT", 
 export const recommendationDont = (receiverName: string, deleteAll: boolean): RecommendationDontAction =>
     actionWithPayload("RECOMMENDATION_DONT", {receiverName, deleteAll});
 
+export type RecommendationAllowAction = ActionWithPayload<"RECOMMENDATION_ALLOW", {
+    receiverName: string;
+}>;
+export const recommendationAllow = (receiverName: string): RecommendationAllowAction =>
+    actionWithPayload("RECOMMENDATION_ALLOW", {receiverName});
+
 export type FeedsAnyAction =
     FeedGeneralLoadAction
     | FeedGeneralLoadFailedAction
@@ -319,4 +325,5 @@ export type FeedsAnyAction =
     | FeedScrollToAnchorAction
     | FeedScrolledToAnchorAction
     | FeedVisitRecordAction
-    | RecommendationDontAction;
+    | RecommendationDontAction
+    | RecommendationAllowAction;

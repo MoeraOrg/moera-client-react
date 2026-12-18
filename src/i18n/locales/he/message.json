@@ -23,6 +23,7 @@
   "all": "הכול",
   "allowed-oppose-reactions": "ריאקציות ״נגד״ מותרות",
   "allowed-support-reactions": "ריאקציות ״בעד״ מותרות",
+  "allow-recommend": "לאפשר להמליץ",
   "allow-showing-blog-google-play": "<0>לאפשר</0> להציג את הבלוג <1>{name}</1> ב־Android (Google Play).",
   "allow-showing-comment-google-play": "<0>לאפשר</0> להציג ב־Android (Google Play) את התגובה ״{commentHeading}״ מאת <1>{commentName}</1> לפוסט ״{postingHeading}״ מאת <1>{postingName}</1>.",
   "allow-showing-post-google-play": "<0>לאפשר</0> להציג את הפוסט ״{heading}״ מאת <1>{name}</1> ב־Android (Google Play).",

@@ -45,16 +45,18 @@ import {
     feedUnsubscribed,
     feedUnsubscribeFailed,
     FeedVisitRecordAction,
+    RecommendationAllowAction,
     RecommendationDontAction
 } from "state/feeds/actions";
 import { errorThrown } from "state/error/actions";
 import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
-import { homeIntroduced, mutuallyIntroduced } from "state/init-barriers";
+import { homeIntroduced, mutuallyIntroduced, nodeSettingsLoaded } from "state/init-barriers";
 import { saga } from "state/saga";
 import { getHomeOwnerName } from "state/home/selectors";
 import { getOwnerName } from "state/node/selectors";
 import { getSettingNode } from "state/settings/selectors";
+import { nodeCardRecommendationsSet } from "state/nodecards/actions";
 import { StoryAddedAction, storySatisfy, StoryUpdatedAction } from "state/stories/actions";
 import { getAllFeeds, getFeedState } from "state/feeds/selectors";
 import { fillActivityReactionsInStories } from "state/activityreactions/sagas";
@@ -89,7 +91,8 @@ export default [
     saga("STORY_ADDED", null, feedExecuteButtonsActions),
     saga("STORY_UPDATED", null, feedExecuteButtonsActions),
     saga("FEED_VISIT_RECORD", "", feedVisitRecordSaga),
-    saga("RECOMMENDATION_DONT", null, recommendationDontSaga)
+    saga("RECOMMENDATION_DONT", null, recommendationDontSaga),
+    saga("RECOMMENDATION_ALLOW", null, recommendationAllowSaga)
 ];
 
 async function feedGeneralLoadSaga(action: WithContext<FeedGeneralLoadAction>): Promise<void> {
@@ -440,12 +443,20 @@ function executeStoryButtonsActions(story: StoryInfo, cause: WithContext<ClientA
 }
 
 async function recommendationDontSaga(action: WithContext<RecommendationDontAction>): Promise<void> {
-    await homeIntroduced();
+    await mutuallyIntroduced();
+    if (!await nodeSettingsLoaded()) {
+        return;
+    }
     const {receiverName, deleteAll} = action.payload;
 
     const sourceName = select(state => getSettingNode(state, "recommendations.source") as string);
+    if (!sourceName?.trim()) {
+        return;
+    }
+
     try {
         await Node.excludeNodeFromRecommendations(action, sourceName, receiverName);
+        dispatch(nodeCardRecommendationsSet(receiverName, true).causedBy(action));
         dispatch(flashBox(i18n.t("recommendation-settings-updated")).causedBy(action));
         if (deleteAll) {
             await Promise.all([
@@ -453,6 +464,27 @@ async function recommendationDontSaga(action: WithContext<RecommendationDontActi
                 Node.deleteFeedStories(action, REL_HOME, "explore", "posting-added", receiverName, null, null, true)
             ]);
         }
+    } catch (e) {
+        dispatch(errorThrown(e));
+    }
+}
+
+async function recommendationAllowSaga(action: WithContext<RecommendationAllowAction>): Promise<void> {
+    await mutuallyIntroduced();
+    if (!await nodeSettingsLoaded()) {
+        return;
+    }
+    const {receiverName} = action.payload;
+
+    const sourceName = select(state => getSettingNode(state, "recommendations.source") as string);
+    if (!sourceName?.trim()) {
+        return;
+    }
+
+    try {
+        await Node.allowNodeInRecommendations(action, sourceName, receiverName);
+        dispatch(nodeCardRecommendationsSet(receiverName, false).causedBy(action));
+        dispatch(flashBox(i18n.t("recommendation-settings-updated")).causedBy(action));
     } catch (e) {
         dispatch(errorThrown(e));
     }

@@ -178,6 +178,25 @@ export type NodeCardSheriffListSetAction = ActionWithPayload<"NODE_CARD_SHERIFF_
 export const nodeCardSheriffListSet = (nodeName: string, blocked: boolean): NodeCardSheriffListSetAction =>
     actionWithPayload("NODE_CARD_SHERIFF_LIST_SET", {nodeName, blocked});
 
+export type NodeCardRecommendationsLoadAction = ActionWithPayload<"NODE_CARD_RECOMMENDATIONS_LOAD", {
+    nodeName: string;
+}>;
+export const nodeCardRecommendationsLoad = (nodeName: string): NodeCardRecommendationsLoadAction =>
+    actionWithPayload("NODE_CARD_RECOMMENDATIONS_LOAD", {nodeName});
+
+export type NodeCardRecommendationsLoadFailedAction = ActionWithPayload<"NODE_CARD_RECOMMENDATIONS_LOAD_FAILED", {
+    nodeName: string;
+}>;
+export const nodeCardRecommendationsLoadFailed = (nodeName: string): NodeCardRecommendationsLoadFailedAction =>
+    actionWithPayload("NODE_CARD_RECOMMENDATIONS_LOAD_FAILED", {nodeName});
+
+export type NodeCardRecommendationsSetAction = ActionWithPayload<"NODE_CARD_RECOMMENDATIONS_SET", {
+    nodeName: string;
+    excluded: boolean;
+}>;
+export const nodeCardRecommendationsSet = (nodeName: string, excluded: boolean): NodeCardRecommendationsSetAction =>
+    actionWithPayload("NODE_CARD_RECOMMENDATIONS_SET", {nodeName, excluded});
+
 export type NodeCardsRefreshAction = ActionWithoutPayload<"NODE_CARDS_REFRESH">;
 export const nodeCardsRefresh = (): NodeCardsRefreshAction =>
     actionWithoutPayload("NODE_CARDS_REFRESH");
@@ -220,6 +239,9 @@ export type NodeCardsAnyAction =
     | NodeCardSheriffListLoadAction
     | NodeCardSheriffListLoadFailedAction
     | NodeCardSheriffListSetAction
+    | NodeCardRecommendationsLoadAction
+    | NodeCardRecommendationsLoadFailedAction
+    | NodeCardRecommendationsSetAction
     | NodeCardsRefreshAction
     | SheriffListAddAction
     | SheriffListDeleteAction;
