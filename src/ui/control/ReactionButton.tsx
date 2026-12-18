@@ -103,6 +103,7 @@ export function ReactionButton(props: Props) {
                 negative={negative}
                 reactions={mainReactions}
                 fixedWidth={true}
+                closeOnSelect
                 onClick={reactionAdd}
                 expand={expandAlways ? undefined : expanded}
                 onExpand={onExpandClick}
@@ -112,6 +113,7 @@ export function ReactionButton(props: Props) {
                     negative={negative}
                     reactions={additionalReactions}
                     fixedWidth={true}
+                    closeOnSelect
                     onClick={reactionAdd}
                 />
             }

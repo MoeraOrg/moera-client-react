@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { REACTION_EMOJIS } from "api";
 import { Icon, msHelpFilled40 } from "ui/material-symbols";
-import { useParent } from "ui/hook";
 import Twemoji from "ui/twemoji/Twemoji";
 import "./EmojiChoice.css";
 
@@ -22,20 +21,13 @@ interface Props extends EmojiProps {
 }
 
 export function EmojiChoice({negative, emoji, invisible, dimmed, onClick}: Props) {
-    const {hide} = useParent();
-
     const re = !negative ? REACTION_EMOJIS.positive[emoji] : REACTION_EMOJIS.negative[emoji];
     const {t} = useTranslation();
-
-    const onEmojiClick = (negative: boolean, emoji: number) => {
-        hide();
-        onClick(negative, emoji);
-    }
 
     return (
         <button
             className={cx("choice", {invisible, dimmed, other: emoji === 0})}
-            onClick={() => onEmojiClick(negative, emoji)}
+            onClick={() => onClick(negative, emoji)}
         >
             {emoji !== 0 ?
                 <Twemoji key={emoji} code={emoji} title={re ? t(re.title) : ""}/>
