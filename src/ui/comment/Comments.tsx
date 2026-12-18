@@ -1,6 +1,7 @@
 import React, { Suspense, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import cx from 'classnames';
 
 import { ClientState } from "state/state";
 import { isPermitted } from "state/node/selectors";
@@ -169,7 +170,7 @@ export default function Comments() {
                     <CommentsNavigator from={fromIndex} to={toIndex} total={total}/>
                 }
             </FeedTopBox>
-            <div id="comments">
+            <div id="comments" className={cx({"empty": comments.length === 0})}>
                 {empty ||
                     <>
                         {comments.length > 0 &&

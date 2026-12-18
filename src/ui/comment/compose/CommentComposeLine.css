@@ -1,4 +1,4 @@
-#comments:empty ~ #comment-compose {
+#comments.empty ~ #comment-compose {
     margin-top: 2rem;
 }
 
