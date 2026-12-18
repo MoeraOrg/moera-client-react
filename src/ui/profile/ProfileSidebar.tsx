@@ -73,7 +73,7 @@ export default function ProfileSidebar() {
                         <NodeFullName nodeName={nodeName} fullName={fullName} sourceUri={sourceUri}/>
                     </Jump>
                 </div>
-                <div className="mention" onClick={onCopyLink}>@{NodeName.shorten(nodeName)}</div>
+                <div className="mention" onClick={onCopyLink}><bdi>@{NodeName.shorten(nodeName)}</bdi></div>
                 <OperationStatus/>
                 {sourceUriTarget &&
                     <div className="source-uri">
