@@ -98,10 +98,10 @@ function previewToPosting(postingId: string, preview: LinkPreview): ExtPostingIn
         heading: preview.description ?? "",
         bodySrcHash: "",
         bodyPreview: {
-            text: `<p>${preview.description}</p>`
+            text: `<p dir="auto">${preview.description}</p>`
         },
         body: {
-            previewText: `<p>${preview.description}</p>`
+            previewText: `<p dir="auto">${preview.description}</p>`
         }
     };
 }
