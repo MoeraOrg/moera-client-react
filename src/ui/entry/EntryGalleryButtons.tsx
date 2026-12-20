@@ -33,6 +33,7 @@ export default function EntryGalleryButtons({posting, mediaId}: Props) {
                 id={posting.id}
                 negative={false}
                 emoji={!cr.negative ? cr.emoji : null}
+                targetGender={posting.ownerGender}
                 rejected={posting.rejectedReactions?.positive}
             />
             <PostingReactionButton
@@ -42,6 +43,7 @@ export default function EntryGalleryButtons({posting, mediaId}: Props) {
                 id={posting.id}
                 negative={true}
                 emoji={cr.negative ? cr.emoji : null}
+                targetGender={posting.ownerGender}
                 rejected={posting.rejectedReactions?.negative}
             />
             <EntryGalleryShareButton postingId={posting.id} postingReceiverName={posting.receiverName}

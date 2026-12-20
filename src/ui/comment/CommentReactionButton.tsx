@@ -13,12 +13,15 @@ interface Props {
     caption: string;
     invisible: boolean;
     id: string;
+    targetGender?: string | null;
     negative: boolean;
     emoji: number | null;
     rejected?: string | null;
 }
 
-export default function CommentReactionButton({icon, caption, invisible, id, negative, emoji, rejected}: Props) {
+export default function CommentReactionButton({
+    icon, caption, invisible, id, targetGender, negative, emoji, rejected
+}: Props) {
     const postingId = useSelector(getCommentsReceiverPostingId);
     const dispatch = useDispatcher();
 
@@ -35,6 +38,7 @@ export default function CommentReactionButton({icon, caption, invisible, id, neg
             emoji={emoji}
             caption={caption}
             className="comment-button"
+            targetGender={targetGender}
             negative={negative}
             rejected={rejected}
             invisible={invisible}

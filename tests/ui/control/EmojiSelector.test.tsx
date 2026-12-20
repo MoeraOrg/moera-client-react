@@ -1,15 +1,18 @@
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 
+import i18n from "i18n";
+import { getHomeOwnerGender } from "state/home/selectors";
+import { getReactionEmoji } from "ui/control/reaction-emoji";
 import { EmojiListInput } from "ui/control/EmojiListInput";
 import { ReactionButton } from "ui/control/ReactionButton";
 import { msThumbsUpSolid } from "ui/material-symbols";
 import { OverlaysManager } from "ui/overlays/overlays";
 
-jest.mock("react-i18next", () => ({useTranslation: () => ({t: (key: string) => key})}));
+jest.mock("title-case", () => ({titleCase: (text: string) => text}));
 jest.mock("react-redux", () => ({useSelector: (selector: (state: object) => unknown) => selector({})}));
 jest.mock("api", () => jest.requireActual("api/node/reaction-emojis"));
-jest.mock("i18n", () => ({}));
+jest.mock("state/home/selectors", () => ({getHomeOwnerGender: jest.fn()}));
 jest.mock("state/settings/selectors", () => ({getFeedWidth: () => 600, getSetting: () => null}));
 jest.mock("ui/browser", () => ({disableBodyScroll: () => {}, enableBodyScroll: () => {}, isTouchScreen: () => false}));
 jest.mock("ui/hook", () => ({...jest.requireActual("ui/hook/parent-context"), useIsTinyScreen: () => false}));
@@ -37,7 +40,8 @@ beforeAll(() => {
 
 afterAll(() => Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: false}));
 
-beforeEach(() => {
+beforeEach(async () => {
+    await i18n.changeLanguage("en");
     container = document.createElement("div");
     modal = document.createElement("div");
     modal.id = "modal-root";
@@ -53,7 +57,8 @@ afterEach(() => {
 });
 
 function choice(parent: HTMLElement, name: string) {
-    return parent.querySelector(`[title="reaction-title.${name}"]`)!.closest("button")!;
+    const title = i18n.t(`reaction-title.${name}`);
+    return parent.querySelector(`[title="${title}"]`)!.closest("button")!;
 }
 
 test.each(["ltr", "rtl"])("reaction settings stay open until the changes are confirmed (%s)", dir => {
@@ -93,4 +98,51 @@ test.each([
     act(() => jest.advanceTimersByTime(0));
     expect(onReactionAdd).toHaveBeenCalledWith(false, code);
     expect(container.querySelector(".popover")).toBeNull();
+});
+
+test.each([
+    {gender: "Female", targetGender: "Male", disagree: "לא מסכימה", chill: "תרגיע"},
+    {gender: "Male", targetGender: "Female", disagree: "לא מסכים", chill: "תרגיעי"}
+])("Hebrew captions and choices distinguish $gender reacting to $targetGender", async ({
+    gender, targetGender, disagree, chill
+}) => {
+    await i18n.changeLanguage("he");
+    container.dir = "rtl";
+    jest.mocked(getHomeOwnerGender).mockReturnValue(gender);
+    jest.useFakeTimers();
+    act(() => root.render(
+        <ReactionButton icon={msThumbsUpSolid} emoji={0x2694} negative invisible={false} targetGender={targetGender}
+                        onReactionAdd={jest.fn()} onReactionDelete={jest.fn()}/>
+    ));
+    expect(container.querySelector(".caption")?.textContent).toBe(disagree);
+    act(() => {
+        container.querySelector("button")!.dispatchEvent(new MouseEvent("mouseenter"));
+    });
+    await act(async () => jest.runOnlyPendingTimers());
+    expect(container.querySelector(`[title="${disagree}"]`)).not.toBeNull();
+    await act(async () => container.querySelector<HTMLButtonElement>(".choice.expand")!.click());
+    expect(container.querySelector(`[title="${chill}"]`)).not.toBeNull();
+});
+
+test.each([
+    ["en", "Tired", "Tired"],
+    ["he", "עייף", "עייפה"],
+    ["pl", "Zmęczony", "Zmęczona"],
+    ["ru", "Устал", "Устала"],
+    ["uk", "Втомився", "Втомилася"]
+])("tired uses the reaction owner's gender in %s", (language, male, female) => {
+    const title = (ownerGender: string | null) =>
+        getReactionEmoji({emoji: 0x1f971, ownerGender}, "Female", i18n.getFixedT(language))?.title;
+    expect(title("Male")).toBe(male);
+    expect(title("Female")).toBe(female);
+    expect(title(null)).toBe(male);
+});
+
+test("Hebrew wishes use the recipient's gender with a plural fallback", () => {
+    const title = (targetGender: string | null) =>
+        getReactionEmoji({emoji: 0x1f379, ownerGender: "Female"}, targetGender, i18n.getFixedT("he"))?.title;
+    expect(title("Male")).toBe("תיהנה");
+    expect(title("Female")).toBe("תיהני");
+    expect(title(null)).toBe("תיהנו");
+    expect(title("custom")).toBe("תיהנו");
 });

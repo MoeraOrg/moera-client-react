@@ -1,13 +1,17 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
+import { getHomeOwnerGender } from "state/home/selectors";
 import { EmojiChoice, EmojiOnClick, EmojiProps, usePopover } from "ui/control";
+import { getReactionEmoji } from "ui/control/reaction-emoji";
 import { useParent } from "ui/hook";
 import { Icon, msExpandCircleDownFilled40, msExpandCircleUpFilled40 } from "ui/material-symbols";
 import "./EmojiSelector.css";
 
 interface Props {
     negative: boolean;
+    targetGender?: string | null;
     reactions: EmojiProps[];
     fixedWidth?: boolean;
     autoFocus?: boolean;
@@ -18,8 +22,9 @@ interface Props {
 }
 
 export function EmojiSelector({
-    negative, reactions, fixedWidth, autoFocus, closeOnSelect, onClick, expand, onExpand
+    negative, targetGender, reactions, fixedWidth, autoFocus, closeOnSelect, onClick, expand, onExpand
 }: Props) {
+    const ownerGender = useSelector(getHomeOwnerGender);
     const {hide} = useParent();
     const {update: updatePopover} = usePopover();
     const {t} = useTranslation();
@@ -52,6 +57,7 @@ export function EmojiSelector({
                     key={emoji}
                     negative={negative}
                     emoji={emoji}
+                    title={getReactionEmoji({emoji, negative, ownerGender}, targetGender, t)?.title}
                     invisible={invisible}
                     dimmed={dimmed}
                     onClick={onEmojiClick}

@@ -52,6 +52,7 @@ export default function CommentButtons({nodeName, postingId, comment}: Props) {
                 id={comment.id}
                 negative={false}
                 emoji={!cr.negative ? cr.emoji : null}
+                targetGender={comment.ownerGender}
                 rejected={comment.rejectedReactions?.positive}
             />
             <CommentReactionButton
@@ -61,6 +62,7 @@ export default function CommentButtons({nodeName, postingId, comment}: Props) {
                 id={comment.id}
                 negative={true}
                 emoji={cr.negative ? cr.emoji : null}
+                targetGender={comment.ownerGender}
                 rejected={comment.rejectedReactions?.negative}
             />
             {commentingAllowed &&

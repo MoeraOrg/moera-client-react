@@ -243,3 +243,165 @@ he: ציר הזמן
 pl: kronika
 ru: хроника
 uk: хроніка
+
+en: Absurd
+he: הזוי
+pl: Absurdalne
+ru: Абсурд
+uk: Абсурд
+
+en: Angry
+he: מעצבן
+pl: Zły / Zła
+ru: Бесит
+uk: Бісить
+
+en: Arrogant
+he: מתנשא
+pl: Arogancko
+ru: Высокомерно
+uk: Зарозуміло
+
+en: Chill out
+he: תרגיע / תרגיעי
+pl: Wyluzuj
+ru: Остынь
+uk: Розслабся
+
+en: Cry
+he: בדמעות
+pl: Płaczę
+ru: Реву
+uk: Реву
+
+en: Disagree
+he: לא מסכים / לא מסכימה
+pl: Nie zgadzam się
+ru: Спорно
+uk: Спірно
+
+en: Dislike
+he: דיסלייק
+pl: Nie lubię
+ru: Не нравится
+uk: Не подобається
+
+en: Enjoy
+he: תיהנה / תיהני / תיהנו
+pl: Baw się dobrze
+ru: Развлекайся
+uk: Розважайся
+
+en: Facepalm
+he: פייספאלם
+pl: Facepalm
+ru: Фейспалм
+uk: Фейспалм
+
+en: Fake
+he: פייק
+pl: Fejk
+ru: Фейк
+uk: Фейк
+
+en: Filth
+he: רפש
+pl: Syf
+ru: Грязь
+uk: Бруд
+
+en: Get lost
+he: עוף מפה / עופי מפה
+pl: Spadaj
+ru: Уйди
+uk: Забирайся
+
+en: Get well
+he: רפואה שלמה
+pl: Szybkiego powrotu do zdrowia
+ru: Выздоравливай
+uk: Одужуй
+
+en: Ha-ha
+he: חחח
+pl: Ha-ha
+ru: Ха-ха
+uk: Ха-ха
+
+en: Hate
+he: שונא / שונאת
+pl: Nienawidzę
+ru: Ненавижу
+uk: Ненавиджу
+
+en: Hope
+he: הלוואי
+pl: Mam nadzieję
+ru: Надеюсь
+uk: Сподіваюсь
+
+en: Hot
+he: אש
+pl: Ogień
+ru: Огонь
+uk: Вогонь
+
+en: Hug
+he: חיבוק
+pl: Przytulam
+ru: Обнимаю
+uk: Обіймаю
+
+en: Hurt
+he: נפגעתי
+pl: Boli
+ru: Обидно
+uk: Прикро
+
+en: Keep calm
+he: בלי לחץ
+pl: Zachowaj spokój
+ru: Спокойствия
+uk: Спокою
+
+en: Naive
+he: נאיבי
+pl: Naiwnie
+ru: Наивно
+uk: Наївно
+
+en: Nyah-nyah
+he: נה נה נה
+pl: Be-be
+ru: Бе-бе
+uk: Бе-бе
+
+en: Sad
+he: עצוב
+pl: Smutny / Smutna
+ru: Грустно
+uk: Сумно
+
+en: Sweet
+he: חמוד
+pl: Urocze
+ru: Очаровательно
+uk: Чарівно
+
+en: Tired
+he: עייף / עייפה
+pl: Zmęczony / Zmęczona
+ru: Устал / Устала
+uk: Втомився / Втомилася
+
+en: Too long
+he: ארוך מדי
+pl: Za długo
+ru: Длинно
+uk: Довго
+
+en: Wrong
+he: לא נכון
+pl: Błąd
+ru: Неверно
+uk: Неправильно

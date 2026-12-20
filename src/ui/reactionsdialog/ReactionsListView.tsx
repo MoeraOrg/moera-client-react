@@ -4,17 +4,20 @@ import { useTranslation } from 'react-i18next';
 
 import { NodeName as Name } from "api";
 import { ClientState } from "state/state";
+import { getComment } from "state/detailedposting/selectors";
 import { getHomeOwnerGender, isConnectedToHome } from "state/home/selectors";
 import { reactionsDialogPastReactionsLoad } from "state/reactionsdialog/actions";
 import {
     getReactionsDialogItems,
     getReactionsDialogNodeName,
+    getReactionsDialogPosting,
     getReactionsDialogRemainingCount,
     isReactionsDialogReactionsAllLoaded,
     isReactionsDialogLoading
 } from "state/reactionsdialog/selectors";
 import { useParent, useDispatcher } from "ui/hook";
 import { Avatar, Loading, SubscribeButton } from "ui/control";
+import { getReactionEmoji } from "ui/control/reaction-emoji";
 import { getSubscriptionStatus, SubscriptionStatus } from "ui/control/subscribebutton/subscription-status";
 import { Icon, msFinance } from "ui/material-symbols";
 import Twemoji from "ui/twemoji/Twemoji";
@@ -33,6 +36,9 @@ export default function ReactionsListView({itemsRef, onSwitchView}: Props) {
     const connectedToHome = useSelector(isConnectedToHome);
     const postingId = useSelector((state: ClientState) => state.reactionsDialog.postingId);
     const commentId = useSelector((state: ClientState) => state.reactionsDialog.commentId);
+    const targetGender = useSelector((state: ClientState) =>
+        (commentId != null ? getComment(state, commentId) : getReactionsDialogPosting(state))?.ownerGender
+    );
     const reactionsNodeName = useSelector(getReactionsDialogNodeName);
     const remaining = useSelector(getReactionsDialogRemainingCount);
     const loading = useSelector(isReactionsDialogLoading);
@@ -84,7 +90,11 @@ export default function ReactionsListView({itemsRef, onSwitchView}: Props) {
                                 {connectedToHome ? statuses[i]?.caption ?? "" : Name.shorten(r.ownerName)}
                             </div>
                         </div>
-                        <div className="reaction">{r.emoji != null && <Twemoji code={r.emoji}/>}</div>
+                        <div className="reaction">
+                            {r.emoji != null &&
+                                <Twemoji code={r.emoji} title={getReactionEmoji(r, targetGender, t)?.title}/>
+                            }
+                        </div>
                         {r.ownerName && connectedToHome ?
                             <SubscribeButton nodeName={r.ownerName} feedName="timeline" buttonOnly/>
                         :

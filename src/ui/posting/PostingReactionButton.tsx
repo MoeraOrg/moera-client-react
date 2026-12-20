@@ -12,12 +12,15 @@ interface Props {
     caption: string;
     invisible: boolean;
     id: string;
+    targetGender?: string | null;
     negative: boolean;
     emoji: number | null;
     rejected?: string | null;
 }
 
-export default function PostingReactionButton({icon, caption, invisible, id, negative, emoji, rejected}: Props) {
+export default function PostingReactionButton({
+    icon, caption, invisible, id, targetGender, negative, emoji, rejected
+}: Props) {
     const dispatch = useDispatcher();
 
     return (
@@ -26,6 +29,7 @@ export default function PostingReactionButton({icon, caption, invisible, id, neg
             emoji={emoji}
             caption={caption}
             className="posting-button"
+            targetGender={targetGender}
             negative={negative}
             rejected={rejected}
             invisible={invisible}

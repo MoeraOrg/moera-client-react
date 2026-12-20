@@ -22,6 +22,7 @@ interface Props {
     caption?: string;
     className?: string;
     negative: boolean;
+    targetGender?: string | null;
     rejected?: string | null;
     invisible: boolean;
     placement?: Placement;
@@ -101,6 +102,7 @@ export function ReactionButton(props: Props) {
         >
             <EmojiSelector
                 negative={negative}
+                targetGender={props.targetGender}
                 reactions={mainReactions}
                 fixedWidth={true}
                 closeOnSelect
@@ -111,6 +113,7 @@ export function ReactionButton(props: Props) {
             {(expandAlways || expanded) &&
                 <EmojiSelector
                     negative={negative}
+                    targetGender={props.targetGender}
                     reactions={additionalReactions}
                     fixedWidth={true}
                     closeOnSelect

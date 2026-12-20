@@ -64,6 +64,7 @@ export default function PostingButtons({posting, feedName, story, menu = false}:
                         id={posting.id}
                         negative={false}
                         emoji={!cr.negative ? cr.emoji : null}
+                        targetGender={posting.ownerGender}
                         rejected={posting.rejectedReactions?.positive}
                     />
                     <PostingReactionButton
@@ -73,6 +74,7 @@ export default function PostingButtons({posting, feedName, story, menu = false}:
                         id={posting.id}
                         negative={true}
                         emoji={cr.negative ? cr.emoji : null}
+                        targetGender={posting.ownerGender}
                         rejected={posting.rejectedReactions?.negative}
                     />
                     <PostingShareButton posting={posting}/>

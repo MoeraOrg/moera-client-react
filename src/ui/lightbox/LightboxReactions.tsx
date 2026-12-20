@@ -50,6 +50,7 @@ export default function LightboxReactions() {
                     invisible={cr.emoji != null && cr.negative}
                     negative={false}
                     emoji={!cr.negative ? cr.emoji : null}
+                    targetGender={posting.ownerGender}
                     rejected={posting.rejectedReactions?.positive}
                     placement={placement}
                     onReactionAdd={onReactionAdd}
@@ -63,6 +64,7 @@ export default function LightboxReactions() {
                     invisible={cr.emoji != null && !cr.negative}
                     negative={true}
                     emoji={cr.negative ? cr.emoji : null}
+                    targetGender={posting.ownerGender}
                     rejected={posting.rejectedReactions?.negative}
                     placement={placement}
                     onReactionAdd={onReactionAdd}
