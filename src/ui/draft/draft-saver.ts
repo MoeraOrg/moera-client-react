@@ -1,10 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useFormikContext } from 'formik';
 import deepEqual from 'react-fast-compare';
 
 import { ClientState } from "state/state";
 import { useThrottle } from "ui/hook";
+import { newIdempotencyKey } from "util/ui";
+
+interface DraftValues {
+    idempotencyKey: string;
+}
+
+function sameDraftValues(a: DraftValues, b: DraftValues): boolean {
+    return a === b || deepEqual({...a, idempotencyKey: b.idempotencyKey}, b);
+}
 
 interface Props<Text, Values> {
     toText: (values: Values) => Text | null;
@@ -21,16 +30,29 @@ export interface DraftSavingState {
     saved: boolean;
 }
 
-export function useDraftSaver<Text, Values>({
+export function useDraftSaver<Text, Values extends DraftValues>({
     toText, isChanged, save, drop, savingDraftSelector, savedDraftSelector
 }: Props<Text, Values>): DraftSavingState {
     const savingDraft = useSelector(savingDraftSelector);
     const savedDraft = useSelector(savedDraftSelector);
 
-    const {status, values, initialValues} = useFormikContext<Values>();
+    const {status, setStatus, values, initialValues, setFieldValue} = useFormikContext<Values>();
+    const submittedText = useRef<Text | null | undefined>(undefined);
     const [savedValues, setSavedValues] = useState<Values>(initialValues);
     const unsavedValues = useThrottle(initialValues, values, 1500, 5000);
     const savingValues = useRef<Values | null>(null);
+
+    // Rotate the used key on the first edit, even if the draft timer has not fired yet.
+    useLayoutEffect(() => {
+        if (status !== "submitted") {
+            submittedText.current = undefined;
+        } else if (submittedText.current === undefined) {
+            submittedText.current = toText(values);
+        } else if (!deepEqual(submittedText.current, toText(values))) {
+            void setFieldValue("idempotencyKey", newIdempotencyKey(), false);
+            setStatus(undefined);
+        }
+    }, [values, toText, status, setStatus, setFieldValue]);
 
     useEffect(() => setSavedValues(initialValues), [initialValues]);
 
@@ -38,7 +60,7 @@ export function useDraftSaver<Text, Values>({
         if (savingDraft) {
             return;
         }
-        if (status === "submitted" || deepEqual(unsavedValues, savedValues)) {
+        if (status === "submitted" || sameDraftValues(unsavedValues, savedValues)) {
             setSavedValues(unsavedValues);
             return;
         }
@@ -61,7 +83,7 @@ export function useDraftSaver<Text, Values>({
         }
     }, [savedDraft, savingDraft]);
 
-    const unsavedChanges = useMemo(() => !deepEqual(values, savedValues), [savedValues, values]);
+    const unsavedChanges = useMemo(() => !sameDraftValues(values, savedValues), [savedValues, values]);
 
     return {
         unsaved: unsavedChanges,

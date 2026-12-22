@@ -100,7 +100,7 @@ async function composePostingLoadSaga(action: WithContext<ComposePostingLoadActi
 }
 
 async function composePostSaga(action: WithContext<ComposePostAction>): Promise<void> {
-    const {id, postingText, postingSourceText, captions, compressionPending, prevState} = action.payload;
+    const {id, postingText, postingSourceText, captions, compressionPending, prevState, idempotencyKey} = action.payload;
 
     const ownerName = select(getOwnerName);
     if (ownerName == null) {
@@ -111,7 +111,7 @@ async function composePostSaga(action: WithContext<ComposePostAction>): Promise<
         if (!compressionPending) {
             let posting;
             if (id == null) {
-                posting = await Node.createPosting(action, REL_CURRENT, postingText);
+                posting = await Node.createPosting(action, REL_CURRENT, postingText, false, true, idempotencyKey);
             } else {
                 posting = await Node.updatePosting(action, REL_CURRENT, id, postingText);
             }
@@ -120,7 +120,9 @@ async function composePostSaga(action: WithContext<ComposePostAction>): Promise<
             loadPostingReferences(action, posting, REL_CURRENT);
         } else {
             if (id == null) {
-                await Node.createRemotePosting(action, REL_HOME, ownerName, postingSourceText);
+                await Node.createRemotePosting(
+                    action, REL_HOME, ownerName, postingSourceText, false, true, idempotencyKey
+                );
             } else {
                 await Node.updateRemotePosting(action, REL_HOME, ownerName, id, postingText);
             }

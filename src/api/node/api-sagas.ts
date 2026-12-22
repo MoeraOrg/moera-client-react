@@ -6,6 +6,7 @@ import { ProgressHandler } from 'api/fetcher';
 import { ClientAction } from "state/action";
 import { WithContext } from "state/action-types";
 import { RelNodeName } from "util/rel-node-name";
+import { newIdempotencyKey } from "util/ui";
 import { urlWithParameters, ut } from "util/url";
 import { commaSeparatedFlags } from "util/misc";
 
@@ -306,13 +307,14 @@ export async function getCommentsSlice(
 
 export async function createComment(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, postingId: string,
-    comment: API.CommentText, errorFilter: ErrorFilter = false, auth: boolean | string = true
+    comment: API.CommentText, errorFilter: ErrorFilter = false, auth: boolean | string = true,
+    idempotencyKey: string = newIdempotencyKey()
 ): Promise<API.CommentCreated> {
 
     const location = ut`/postings/${postingId}/comments`;
     return callApi<API.CommentCreated>({
-        caller, nodeName, method: "POST", location, body: comment, auth, schema: "CommentCreated",
-        decodeBodies: true, errorFilter
+        caller, nodeName, method: "POST", location, body: comment, auth, idempotencyKey,
+        schema: "CommentCreated", decodeBodies: true, errorFilter
     });
 }
 
@@ -1284,12 +1286,12 @@ export async function getPeopleGeneral(
 
 export async function createPosting(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, posting: API.PostingText,
-    errorFilter: ErrorFilter = false, auth: boolean | string = true
+    errorFilter: ErrorFilter = false, auth: boolean | string = true, idempotencyKey: string = newIdempotencyKey()
 ): Promise<API.PostingInfo> {
 
     const location = "/postings";
     return callApi<API.PostingInfo>({
-        caller, nodeName, method: "POST", location, body: posting, auth, schema: "PostingInfo",
+        caller, nodeName, method: "POST", location, body: posting, auth, idempotencyKey, schema: "PostingInfo",
         decodeBodies: true, errorFilter
     });
 }
@@ -1727,12 +1729,14 @@ export async function askRemoteNode(
 
 export async function createRemoteComment(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string,
-    postingId: string, comment: API.CommentSourceText, errorFilter: ErrorFilter = false, auth: true | string = true
+    postingId: string, comment: API.CommentSourceText, errorFilter: ErrorFilter = false, auth: true | string = true,
+    idempotencyKey: string = newIdempotencyKey()
 ): Promise<API.Result> {
 
     const location = ut`/nodes/${remoteNodeName}/postings/${postingId}/comments`;
     return callApi<API.Result>({
-        caller, nodeName, method: "POST", location, body: comment, auth, schema: "Result", errorFilter
+        caller, nodeName, method: "POST", location, body: comment, auth, idempotencyKey, schema: "Result",
+        errorFilter
     });
 }
 
@@ -1819,12 +1823,14 @@ export async function downloadRemoteMedia(
 
 export async function createRemotePosting(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string,
-    posting: API.PostingSourceText, errorFilter: ErrorFilter = false, auth: true | string = true
+    posting: API.PostingSourceText, errorFilter: ErrorFilter = false, auth: true | string = true,
+    idempotencyKey: string = newIdempotencyKey()
 ): Promise<API.Result> {
 
     const location = ut`/nodes/${remoteNodeName}/postings`;
     return callApi<API.Result>({
-        caller, nodeName, method: "POST", location, body: posting, auth, schema: "Result", errorFilter
+        caller, nodeName, method: "POST", location, body: posting, auth, idempotencyKey, schema: "Result",
+        errorFilter
     });
 }
 

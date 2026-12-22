@@ -38,6 +38,7 @@ import { isScriptureEmpty } from "ui/control/richtexteditor/visual/scripture-edi
 import { replaceSmileys } from "util/text";
 import { htmlToLinefeeds, isHtmlEmpty, plainTextToHtml, safeImportHtml } from "util/html";
 import { MediaWithCaption } from "util/media-with-caption";
+import { newIdempotencyKey } from "util/ui";
 
 export interface ValuesToPostingTextProps {
     gender: string | null;
@@ -77,6 +78,7 @@ export interface ComposePageProps extends ValuesToPostingTextProps {
 }
 
 export interface ComposePageValues {
+    idempotencyKey: string;
     avatar: AvatarImage | null;
     fullName: string | null;
     subject: string | null;
@@ -410,6 +412,7 @@ export const composePageLogic = {
         const updateDescription = props.draft != null ? props.draft.updateInfo?.description ?? "" : "";
 
         return {
+            idempotencyKey: newIdempotencyKey(),
             avatar,
             fullName,
             subject,
@@ -457,7 +460,8 @@ export const composePageLogic = {
             valuesToPostingSourceText(values, formik.props),
             mediaToCaptions(values.body.media),
             mediaIsCompressionPending(values.body.media, formik.props.posting?.media),
-            {hideComments: values.hideCommentsDefault}
+            {hideComments: values.hideCommentsDefault},
+            values.idempotencyKey
         ));
         let settings = [];
         if (values.bodyFormat.trim() !== formik.props.sourceFormatDefault) {

@@ -400,7 +400,9 @@ async function commentLoadSaga(action: WithContext<CommentLoadAction>): Promise<
 }
 
 async function commentPostSaga(action: WithContext<CommentPostAction>): Promise<void> {
-    const {commentId, postingId, commentText, commentSourceText, captions, compressionPending, formId} = action.payload;
+    const {
+        commentId, postingId, commentText, commentSourceText, captions, compressionPending, formId, idempotencyKey
+    } = action.payload;
 
     if (commentText.ownerName === ANONYMOUS_NODE_NAME) {
         const fullName = commentText.ownerFullName?.trim() || null;
@@ -422,7 +424,9 @@ async function commentPostSaga(action: WithContext<CommentPostAction>): Promise<
             let comment: CommentInfo;
             if (commentId == null) {
                 dispatch(postingCommentCountUpdate(receiverPostingId, receiverName, 1).causedBy(action));
-                const created = await Node.createComment(action, receiverName, receiverPostingId, commentText);
+                const created = await Node.createComment(
+                    action, receiverName, receiverPostingId, commentText, false, true, idempotencyKey
+                );
                 dispatch(postingCommentsSet(postingId, created.total, REL_CURRENT).causedBy(action));
                 comment = created.comment;
                 if (comment.premoderating) {
@@ -450,7 +454,9 @@ async function commentPostSaga(action: WithContext<CommentPostAction>): Promise<
             }
         } else {
             if (commentId == null) {
-                await Node.createRemoteComment(action, REL_HOME, receiverName, receiverPostingId, commentSourceText);
+                await Node.createRemoteComment(
+                    action, REL_HOME, receiverName, receiverPostingId, commentSourceText, false, true, idempotencyKey
+                );
             } else {
                 await Node.updateRemoteComment(
                     action, REL_HOME, receiverName, receiverPostingId, commentId, commentSourceText

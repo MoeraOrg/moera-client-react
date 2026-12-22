@@ -34,6 +34,7 @@ export type ComposePostAction = ActionWithPayload<"COMPOSE_POST", {
     captions: Record<string, MediaCaption>;
     compressionPending: boolean;
     prevState: ComposePostPrevState;
+    idempotencyKey: string;
 }>;
 export const composePost = (
     id: string | null,
@@ -41,9 +42,12 @@ export const composePost = (
     postingSourceText: PostingSourceText,
     captions: Record<string, MediaCaption>,
     compressionPending: boolean,
-    prevState: ComposePostPrevState
+    prevState: ComposePostPrevState,
+    idempotencyKey: string
 ): ComposePostAction =>
-    actionWithPayload("COMPOSE_POST", {id, postingText, postingSourceText, captions, compressionPending, prevState});
+    actionWithPayload(
+        "COMPOSE_POST", {id, postingText, postingSourceText, captions, compressionPending, prevState, idempotencyKey}
+    );
 
 export type ComposePostSucceededAction = ActionWithPayload<"COMPOSE_POST_SUCCEEDED", {
     posting: PostingInfo;

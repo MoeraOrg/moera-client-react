@@ -48,6 +48,7 @@ export interface CallApiParams {
     body?: any;
     schema: string;
     decodeBodies?: boolean;
+    idempotencyKey?: string;
     errorFilter?: ErrorFilter;
     onProgress?: ProgressHandler;
 }
@@ -61,6 +62,7 @@ export async function callApi<T>({
     body = null,
     schema,
     decodeBodies = false,
+    idempotencyKey,
     errorFilter = false,
     onProgress
 }: CallApiParams): Promise <T> {
@@ -89,6 +91,9 @@ export async function callApi<T>({
         "Content-Type": body instanceof Blob ? body.type : "application/json",
         "Client-ID": Browser.clientId
     };
+    if (idempotencyKey != null) {
+        headers["Idempotency-Key"] = idempotencyKey;
+    }
     if (body instanceof File) {
         headers["Content-Disposition"] = `attachment; filename*=UTF-8''${encodeURIComponent(body.name)}`;
     }

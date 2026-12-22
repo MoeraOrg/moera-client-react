@@ -11,6 +11,10 @@ export function randomId(len: number = 16): string {
     return Base64js.fromByteArray(buf).replace(/=+$/, "");
 }
 
+export function newIdempotencyKey(): string {
+    return crypto.randomUUID?.() ?? randomId().replaceAll("+", "-").replaceAll("/", "_");
+}
+
 export function hasWindowSelection(): boolean {
     if (window.getSelection) {
         const selection = window.getSelection();

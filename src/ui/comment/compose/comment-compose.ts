@@ -30,6 +30,7 @@ import { htmlToScripture } from "ui/control/richtexteditor/visual/scripture-html
 import { toAvatarDescription } from "util/avatar";
 import { isHtmlEmpty } from "util/html";
 import { MediaWithCaption } from "util/media-with-caption";
+import { newIdempotencyKey } from "util/ui";
 
 interface PropsToValuesProps {
     comment: CommentInfo | null;
@@ -54,6 +55,7 @@ interface ValuesToCommentTextProps {
 }
 
 export interface CommentComposeValues {
+    idempotencyKey: string;
     avatar: AvatarImage | null;
     ownerFullName: string;
     body: RichTextValue;
@@ -188,6 +190,7 @@ export const commentComposeLogic = {
         [linkPreviews, bodyUrls, media] = bodyToLinkPreviews(body, linkPreviewsInfo, media);
 
         return {
+            idempotencyKey: newIdempotencyKey(),
             avatar,
             ownerFullName,
             body: new RichTextValue(body, bodyFormat, media),
@@ -213,12 +216,13 @@ export const commentComposeLogic = {
         if (formik.props.receiverPostingId != null && commentText != null) {
             dispatch(commentPost(
                 formik.props.receiverPostingId,
-                formik.props.comment != null ? formik.props.comment.id : null,
+                formik.props.comment?.id ?? null,
                 commentText,
                 commentSourceText,
                 mediaToCaptions(values.body.media),
                 mediaIsCompressionPending(values.body.media, formik.props.comment?.media),
-                formik.props.formId
+                formik.props.formId,
+                values.idempotencyKey
             ));
         }
         formik.setSubmitting(false);

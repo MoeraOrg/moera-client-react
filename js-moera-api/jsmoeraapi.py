@@ -492,6 +492,11 @@ def generate_sagas(api: Any, structs: dict[str, Structure], afile: TextIO) -> No
             else:
                 auth = ''
 
+            idempotency = ''
+            if request.get('idempotency-key'):
+                params += ', idempotencyKey: string = newIdempotencyKey()'
+                idempotency = ', idempotencyKey'
+
             method = request['type']
             location: str = request['url']
             if len(url_params) > 0:
@@ -551,7 +556,7 @@ def generate_sagas(api: Any, structs: dict[str, Structure], afile: TextIO) -> No
             decode_bodies = ''
             if result_body:
                 decode_bodies = ', decodeBodies: true'
-            call_params = (f'        caller, nodeName, method: "{method}", location{body}{auth}'
+            call_params = (f'        caller, nodeName, method: "{method}", location{body}{auth}{idempotency}'
                            f', schema: "{result_schema}"{decode_bodies}, errorFilter\n')
             afile.write(comma_wrap(call_params, 2))
             afile.write('    });\n')
@@ -579,6 +584,7 @@ import { ProgressHandler } from 'api/fetcher';
 import { ClientAction } from "state/action";
 import { WithContext } from "state/action-types";
 import { RelNodeName } from "util/rel-node-name";
+import { newIdempotencyKey } from "util/ui";
 import { urlWithParameters, ut } from "util/url";
 import { commaSeparatedFlags } from "util/misc";
 '''

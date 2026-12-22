@@ -322,6 +322,7 @@ export type CommentPostAction = ActionWithPayload<"COMMENT_POST", {
     captions: Record<string, MediaCaption>;
     compressionPending: boolean;
     formId: number | null;
+    idempotencyKey: string;
 }>;
 export const commentPost = (
     postingId: string,
@@ -330,11 +331,12 @@ export const commentPost = (
     commentSourceText: CommentSourceText,
     captions: Record<string, MediaCaption>,
     compressionPending: boolean,
-    formId: number | null
+    formId: number | null,
+    idempotencyKey: string
 ): CommentPostAction =>
     actionWithPayload(
         "COMMENT_POST",
-        {postingId, commentId, commentText, commentSourceText, captions, compressionPending, formId}
+        {postingId, commentId, commentText, commentSourceText, captions, compressionPending, formId, idempotencyKey}
     );
 
 export type CommentPostedAction = ActionWithPayload<"COMMENT_POSTED", {
