@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
 import { useTranslation } from 'react-i18next';
@@ -136,7 +136,8 @@ export default function FeedPage({nodeName, feedName, visible, onNavigationUpdat
         }
     }, [mostRecentMoment]);
 
-    const positionFeed = useCallback(() => {
+    // Clearing a lazy anchor during resize delivery must not restart observation in the same frame.
+    const positionFeed = useEffectEvent(() => {
         if (!visible) {
             scrollPosition.current = null;
             return;
@@ -172,10 +173,7 @@ export default function FeedPage({nodeName, feedName, visible, onNavigationUpdat
             restoreScrollPosition(beginning !== prevBeginning.current);
         }
         prevBeginning.current = beginning;
-    }, [
-        after, anchor, before, beginning, dispatch, feedName, nodeName, rememberScrollPosition,
-        restoreScrollPosition, scrollTo, visible
-    ]);
+    });
 
     // Compensate before refreshing the saved offset, even when the story list did not change.
     useLayoutEffect(() => {
@@ -200,7 +198,7 @@ export default function FeedPage({nodeName, feedName, visible, onNavigationUpdat
             active = false;
             observer.disconnect();
         };
-    }, [positionFeed, stories, visible]);
+    }, [stories, visible]);
 
     const loadFuture = useCallback(() => {
         if (loadingFuture || before >= Number.MAX_SAFE_INTEGER) {

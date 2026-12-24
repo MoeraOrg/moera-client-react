@@ -399,6 +399,30 @@ describe("feed scrolling", () => {
         expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({type: "FEED_SCROLLED_TO_ANCHOR"}));
     });
 
+    test("does not restart resize observation when positioning a lazy anchor clears it", () => {
+        feed.anchor = 100;
+        heights[100] = 0;
+        render();
+        mockDispatch.mockImplementation(action => {
+            if (action.type === "FEED_SCROLLED_TO_ANCHOR") {
+                feed.anchor = null;
+            }
+        });
+
+        heights[100] = 300;
+        resizePosting(100);
+
+        expect(positions[100]).toBe(35);
+        expect(resizeObservers).toHaveLength(1);
+
+        mockDispatch.mockClear();
+        positions[100] += 80;
+        resizePosting(300);
+
+        expect(positions[100]).toBe(35);
+        expect(mockDispatch).not.toHaveBeenCalledWith(expect.objectContaining({type: "FEED_SCROLLED_TO_ANCHOR"}));
+    });
+
     test("does not scroll when the saved posting has been removed", () => {
         render();
         feed.stories = feed.stories.filter(story => story.moment !== 100);
