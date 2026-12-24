@@ -12,16 +12,19 @@ import {
     postingCommentsSubscribe,
     postingCommentsUnsubscribe,
     postingCopyLink,
-    postingDelete
+    postingDelete,
+    postingSave
 } from "state/postings/actions";
 import { storyDelete, storyPinningUpdate } from "state/stories/actions";
 import { openChangeDateDialog } from "state/changedatedialog/actions";
 import { openSourceDialog } from "state/sourcedialog/actions";
 import { entryCopyText } from "state/entrycopytextdialog/actions";
 import { getHomeOwnerName } from "state/home/selectors";
-import { isPermitted } from "state/node/selectors";
+import { getOwnerName, isAtHomeNode, isPermitted } from "state/node/selectors";
 import { getSetting } from "state/settings/selectors";
 import {
+    getHomePostingByRemote,
+    getMinimalPostingStory,
     getPostingCommentAddedInstantBlockId,
     getPostingCommentsSubscriptionId,
     isPostingSheriff,
@@ -31,6 +34,9 @@ import { commentsShowInvisibleSet } from "state/detailedposting/actions";
 import { hasInvisibleComments, isCommentsShowInvisible } from "state/detailedposting/selectors";
 import { openSheriffOrderDialog, sheriffOrderDelete } from "state/sherifforderdialog/actions";
 import { recommendationAllow, recommendationDont } from "state/feeds/actions";
+import { isSavedFeed } from "state/feeds/saved-feeds";
+import { nodeCardPrepare } from "state/nodecards/actions";
+import { getNodeCard } from "state/nodecards/selectors";
 import { useDispatcher } from "ui/hook";
 import { MinimalStoryInfo } from "ui/types";
 import { DropdownMenu, DropdownMenuItems } from "ui/control";
@@ -38,8 +44,6 @@ import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
 import { formatFullName } from "util/names";
 import { ut } from "util/url";
 import "ui/entry/EntryMenu.css";
-import { nodeCardPrepare } from "state/nodecards/actions";
-import { getNodeCard } from "state/nodecards/selectors";
 
 interface Props {
     posting: PostingInfo;
@@ -49,7 +53,9 @@ interface Props {
 }
 
 function PostingMenuItems({posting, feedName, story, detailed}: Props) {
+    const atHome = useSelector(isAtHomeNode);
     const homeOwnerName = useSelector(getHomeOwnerName);
+    const nodeOwnerName = useSelector(getOwnerName);
     const commentsSubscriptionId = useSelector((state: ClientState) =>
         getPostingCommentsSubscriptionId(state, posting.id, REL_CURRENT)
     );
@@ -81,6 +87,7 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const onCopyText = () =>
         dispatch(entryCopyText(posting.body, "ask", posting.receiverName ?? REL_CURRENT, posting.media ?? null));
 
+    const receiverName = posting.receiverName ?? nodeOwnerName;
     const ownerName = posting.receiverName ?? posting.ownerName;
     const fullName = (posting.receiverName != null ? posting.receiverFullName : posting.ownerFullName) ?? null;
     const gender = (posting.receiverName != null ? posting.receiverGender : posting.ownerGender) ?? null;
@@ -94,6 +101,17 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const ownPosting = ownerName === homeOwnerName;
     const followingComments = ownPosting ? commentAddedInstantBlockId == null : commentsSubscriptionId != null;
     const originalDeleted = posting.receiverDeletedAt != null;
+
+    const homePosting = useSelector((state: ClientState) =>
+        atHome ? posting : (receiverName != null ? getHomePostingByRemote(state, receiverName, postingId) : null)
+    );
+    const postingSaveable = homeOwnerName != null && (homePosting != null || (receiverName != null && !originalDeleted));
+    const favoritesStory = atHome && feedName === "favorites" && story != null
+        ? story
+        : getMinimalPostingStory(homePosting, "favorites");
+    const readLaterStory = atHome && feedName === "read-later" && story != null
+        ? story
+        : getMinimalPostingStory(homePosting, "read-later");
 
     useEffect(() => {
         if (homeOwnerName != null && ownerName != null && !ownPosting) {
@@ -116,6 +134,34 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
             dispatch(postingCommentsUnsubscribe(posting.id, REL_CURRENT));
         }
     }
+
+    const onAddToFavorites = () => {
+        if (homePosting != null) {
+            dispatch(postingSave(homePosting.id, REL_HOME, "favorites"));
+        } else if (receiverName != null) {
+            dispatch(postingSave(postingId, receiverName, "favorites"));
+        }
+    };
+
+    const onRemoveFromFavorites = () => {
+        if (homePosting != null && favoritesStory != null) {
+            dispatch(storyDelete(REL_HOME, favoritesStory, "favorites", homePosting.id));
+        }
+    };
+
+    const onAddToReadLater = () => {
+        if (homePosting != null) {
+            dispatch(postingSave(homePosting.id, REL_HOME, "read-later"));
+        } else if (receiverName != null) {
+            dispatch(postingSave(postingId, receiverName, "read-later"));
+        }
+    };
+
+    const onRemoveFromReadLater = () => {
+        if (homePosting != null && readLaterStory != null) {
+            dispatch(storyDelete(REL_HOME, readLaterStory, "read-later", homePosting.id));
+        }
+    };
 
     const onDelete = () => {
         const repostsLeft = (posting.feedReferences?.filter(r => r.feedName === "timeline") ?? []).length - 1;
@@ -253,6 +299,34 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
                 show: (posting.receiverName == null || feedName === "timeline") && storyEditable
             },
             {
+                title: t("add-to-favorites"),
+                nodeName: REL_CURRENT,
+                href: postingHref,
+                onClick: onAddToFavorites,
+                show: postingSaveable && favoritesStory == null
+            },
+            {
+                title: t("remove-from-favorites"),
+                nodeName: REL_CURRENT,
+                href: postingHref,
+                onClick: onRemoveFromFavorites,
+                show: postingSaveable && favoritesStory != null
+            },
+            {
+                title: t("read-later"),
+                nodeName: REL_CURRENT,
+                href: postingHref,
+                onClick: onAddToReadLater,
+                show: postingSaveable && readLaterStory == null
+            },
+            {
+                title: t("remove-from-read-later"),
+                nodeName: REL_CURRENT,
+                href: postingHref,
+                onClick: onRemoveFromReadLater,
+                show: postingSaveable && readLaterStory != null
+            },
+            {
                 divider: true
             },
             {
@@ -290,7 +364,7 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
                 nodeName: REL_CURRENT,
                 href: postingHref,
                 onClick: onDelete,
-                show: postingDeletable
+                show: postingDeletable && !isSavedFeed(feedName)
             },
             {
                 divider: true

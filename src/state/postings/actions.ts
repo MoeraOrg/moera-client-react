@@ -7,6 +7,7 @@ import {
     ReactionTotalsInfo,
     SubscriptionType
 } from "api";
+import { SavedFeedName } from "state/feeds/saved-feeds";
 import { PostingReference } from "state/postings/state";
 import { MinimalStoryInfo } from "ui/types";
 import { RelNodeName } from "util/rel-node-name";
@@ -44,6 +45,14 @@ export type PostingsSetAction = ActionWithPayload<"POSTINGS_SET", {
 }>;
 export const postingsSet = (postings: PostingInfo[], nodeName: RelNodeName | string): PostingsSetAction =>
     actionWithPayload("POSTINGS_SET", {postings, nodeName});
+
+export type PostingSaveAction = ActionWithPayload<"POSTING_SAVE", {
+    id: string;
+    nodeName: RelNodeName | string;
+    feedName: SavedFeedName;
+}>;
+export const postingSave = (id: string, nodeName: RelNodeName | string, feedName: SavedFeedName): PostingSaveAction =>
+    actionWithPayload("POSTING_SAVE", {id, nodeName, feedName});
 
 export type PostingDeleteAction = ActionWithPayload<"POSTING_DELETE", {
     id: string;
@@ -365,6 +374,7 @@ export type PostingsAnyAction =
     | PostingSetAction
     | PostingReferencesSetAction
     | PostingsSetAction
+    | PostingSaveAction
     | PostingDeleteAction
     | PostingDeletedAction
     | PostingDeleteFailedAction

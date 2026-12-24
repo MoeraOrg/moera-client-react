@@ -73,6 +73,18 @@ export type GoToNewsAction = GoToPageAction<"news", {
 export const goToNews = (at: number | null = null): GoToNewsAction =>
     goToPage("news", {at}, true);
 
+export type GoToFavoritesAction = GoToPageAction<"favorites", {
+    at: number | null;
+}>;
+export const goToFavorites = (at: number | null = null): GoToFavoritesAction =>
+    goToPage("favorites", {at}, true);
+
+export type GoToReadLaterAction = GoToPageAction<"read-later", {
+    at: number | null;
+}>;
+export const goToReadLater = (at: number | null = null): GoToReadLaterAction =>
+    goToPage("read-later", {at}, true);
+
 export type GoToPeopleAction = GoToPageAction<"people", {}>;
 export const goToPeople = (): GoToPeopleAction =>
     goToPage("people", {});
@@ -168,6 +180,8 @@ export type GoToPageAnyAction =
     | GoToSettingsAction
     | GoToPageAction<"news", GoToComposeAction["payload"]["details"]>
     | GoToNewsAction
+    | GoToFavoritesAction
+    | GoToReadLaterAction
     | GoToPeopleAction
     | GoToComplaintsAction
     | GoToRemovalAction

@@ -6,12 +6,14 @@ import { ClientState } from "state/state";
 import { isDetailedPostingPositioned } from "state/detailedposting/selectors";
 import { isGooglePlayHiding } from "state/node/selectors";
 import { isFeedGeneralReady, isFeedSheriff, isFeedSheriffMarked } from "state/feeds/selectors";
+import { isSavedFeed } from "state/feeds/saved-feeds";
 import { Loading } from "ui/control";
 import GooglePlayProhibitedPage from "ui/page/GooglePlayProhibitedPage";
 import TimelinePage from "ui/feed/TimelinePage";
 import ProfilePage from "ui/profile/ProfilePage";
 import DetailedPostingPage from "ui/detailedposting/DetailedPostingPage";
 import NewsPage from "ui/feed/NewsPage";
+import SavedPage from "ui/feed/SavedPage";
 import SearchPage from "ui/search/SearchPage";
 import ExplorePage from "ui/explore/ExplorePage";
 import ActivePeoplePage from "ui/explore/ActivePeoplePage";
@@ -41,6 +43,7 @@ export default function CurrentPage() {
         if (
             page !== "timeline"
             && page !== "news"
+            && !isSavedFeed(page)
             && page !== "explore"
             && (page !== "detailedposting" || !positioned)
         ) {
@@ -73,6 +76,9 @@ export default function CurrentPage() {
             );
         case "news":
             return <NewsPage/>;
+        case "favorites":
+        case "read-later":
+            return <SavedPage feedName={page}/>;
         case "people":
             return (
                 <Suspense fallback={<Loading overlay large/>}>

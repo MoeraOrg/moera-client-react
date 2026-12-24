@@ -1,9 +1,12 @@
+import { StoryInfo } from "api";
 import { disj, inv, trigger } from "state/trigger";
 import { updateLocation } from "state/navigation/actions";
 import {
     isAtDetailedPostingPage,
     isAtExplorePage,
+    isAtFavoritesPage,
     isAtNewsPage,
+    isAtReadLaterPage,
     isAtTimelinePage,
     isInProfilePages
 } from "state/navigation/selectors";
@@ -28,7 +31,6 @@ import {
     isFeedStatusToBeLoaded,
     isFeedToBeLoaded
 } from "state/feeds/selectors";
-import { StoryInfo } from "api";
 import {
     EventAction,
     FeedStatusUpdatedEvent,
@@ -56,6 +58,14 @@ const toStory = (eventPayload: Omit<StoryAddedEvent | StoryUpdatedEvent | StoryD
     createdAt: now()
 });
 
+const feedPages = [
+    {feedName: "timeline", isAtPage: isAtTimelinePage},
+    {feedName: "news", isAtPage: isAtNewsPage},
+    {feedName: "explore", isAtPage: isAtExplorePage},
+    {feedName: "favorites", isAtPage: isAtFavoritesPage},
+    {feedName: "read-later", isAtPage: isAtReadLaterPage}
+];
+
 export default [
     trigger(
         "GO_TO_PAGE",
@@ -63,51 +73,23 @@ export default [
             && isFeedGeneralToBeLoaded(state, REL_CURRENT, "timeline"),
         feedGeneralLoad(REL_CURRENT, "timeline")
     ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtTimelinePage(state) && isFeedStatusToBeLoaded(state, REL_CURRENT, "timeline"),
-        feedStatusLoad(REL_CURRENT, "timeline")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtNewsPage(state) && isFeedStatusToBeLoaded(state, REL_CURRENT, "news"),
-        feedStatusLoad(REL_CURRENT, "news")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtExplorePage(state) && isFeedStatusToBeLoaded(state, REL_CURRENT, "explore"),
-        feedStatusLoad(REL_CURRENT, "explore")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtTimelinePage(state) && isFeedFutureToBeLoaded(state, REL_CURRENT, "timeline"),
-        feedFutureSliceLoad(REL_CURRENT, "timeline")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtTimelinePage(state) && isFeedPastToBeLoaded(state, REL_CURRENT, "timeline"),
-        feedPastSliceLoad(REL_CURRENT, "timeline")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtNewsPage(state) && isFeedFutureToBeLoaded(state, REL_CURRENT, "news"),
-        feedFutureSliceLoad(REL_CURRENT, "news")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtNewsPage(state) && isFeedPastToBeLoaded(state, REL_CURRENT, "news"),
-        feedPastSliceLoad(REL_CURRENT, "news")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtExplorePage(state) && isFeedFutureToBeLoaded(state, REL_CURRENT, "explore"),
-        feedFutureSliceLoad(REL_CURRENT, "explore")
-    ),
-    trigger(
-        ["GO_TO_PAGE", "HOME_READY"],
-        state => isAtExplorePage(state) && isFeedPastToBeLoaded(state, REL_CURRENT, "explore"),
-        feedPastSliceLoad(REL_CURRENT, "explore")
-    ),
+    ...feedPages.flatMap(({feedName, isAtPage}) => [
+        trigger(
+            ["GO_TO_PAGE", "HOME_READY"],
+            state => isAtPage(state) && isFeedStatusToBeLoaded(state, REL_CURRENT, feedName),
+            feedStatusLoad(REL_CURRENT, feedName)
+        ),
+        trigger(
+            ["GO_TO_PAGE", "HOME_READY"],
+            state => isAtPage(state) && isFeedFutureToBeLoaded(state, REL_CURRENT, feedName),
+            feedFutureSliceLoad(REL_CURRENT, feedName)
+        ),
+        trigger(
+            ["GO_TO_PAGE", "HOME_READY"],
+            state => isAtPage(state) && isFeedPastToBeLoaded(state, REL_CURRENT, feedName),
+            feedPastSliceLoad(REL_CURRENT, feedName)
+        )
+    ]),
     trigger("GO_TO_PAGE", state => isAtTimelinePage(state), feedVisitRecord),
     trigger("FEED_SCROLLED", true, updateLocation),
     trigger(

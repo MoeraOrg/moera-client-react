@@ -10,8 +10,8 @@ import { getFeedTitle } from "ui/feed/feeds";
 import { REL_CURRENT } from "util/rel-node-name";
 
 export function transform(srcInfo: LocationInfo, dstInfo: LocationInfo): ClientAction[] {
-    const before = dstInfo.parameters["before"];
-    return [goToNews(before != null ? parseInt(before) : null)];
+    const before = parseInt(dstInfo.parameters["before"] ?? "");
+    return [goToNews(Number.isFinite(before) ? before : null)];
 }
 
 export function build(state: ClientState, info: LocationInfo): LocationInfo {

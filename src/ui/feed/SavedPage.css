@@ -1,0 +1,15 @@
+@media only screen and (--mobile) {
+    .saved-page .feed-top-box {
+        top: calc(var(--page-header-height) + 3.5rem);
+    }
+}
+
+@media only screen and (--desktop) {
+    .saved-page.tabbed-page #back-box .underlined-tabs {
+        padding: .25rem 1.5rem 0;
+    }
+
+    .saved-page .feed-top-box {
+        top: calc(var(--page-header-height) + 3rem);
+    }
+}

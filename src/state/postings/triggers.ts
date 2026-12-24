@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 
+import { ClientState } from "state/state";
 import { trigger } from "state/trigger";
 import {
     EventAction,
@@ -18,12 +19,30 @@ import {
     postingSharingsSet
 } from "state/postings/actions";
 import { WithContext } from "state/action-types";
-import { isPostingCached } from "state/postings/selectors";
+import { getPostingState, isPostingCached } from "state/postings/selectors";
 import { StoryAddedAction, StoryUpdatedAction } from "state/stories/actions";
 import { isFeedMomentLoaded } from "state/feeds/selectors";
+import { isSavedFeed } from "state/feeds/saved-feeds";
 import { isConnectedToHome } from "state/home/selectors";
 import { flashBox } from "state/flashbox/actions";
 import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
+
+function shouldLoadStoryPosting(
+    state: ClientState, signal: WithContext<StoryAddedAction | StoryUpdatedAction>
+): boolean {
+    const {nodeName, story: {postingId, feedName, moment, remoteNodeName, remotePostingId}} = signal.payload;
+
+    if (postingId == null || isPostingCached(state, postingId, nodeName)) {
+        return false;
+    }
+    if (isFeedMomentLoaded(state, nodeName, feedName, moment)) {
+        return true;
+    }
+    // Saving can finish while the user is viewing the original or a repost on another node.
+    return signal.type === "STORY_ADDED" && nodeName === REL_HOME && isSavedFeed(feedName)
+        && remoteNodeName != null && remotePostingId != null
+        && getPostingState(state, remotePostingId, remoteNodeName) != null;
+}
 
 export default [
     trigger(
@@ -36,12 +55,7 @@ export default [
     ),
     trigger(
         ["STORY_ADDED", "STORY_UPDATED"],
-        (state, signal: (WithContext<StoryAddedAction> | WithContext<StoryUpdatedAction>)) =>
-            signal.payload.story.postingId != null
-            && isFeedMomentLoaded(
-                state, signal.payload.nodeName, signal.payload.story.feedName, signal.payload.story.moment
-            )
-            && !isPostingCached(state, signal.payload.story.postingId, signal.payload.nodeName),
+        shouldLoadStoryPosting,
         signal => postingLoad(signal.payload.story.postingId!, signal.payload.nodeName)
     ),
     trigger("POSTING_COMMENTS_SUBSCRIBED", true, () => flashBox(i18n.t("following-comments"))),

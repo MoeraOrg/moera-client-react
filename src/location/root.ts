@@ -4,12 +4,14 @@ import {
     isAtConnectPage,
     isAtDetailedPostingPage,
     isAtEmailVerifiedPage,
+    isAtFavoritesPage,
     isAtGrantPage,
     isAtInstantsPage,
     isAtMnemonicPage,
     isAtNewsPage,
     isAtPeoplePage,
     isAtProfilePage,
+    isAtReadLaterPage,
     isAtRecommendationLanguagesPage,
     isAtRemovalPage,
     isAtSearchPage,
@@ -24,6 +26,7 @@ import { build as complaintsBuild, transform as complaintsTransform } from "loca
 import { build as composeBuild, transform as composeTransform } from "location/compose";
 import { build as connectBuild, transform as connectTransform } from "location/connect";
 import { build as exploreBuild, transform as exploreTransform } from "location/explore";
+import { build as favoritesBuild, transform as favoritesTransform } from "location/favorites";
 import { build as grantBuild, transform as grantTransform } from "location/grant";
 import { build as instantsBuild, transform as instantsTransform } from "location/instants";
 import { build as mnemonicBuild, transform as mnemonicTransform } from "location/mnemonic";
@@ -31,6 +34,7 @@ import { build as newsBuild, transform as newsTransform } from "location/news";
 import { build as peopleBuild, transform as peopleTransform } from "location/people";
 import { build as postBuild, transform as postTransform } from "location/post";
 import { build as profileBuild, transform as profileTransform } from "location/profile";
+import { build as readLaterBuild, transform as readLaterTransform } from "location/read-later";
 import {
     build as recommendationLanguagesBuild,
     transform as recommendationLanguagesTransform
@@ -65,6 +69,12 @@ export function transform(srcInfo: LocationInfo, dstInfo: LocationInfo): ClientA
     }
     if (dstInfo.directories[0] === "news") {
         return newsTransform(srcInfo, dstInfo);
+    }
+    if (dstInfo.directories[0] === "favorites") {
+        return favoritesTransform(srcInfo, dstInfo);
+    }
+    if (dstInfo.directories[0] === "read-later") {
+        return readLaterTransform(srcInfo, dstInfo);
     }
     if (dstInfo.directories[0] === "people") {
         return peopleTransform(srcInfo, dstInfo);
@@ -127,6 +137,12 @@ export function build(state: ClientState, info: LocationInfo): LocationInfo {
     }
     if (isAtNewsPage(state)) {
         return newsBuild(state, info);
+    }
+    if (isAtFavoritesPage(state)) {
+        return favoritesBuild(state, info);
+    }
+    if (isAtReadLaterPage(state)) {
+        return readLaterBuild(state, info);
     }
     if (isAtPeoplePage(state)) {
         return peopleBuild(state, info);

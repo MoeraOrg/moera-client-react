@@ -26,6 +26,7 @@ import { profileSet } from "state/profile/actions";
 import { settingsUpdate } from "state/settings/actions";
 import { getSettingNode } from "state/settings/selectors";
 import { flashBox } from "state/flashbox/actions";
+import { isSavedFeed } from "state/feeds/saved-feeds";
 import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
 import { deserializeSheriffs, serializeSheriffs } from "util/sheriff";
 
@@ -100,6 +101,9 @@ async function storyDeleteSaga(action: WithContext<StoryDeleteAction>): Promise<
     try {
         await Node.deleteStory(action, nodeName, story.id);
         dispatch(storyDeleted(nodeName, story, feedName, postingId).causedBy(action));
+        if (isSavedFeed(feedName)) {
+            dispatch(flashBox(i18n.t(`removed-from-${feedName}`)).causedBy(action));
+        }
     } catch (e) {
         dispatch(errorThrown(e));
     }

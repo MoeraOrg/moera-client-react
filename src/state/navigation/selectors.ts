@@ -1,4 +1,4 @@
-import { isAtNode } from "state/node/selectors";
+import { isAtHomeNode, isAtNode } from "state/node/selectors";
 import { ClientState } from "state/state";
 
 export function isAtTimelinePage(state: ClientState): boolean {
@@ -23,6 +23,14 @@ export function isAtSettingsPage(state: ClientState): boolean {
 
 export function isAtNewsPage(state: ClientState): boolean {
     return isAtNode(state) && state.navigation.page === "news";
+}
+
+export function isAtFavoritesPage(state: ClientState): boolean {
+    return state.navigation.page === "favorites" && isAtNode(state) && isAtHomeNode(state);
+}
+
+export function isAtReadLaterPage(state: ClientState): boolean {
+    return state.navigation.page === "read-later" && isAtNode(state) && isAtHomeNode(state);
 }
 
 export function isAtPeoplePage(state: ClientState): boolean {

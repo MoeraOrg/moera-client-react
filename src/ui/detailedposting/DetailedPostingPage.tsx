@@ -11,7 +11,7 @@ import { getOwnerFullName, getOwnerName, isAtHomeNode, isGooglePlayHiding } from
 import { isConnectedToHome } from "state/home/selectors";
 import { detailedPostingLoad } from "state/detailedposting/actions";
 import { getDetailedPosting, isDetailedPostingBeingDeleted } from "state/detailedposting/selectors";
-import { getPostingFeedReference, isPostingSheriffProhibited } from "state/postings/selectors";
+import { getMinimalPostingStory, isPostingSheriffProhibited } from "state/postings/selectors";
 import { useDispatcher, useIsTinyScreen } from "ui/hook";
 import { Button, Loading, OnlyDesktop } from "ui/control";
 import { MinimalStoryInfo } from "ui/types";
@@ -32,17 +32,6 @@ import { REL_CURRENT, REL_HOME, RelNodeName } from "util/rel-node-name";
 import { formatFullName } from "util/names";
 import "./DetailedPostingPage.css";
 
-function getStory(posting: PostingInfo, feedName: string): MinimalStoryInfo & {feedName: string} | null {
-    const feedReference = getPostingFeedReference(posting, feedName);
-    if (feedReference == null) {
-        return null;
-    }
-    return {
-        id: feedReference.storyId,
-        ...feedReference
-    }
-}
-
 function getBackFeedAndStory(
     atHome: boolean,
     nodeName: string | null,
@@ -57,35 +46,24 @@ function getBackFeedAndStory(
     backHref: string,
     backTitle: string
 } {
-    if (posting == null) {
-        return {feedName: null, story: null, backNodeName: REL_HOME, backHref: newsHref, backTitle: t("back-news")};
+    const feeds = atHome ? ["timeline", "news", "explore", "favorites", "read-later"] : ["timeline"];
+    for (const feedName of feeds) {
+        const story = getMinimalPostingStory(posting, feedName);
+        if (story == null) {
+            continue;
+        }
+        const backTitle = feedName === "timeline"
+            ? (atHome ? t("back-your-posts") : t("back-posts", {name: formatFullName(nodeName, nodeFullName)}))
+            : t(`back-${feedName}`);
+        return {
+            feedName,
+            story,
+            backNodeName: feedName === "timeline" ? REL_CURRENT : REL_HOME,
+            backHref: `/${feedName}?before=${story.moment}`,
+            backTitle
+        };
     }
-
-    let story = getStory(posting, "timeline");
-    let backNodeName = REL_CURRENT;
-    let backHref = "/timeline";
-    let backTitle = atHome ? t("back-your-posts") : t("back-posts", {name: formatFullName(nodeName, nodeFullName)});
-    if (story == null && atHome) {
-        story = getStory(posting, "news");
-        backNodeName = REL_HOME;
-        backHref = "/news";
-        backTitle = t("back-news");
-    }
-    if (story == null && atHome) {
-        story = getStory(posting, "explore");
-        backNodeName = REL_HOME;
-        backHref = "/explore";
-        backTitle = t("back-explore");
-    }
-    if (story == null) {
-        backNodeName = REL_HOME;
-        backHref = newsHref;
-        backTitle = t("back-news");
-    } else {
-        backHref = `${backHref}?before=${story.moment}`;
-    }
-
-    return {feedName: story?.feedName ?? null, story, backNodeName, backHref, backTitle};
+    return {feedName: null, story: null, backNodeName: REL_HOME, backHref: newsHref, backTitle: t("back-news")};
 }
 
 export default function DetailedPostingPage() {

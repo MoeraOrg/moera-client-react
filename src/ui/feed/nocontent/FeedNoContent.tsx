@@ -69,6 +69,20 @@ export default function FeedNoContent({nodeName, feedName}: Props) {
                         <div className="instructions">{t("feed-currently-empty")}</div>
                     </>
                 }
+                {feedName === "favorites" &&
+                    <>
+                        <NoNews/>
+                        <div className="caption">{tTitle(t("nothing-saved"))}</div>
+                        <div className="instructions px-3">{t("choose-add-favorites")}</div>
+                    </>
+                }
+                {feedName === "read-later" &&
+                    <>
+                        <NoNews/>
+                        <div className="caption">{tTitle(t("nothing-saved"))}</div>
+                        <div className="instructions px-3">{t("choose-read-later")}</div>
+                    </>
+                }
                 {feedName === "explore" &&
                     <>
                         <NoNews/>

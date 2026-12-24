@@ -44,6 +44,7 @@ import { ReactComponent as msExpandCircleDown } from "ui/material-symbols/expand
 import { ReactComponent as msExpandCircleDownFilled40 } from "ui/material-symbols/expand_circle_down_filled40.isvg";
 import { ReactComponent as msExpandCircleUpFilled40 } from "ui/material-symbols/expand_circle_up_filled40.isvg";
 import { ReactComponent as msExplore } from "ui/material-symbols/explore.isvg";
+import { ReactComponent as msFavorite } from "ui/material-symbols/favorite.isvg";
 import { ReactComponent as msFileSave } from "ui/material-symbols/file_save.isvg";
 import { ReactComponent as msFinance } from "ui/material-symbols/finance.isvg";
 import { ReactComponent as msFormatBold } from "ui/material-symbols/format_bold.isvg";
@@ -198,6 +199,7 @@ export {
     msExpandCircleDownFilled40,
     msExpandCircleUpFilled40,
     msExplore,
+    msFavorite,
     msFileSave,
     msFinance,
     msFormatBold,

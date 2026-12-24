@@ -7,8 +7,9 @@ import { isSheriffGoverned, isSheriffMarked } from "util/sheriff";
 import { now } from "util/misc";
 import { absoluteNodeName, RelNodeName } from "util/rel-node-name";
 import { isMediaDirectPathExpiring } from "util/media-images";
+import { MinimalStoryInfo } from "ui/types";
 
-function getPostingState(
+export function getPostingState(
     state: ClientState, id: string | null, nodeName: RelNodeName | string
 ): PostingState | undefined {
     if (id == null) {
@@ -30,6 +31,31 @@ export function getPosting(
     return getPostingState(state, id, nodeName)?.posting ?? null;
 }
 
+function getCopyOnNode(
+    state: ClientState, original: PostingState | undefined, nodeName: string
+): ExtPostingInfo | null {
+    for (const ref of original?.picked ?? []) {
+        if (ref.nodeName === nodeName) {
+            const posting = getPosting(state, ref.postingId, nodeName);
+            if (posting != null) {
+                return posting;
+            }
+        }
+    }
+    return null;
+}
+
+export function getHomePostingByRemote(state: ClientState, nodeName: string, id: string): ExtPostingInfo | null {
+    const home = getHomeOwnerName(state);
+    if (home == null) {
+        return null;
+    }
+    if (nodeName === home) {
+        return getPosting(state, id, home);
+    }
+    return getCopyOnNode(state, getPostingState(state, id, nodeName), home);
+}
+
 export function getPickedPosting(
     state: ClientState, id: string, nodeName: RelNodeName | string, alternativeNodeName?: RelNodeName | string
 ): {posting: ExtPostingInfo; nodeName: string} | null {
@@ -47,13 +73,9 @@ export function getPickedPosting(
         if (name == null) {
             continue;
         }
-        for (const reference of postingState?.picked ?? []) {
-            if (reference.nodeName === name) {
-                const posting = getPosting(state, reference.postingId, name);
-                if (posting != null) {
-                    return {posting, nodeName: name};
-                }
-            }
+        const posting = getCopyOnNode(state, postingState, name);
+        if (posting != null) {
+            return {posting, nodeName: name};
         }
     }
 
@@ -105,20 +127,20 @@ export function getPostingMoment(posting: Pick<PostingInfo, "feedReferences">, f
     return ref ? ref.moment : null;
 }
 
-export function getPostingStory(posting: PostingInfo, feedName: string): StoryInfo | null {
+export function getMinimalPostingStory(
+    posting: PostingInfo | null, feedName: string
+): MinimalStoryInfo & {feedName: string} | null {
     const ref = getPostingFeedReference(posting, feedName);
     if (ref == null) {
         return null;
     }
-    const story: StoryInfo & {storyId?: any} = {
-        ...ref,
-        id: ref.storyId,
-        posting,
-        storyType: "posting-added" as const,
-        createdAt: now()
-    };
-    delete story.storyId;
-    return story;
+    const {storyId, ...story} = ref;
+    return {...story, id: storyId};
+}
+
+export function getPostingStory(posting: PostingInfo, feedName: string): StoryInfo | null {
+    const story = getMinimalPostingStory(posting, feedName);
+    return story != null ? {...story, posting, storyType: "posting-added", createdAt: now()} : null;
 }
 
 interface FullPostingId {

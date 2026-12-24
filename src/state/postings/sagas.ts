@@ -35,6 +35,7 @@ import {
     PostingReactionLoadAction,
     postingReactionSet,
     PostingReactionsReloadAction,
+    PostingSaveAction,
     PostingsMaintenanceAction,
     postingsPrune,
     postingSet,
@@ -74,6 +75,12 @@ import { ut } from "util/url";
 
 export default [
     saga("POSTINGS_MAINTENANCE", "", postingsMaintenanceSaga),
+    saga(
+        "POSTING_SAVE",
+        ({nodeName, id, feedName}, context) =>
+            `${context.homeOwnerName}:${absoluteNodeName(nodeName, context)}:${id}:${feedName}`,
+        postingSaveSaga
+    ),
     saga("POSTING_DELETE", payload => payload.id, postingDeleteSaga),
     saga(
         "POSTING_LOAD",
@@ -197,6 +204,22 @@ async function postingsMaintenanceSaga(action: WithContext<PostingsMaintenanceAc
     await Promise.resolve();
     const references = getReferencedPostings(select());
     dispatch(postingsPrune(references, now()).causedBy(action));
+}
+
+async function postingSaveSaga(action: WithContext<PostingSaveAction>): Promise<void> {
+    const {id, nodeName, feedName} = action.payload;
+    const source = absoluteNodeName(nodeName, action.context);
+    const publications = [{feedName, viewed: true, read: feedName === "favorites"}];
+    try {
+        if (source === action.context.homeOwnerNameOrUrl) {
+            await Node.republishPosting(action, REL_HOME, id, {publications});
+        } else {
+            await Node.republishRemotePosting(action, REL_HOME, source, id, {remoteFeedName: "timeline", publications});
+        }
+        dispatch(flashBox(i18n.t(`added-to-${feedName}`)).causedBy(action));
+    } catch (e) {
+        dispatch(errorThrown(e));
+    }
 }
 
 async function postingDeleteSaga(action: WithContext<PostingDeleteAction>): Promise<void> {

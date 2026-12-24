@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
-
 import { TFunction } from 'i18next';
+
 import { ClientState } from "state/state";
 import { isAtHomeNode } from "state/node/selectors";
 import { isAtNewsPage } from "state/navigation/selectors";
@@ -26,6 +26,14 @@ const FEED_PROPERTIES: Record<string, FeedProperties> = {
         recommendedOnly: false,
         markNotViewed: true
     },
+    "favorites": {
+        recommendedOnly: false,
+        markNotViewed: false
+    },
+    "read-later": {
+        recommendedOnly: false,
+        markNotViewed: false
+    },
     "explore": {
         recommendedOnly: true,
         markNotViewed: false
@@ -42,6 +50,10 @@ export function getFeedTitle(feedName: string | null | undefined, t?: TFunction)
             return te("feed-title.timeline");
         case "news":
             return te("feed-title.news");
+        case "favorites":
+            return te("feed-title.favorites");
+        case "read-later":
+            return te("feed-title.read-later");
         case "explore":
             return te("feed-title.explore");
         case null:

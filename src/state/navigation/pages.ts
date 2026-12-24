@@ -5,6 +5,8 @@ export type Page =
     | "compose"
     | "settings"
     | "news"
+    | "favorites"
+    | "read-later"
     | "people"
     | "complaints"
     | "removal"

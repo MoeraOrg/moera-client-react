@@ -7,12 +7,12 @@ import { ClientState } from "state/state";
 import { MenuItem } from "ui/control/dropdownmenu/dropdown-menu-types";
 import PostingMenu from "ui/posting/PostingMenu";
 import { MinimalStoryInfo } from "ui/types";
-import { REL_CURRENT } from "util/rel-node-name";
+import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
 
 const mockDispatch = jest.fn();
 let mockConfirmDelete = false;
 const mockState = {
-    home: {owner: {name: "author"}, root: {location: "https://author", api: "https://author/moera/api"}},
+    home: {owner: {name: "author" as string | null}, root: {location: "https://author", api: "https://author/moera/api"}},
     node: {owner: {name: "author"}, root: {location: "https://author", api: "https://author/moera/api"}, features: null},
     nodeCards: {cards: {}},
     tokens: {"https://author": {token: "token", permissions: ["other"]}},
@@ -49,6 +49,10 @@ describe("posting menu", () => {
 
     beforeEach(() => {
         mockConfirmDelete = false;
+        mockState.home.owner.name = "author";
+        mockState.node.owner.name = "author";
+        mockState.node.root = {...mockState.home.root};
+        mockState.postings = {};
         mockState.nodeCards.cards = {};
         container = document.createElement("div");
         document.body.appendChild(container);
@@ -102,6 +106,87 @@ describe("posting menu", () => {
     test("does not prepare a node card for an own posting", () => {
         renderMenu();
         expect(mockDispatch).not.toHaveBeenCalled();
+    });
+
+    test("saves the home copy even after the remote original has been deleted", () => {
+        posting.receiverName = "alice_0";
+        posting.receiverPostingId = "original-id";
+        posting.receiverDeletedAt = 400;
+        renderMenu("news");
+
+        expect(clickItem("add-to-favorites")).toMatchObject({
+            type: "POSTING_SAVE", payload: {nodeName: REL_HOME, id: posting.id, feedName: "favorites"}
+        });
+        expect(clickItem("read-later")).toMatchObject({
+            type: "POSTING_SAVE", payload: {nodeName: REL_HOME, id: posting.id, feedName: "read-later"}
+        });
+    });
+
+    test("removes just the selected story when the posting is in both saved feeds", () => {
+        posting.feedReferences = [
+            {feedName: "favorites", storyId: "star", publishedAt: 100, moment: 100},
+            {feedName: "read-later", storyId: story.id, publishedAt: story.publishedAt, moment: story.moment}
+        ];
+        renderMenu("read-later");
+
+        expect(findButton("delete")).toBeUndefined();
+        expect(clickItem("remove-from-read-later")).toMatchObject({
+            type: "STORY_DELETE", payload: {nodeName: REL_HOME, story, feedName: "read-later", postingId: posting.id}
+        });
+        expect(clickItem("remove-from-favorites")).toMatchObject({
+            type: "STORY_DELETE",
+            payload: {nodeName: REL_HOME, story: {id: "star"}, feedName: "favorites", postingId: posting.id}
+        });
+    });
+
+    test("ignores another node's feed references and saves the original of a repost", () => {
+        mockState.home.owner.name = "me_0";
+        mockState.node.owner.name = "bob_0";
+        mockState.node.root = {location: "https://bob", api: "https://bob/moera/api"};
+        posting.receiverName = "alice_0";
+        posting.receiverPostingId = "original-id";
+        posting.feedReferences = [{feedName: "favorites", storyId: "bob-star", publishedAt: 100, moment: 100}];
+        renderMenu();
+
+        expect(findButton("remove-from-favorites")).toBeUndefined();
+        expect(clickItem("add-to-favorites")).toMatchObject({
+            type: "POSTING_SAVE", payload: {nodeName: "alice_0", id: "original-id", feedName: "favorites"}
+        });
+        expect(clickItem("read-later")).toMatchObject({
+            type: "POSTING_SAVE", payload: {nodeName: "alice_0", id: "original-id", feedName: "read-later"}
+        });
+    });
+
+    test("uses the home copy for both actions in the remote original's menu", () => {
+        mockState.home.owner.name = "me_0";
+        mockState.node.owner.name = "alice_0";
+        mockState.node.root = {location: "https://alice", api: "https://alice/moera/api"};
+        mockState.postings = {
+            alice_0: {[posting.id]: {posting, picked: [
+                {nodeName: "me_0", postingId: "evicted-copy"},
+                {nodeName: "me_0", postingId: "copy"}
+            ]}},
+            me_0: {copy: {posting: {
+                id: "copy",
+                feedReferences: [{feedName: "favorites", storyId: "my-star", publishedAt: 100, moment: 100}]
+            }}}
+        };
+        renderMenu();
+
+        expect(clickItem("remove-from-favorites")).toMatchObject({
+            type: "STORY_DELETE",
+            payload: {nodeName: REL_HOME, story: {id: "my-star"}, feedName: "favorites", postingId: "copy"}
+        });
+        expect(clickItem("read-later")).toMatchObject({
+            type: "POSTING_SAVE", payload: {nodeName: REL_HOME, id: "copy", feedName: "read-later"}
+        });
+    });
+
+    test("hides private feed actions from guests", () => {
+        mockState.home.owner.name = null;
+        renderMenu();
+        expect(findButton("add-to-favorites")).toBeUndefined();
+        expect(findButton("read-later")).toBeUndefined();
     });
 
     test("prepares the remote author's card and confirms excluding their posts", () => {

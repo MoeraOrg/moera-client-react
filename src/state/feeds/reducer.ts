@@ -35,11 +35,7 @@ function getFeed(
     return {istate, feed};
 }
 
-const PAGE_FEEDS = new Map<Page, string>([
-    ["timeline", "timeline"],
-    ["news", "news"],
-    ["explore", "explore"],
-]);
+const FEED_PAGES = new Set<Page>(["timeline", "news", "explore", "favorites", "read-later"]);
 
 function extractStory(story: StoryInfo, homeOwnerName: string | null): ExtStoryInfo {
     const t: any = {...story};
@@ -155,7 +151,8 @@ export default (state: FeedsState = initialState, action: WithContext<ClientActi
         case "GO_TO_PAGE": {
             const istate = immutable.wrap(state);
             const nodeName = action.context.ownerNameOrUrl;
-            const feedName = PAGE_FEEDS.get(action.payload.page);
+            const {page} = action.payload;
+            const feedName = FEED_PAGES.has(page) ? page : null;
 
             let nodeFeeds = state[nodeName];
             if (nodeFeeds == null) {
@@ -438,19 +435,20 @@ export default (state: FeedsState = initialState, action: WithContext<ClientActi
             let {nodeName, feedName, story: {moment, id}} = action.payload;
             nodeName = absoluteNodeName(nodeName, action.context);
             const {istate, feed} = getFeed(state, nodeName, feedName);
-            istate.set([nodeName, feedName, "status", "total"], feed.status.total - 1);
             if (moment <= feed.before && moment > feed.after) {
                 const index = feed.stories.findIndex(p => p.id === id);
-                if (index >= 0) {
-                    const stories = feed.stories.slice();
-                    stories.splice(index, 1);
-                    istate.set([nodeName, feedName, "stories"], stories);
+                if (index < 0) {
+                    return state;
                 }
+                const stories = feed.stories.slice();
+                stories.splice(index, 1);
+                istate.set([nodeName, feedName, "stories"], stories);
             } else if (moment > feed.before) {
-                istate.set([nodeName, feedName, "totalInFuture"], feed.totalInFuture - 1);
+                istate.set([nodeName, feedName, "totalInFuture"], Math.max(0, feed.totalInFuture - 1));
             } else {
-                istate.set([nodeName, feedName, "totalInPast"], feed.totalInPast - 1);
+                istate.set([nodeName, feedName, "totalInPast"], Math.max(0, feed.totalInPast - 1));
             }
+            istate.set([nodeName, feedName, "status", "total"], Math.max(0, feed.status.total - 1));
             return istate.value();
         }
 

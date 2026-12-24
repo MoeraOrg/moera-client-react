@@ -9,10 +9,20 @@ import { ClientState } from "state/state";
 import { openConnectionsDialog } from "state/home/actions";
 import { getHomeOwnerAvatar, getHomeOwnerFullName, getHomeOwnerName, getHomeRootLocation } from "state/home/selectors";
 import { confirmBox } from "state/confirmbox/actions";
-import { useParent, useDispatcher } from "ui/hook";
+import { useDispatcher, useParent } from "ui/hook";
 import * as Browser from "ui/browser";
 import { Avatar } from "ui/control";
-import { Icon, msComment, msExplore, msLogout, msSwapHoriz, msTrendingUp } from "ui/material-symbols";
+import { getFeedTitle } from "ui/feed/feeds";
+import {
+    Icon,
+    msComment,
+    msExplore,
+    msFavorite,
+    msLogout,
+    msSchedule,
+    msSwapHoriz,
+    msTrendingUp
+} from "ui/material-symbols";
 import Jump from "ui/navigation/Jump";
 import { REL_HOME, REL_SEARCH } from "util/rel-node-name";
 import { formatFullName } from "util/names";
@@ -72,6 +82,17 @@ export default function SandwichMenu({ref}: Props) {
                         <div className="name">{NodeName.shorten(nodeName)}</div>
                     </Jump>
                     <hr className="mt-1 mb-2"/>
+                    <Jump nodeName={REL_HOME} href="/favorites" className="item"
+                          onNear={onJump} onFar={onJump}>
+                        <Icon icon={msFavorite} size={24}/>
+                        <span>{getFeedTitle("favorites", t)}</span>
+                    </Jump>
+                    <Jump nodeName={REL_HOME} href="/read-later" className="item"
+                          onNear={onJump} onFar={onJump}>
+                        <Icon icon={msSchedule} size={24}/>
+                        <span>{getFeedTitle("read-later", t)}</span>
+                    </Jump>
+                    <hr className="mt-2 mb-2"/>
                     <Jump nodeName={REL_HOME} href="/explore/trending" className="item"
                           onNear={onJump} onFar={onJump}>
                         <Icon icon={msTrendingUp} size={24}/>

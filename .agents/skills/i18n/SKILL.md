@@ -16,4 +16,6 @@ Follow these rules for every localization change:
    translation recorded there, with grammatical forms appropriate to the context.
 7. If a term is not yet in `doc/i18n-glossary.txt`, add it with translations for all supported
    languages. Use one `language: term` line per language and separate terms with a blank line.
-8. After changing translations, run `npm run push-translations`.
+8. Always use `ё` and `Ё` where required in Russian translations. Use context to distinguish
+   forms such as `всё` and `все`.
+9. After changing translations, run `npm run push-translations`.
