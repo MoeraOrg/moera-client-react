@@ -11,6 +11,7 @@ import { useDispatcher } from "ui/hook";
 import * as Browser from "ui/browser";
 import { UI_EVENT_COMMENT_QUOTE, UiEventCommentQuote } from "ui/ui-events";
 import { TextareaAutosize } from "ui/control";
+import { scrollTextAreaCaretIntoView } from "ui/control/richtexteditor/caret";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
 import MarkdownPasteDialog, { RichTextPasteMode } from "ui/control/richtexteditor/markdown/MarkdownPasteDialog";
 import { useEditorDropzone } from "ui/control/richtexteditor/media/editor-dropzone";
@@ -64,7 +65,7 @@ export default function MarkdownArea(
     const sentenceInput = useRef<boolean>(false);
     const spaceInput = useRef<boolean>(false);
     const anyInput = useRef<boolean>(false);
-    const anyDelete =  useRef<boolean>(false);
+    const anyDelete = useRef<boolean>(false);
 
     const [pasteDialogShow, setPasteDialogShow] = useState<boolean>(false);
     const [pasteText, setPasteText] = useState<string | null>(null);
@@ -72,17 +73,40 @@ export default function MarkdownArea(
 
     const {t} = useTranslation();
 
-    const onInput = useCallback((event: Event) => {
-        const inputEvent = event as InputEvent; // FIXME should be in GlobalEventHandlersEventMap["input"]
-        anyInput.current = inputEvent.inputType.startsWith("insert");
-        spaceInput.current = inputEvent.inputType === "insertLineBreak"
-            || (anyInput.current && inputEvent.data != null && inputEvent.data.match(/\s/) != null);
+    useEffect(() => {
+        const area = textArea.current;
+        if (area == null) {
+            return;
+        }
 
-        sentenceInput.current = inputEvent.inputType.startsWith("insertFromPaste")
-            || inputEvent.inputType === "insertLink"
-            || inputEvent.inputType.startsWith("history")
-            || spaceInput.current;
-        anyDelete.current = inputEvent.inputType.startsWith("delete");
+        let scrollFrame: number | null = null;
+        const onInput = (event: InputEvent) => {
+            anyInput.current = event.inputType.startsWith("insert");
+            spaceInput.current = event.inputType === "insertLineBreak"
+                || (anyInput.current && event.data != null && event.data.match(/\s/) != null);
+
+            sentenceInput.current = event.inputType.startsWith("insertFromPaste")
+                || event.inputType === "insertLink"
+                || event.inputType.startsWith("history")
+                || spaceInput.current;
+            anyDelete.current = event.inputType.startsWith("delete");
+
+            // Wait for autosizing and any selection changes made by formatting commands.
+            if (scrollFrame == null) {
+                scrollFrame = requestAnimationFrame(() => {
+                    scrollFrame = null;
+                    scrollTextAreaCaretIntoView(area);
+                });
+            }
+        };
+
+        area.addEventListener("input", onInput);
+        return () => {
+            area.removeEventListener("input", onInput);
+            if (scrollFrame != null) {
+                cancelAnimationFrame(scrollFrame);
+            }
+        };
     }, []);
 
     const updateUrls = useCallback(() => {
@@ -155,14 +179,6 @@ export default function MarkdownArea(
             setPasteHtml(html);
         }
     };
-
-    useEffect(() => {
-        if (textArea.current) {
-            const theTextArea = textArea.current;
-            theTextArea.addEventListener("input", onInput);
-            return () => theTextArea.removeEventListener("input", onInput);
-        }
-    }, [autoFocus, onInput]);
 
     const onCommentQuote = useCallback((event: UiEventCommentQuote) => {
         const {html, ownerName, ownerFullName} = event.detail;
@@ -243,10 +259,11 @@ export default function MarkdownArea(
                 && ((submitKey === "enter" && !event.ctrlKey) || (submitKey === "ctrl-enter" && event.ctrlKey));
             if (submit) {
                 onSubmit && onSubmit();
-            } else {
+                event.preventDefault();
+            } else if (event.ctrlKey || event.metaKey || event.altKey) {
                 insertText(event.target as HTMLTextAreaElement, "\n");
+                event.preventDefault();
             }
-            event.preventDefault();
         }
     }
 

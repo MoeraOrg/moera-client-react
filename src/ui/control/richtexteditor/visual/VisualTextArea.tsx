@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Path, Range } from 'slate';
+import type { DOMRange } from 'slate-dom';
 import { Editable, ReactEditor, useSlateStatic } from 'slate-react';
 import isHotkey from 'is-hotkey';
 
@@ -12,6 +13,7 @@ import {
     UiEventMediaCompressed,
     UiEventOpenMention
 } from "ui/ui-events";
+import { scrollRangeIntoView } from "ui/control/richtexteditor/caret";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
 import { useEditorDropzone } from "ui/control/richtexteditor/media/editor-dropzone";
 import { useStickerInput } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
@@ -197,18 +199,6 @@ export default function VisualTextArea({
         if (handleHotKeys(event)) {
             event.preventDefault();
         }
-
-        if (textArea.current != null) {
-            const selection = window.getSelection();
-            if (selection?.rangeCount) {
-                const range = selection.getRangeAt(0).cloneRange();
-                range.collapse(true);
-                const bottom = range.getBoundingClientRect().bottom - textArea.current.getBoundingClientRect().top;
-                if (bottom > textArea.current.clientHeight) {
-                    textArea.current.scrollTop += bottom - textArea.current.clientHeight + 8;
-                }
-            }
-        }
     };
 
     const onCommentQuote = useCallback((event: UiEventCommentQuote) => {
@@ -276,6 +266,12 @@ export default function VisualTextArea({
         }
     }, [onMediaCompressed]);
 
+    const scrollSelectionIntoView = ({selection}: ReactEditor, range: DOMRange) => {
+        if (textArea.current != null) {
+            scrollRangeIntoView(textArea.current, range, selection != null && Range.isBackward(selection));
+        }
+    };
+
     return (
         <Editable
             ref={textArea}
@@ -292,7 +288,7 @@ export default function VisualTextArea({
             renderLeaf={VisualRenderLeaf}
             onKeyDown={onKeyDown}
             onBlur={onBlur}
-            scrollSelectionIntoView={() => {}}
+            scrollSelectionIntoView={scrollSelectionIntoView}
         />
     );
 }
