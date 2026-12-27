@@ -16,7 +16,10 @@ import { REL_HOME } from "util/rel-node-name";
 jest.mock("api", () => ({
     Node: {republishPosting: jest.fn(), republishRemotePosting: jest.fn(), deleteStory: jest.fn()}
 }));
-jest.mock("state/store-sagas", () => ({dispatch: jest.fn(), select: jest.fn()}));
+jest.mock("state/store-sagas", () => ({
+    dispatch: jest.fn(),
+    select: (selector: (state: ClientState) => unknown) => selector(mockState)
+}));
 jest.mock("state/settings/selectors", () => ({getSetting: () => null}));
 jest.mock("ui/browser", () => ({}));
 jest.mock("ui/instant/instant-types", () => ({getInstantTypeDetails: () => null, getInstantSummary: () => ""}));
@@ -27,6 +30,9 @@ jest.mock("util/html", () => ({replaceEmojis: (text: string) => text}));
 jest.mock("util/text", () => ({}));
 
 const context = {ownerNameOrUrl: "alice_0", homeOwnerName: "me_0", homeOwnerNameOrUrl: "me_0"} as ActionContext;
+const mockState = {
+    home: {owner: {name: context.homeOwnerName}}, node: {owner: {name: context.ownerNameOrUrl}}
+} as unknown as ClientState;
 const save = sagas.find(entry => entry.action === "POSTING_SAVE")!.saga;
 const remove = storySagas.find(entry => entry.action === "STORY_DELETE")!.saga;
 const story: StoryInfo = {
@@ -73,18 +79,28 @@ test("reports a failed save without announcing success", async () => {
 });
 
 test.each([
-    {posting: {id: "original"}},
-    {picked: [{nodeName: "bob_0", postingId: "repost"}]}
-])("loads the new home copy while viewing the original or a repost (%p)", original => {
+    {nodeName: REL_HOME, original: {posting: {id: "original"}}},
+    {nodeName: "me_0", original: {picked: [{nodeName: "bob_0", postingId: "repost"}]}}
+])("loads the new home copy while viewing the original or a repost (%p)", ({nodeName, original}) => {
     const state = {
-        home: {owner: {name: "me_0"}}, node: {owner: {name: "alice_0"}},
+        ...mockState,
         feeds: {}, postings: {alice_0: {original}}
     } as unknown as ClientState;
     const store = {getState: () => state, dispatch: jest.fn()};
-    invokeTriggers(collectTriggers(postingTriggers), {...storyAdded(REL_HOME, story), context}, store);
+    invokeTriggers(collectTriggers(postingTriggers), {...storyAdded(nodeName, story), context}, store);
     expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({
-        type: "POSTING_LOAD", payload: expect.objectContaining({nodeName: REL_HOME, id: "copy"})
+        type: "POSTING_LOAD", payload: expect.objectContaining({nodeName, id: "copy"})
     }));
+});
+
+test("does not load a copy from another node's saved feed when viewing the original", () => {
+    const state = {
+        ...mockState,
+        feeds: {}, postings: {alice_0: {original: {posting: {id: "original"}}}}
+    } as unknown as ClientState;
+    const store = {getState: () => state, dispatch: jest.fn()};
+    invokeTriggers(collectTriggers(postingTriggers), {...storyAdded("bob_0", story), context}, store);
+    expect(store.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({type: "POSTING_LOAD"}));
 });
 
 test("removing a favorite deletes just its home story and preserves the read-later reference", async () => {

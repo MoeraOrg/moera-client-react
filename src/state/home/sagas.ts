@@ -11,7 +11,7 @@ import { homeIntroduced } from "state/init-barriers";
 import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
 import { errorThrown } from "state/error/actions";
-import { getHomeInvisibleUsersChecksum, getHomeOwnerName } from "state/home/selectors";
+import { getHomeInvisibleUsersChecksum, isHomeNode } from "state/home/selectors";
 import { NodeFeaturesLoadedAction } from "state/node/actions";
 import { saga } from "state/saga";
 import * as Browser from "ui/browser";
@@ -67,8 +67,7 @@ async function homeInvisibleUsersLoadSaga(action: WithContext<HomeInvisibleUsers
 async function nodeFeaturesLoadedSaga(action: WithContext<NodeFeaturesLoadedAction>): Promise<void> {
     await homeIntroduced();
 
-    const homeOwnerName = select(getHomeOwnerName);
-    if (homeOwnerName !== action.payload.nodeName || action.payload.stored) {
+    if (action.payload.stored || !select(state => isHomeNode(state, action.payload.nodeName))) {
         return;
     }
 

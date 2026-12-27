@@ -2,21 +2,24 @@ import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 
 import RepostDialog from "ui/repostdialog/RepostDialog";
+import { REL_CURRENT, REL_HOME, RelNodeName } from "util/rel-node-name";
 
 const mockDispatch = jest.fn();
-let mockHomeOwnerName = "bob";
 let mockNameDisplayMode = "both";
-const mockState = {
+const createState = () => ({
+    home: {owner: {name: "bob_0" as string | null}, root: {location: "https://bob.example"}},
+    node: {owner: {name: "receiver_0"}},
     repostDialog: {
         show: true,
-        nodeName: "receiver",
+        nodeName: "receiver_0" as string | RelNodeName,
         postingId: "post-1",
         heading: "A post heading",
         fullName: "Receiver Blog",
         visible: "signed",
         submitting: false
     }
-};
+});
+let mockState: ReturnType<typeof createState>;
 
 jest.mock("api", () => ({NodeName: jest.requireActual("api/node-name").NodeName}));
 
@@ -38,14 +41,7 @@ jest.mock("ui/hook", () => ({
     useDispatcher: () => mockDispatch
 }));
 
-jest.mock("state/home/selectors", () => ({
-    getHomeOwnerName: () => mockHomeOwnerName,
-    getRelNodeNameContext: () => ({
-        ownerNameOrUrl: mockState.repostDialog.nodeName,
-        homeOwnerNameOrUrl: mockHomeOwnerName,
-        searchName: ""
-    })
-}));
+jest.mock("ui/browser", () => ({}));
 
 jest.mock("state/settings/selectors", () => ({
     getSetting: () => "public"
@@ -92,10 +88,8 @@ describe("repost dialog", () => {
 
     beforeEach(() => {
         mockDispatch.mockClear();
-        mockHomeOwnerName = "bob";
+        mockState = createState();
         mockNameDisplayMode = "both";
-        mockState.repostDialog.nodeName = "receiver";
-        mockState.repostDialog.visible = "signed";
         container = document.createElement("div");
         document.body.appendChild(container);
         root = createRoot(container);
@@ -133,17 +127,36 @@ describe("repost dialog", () => {
         });
         expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({
             type: "REPOST_POSTING",
-            payload: {nodeName: "receiver", postingId: "post-1", postingView: "private"}
+            payload: {nodeName: "receiver_0", postingId: "post-1", postingView: "private"}
         }));
     });
 
-    test("uses the repeat prompt for a post from the home node", () => {
-        mockState.repostDialog.nodeName = "bob";
-        act(() => root.render(<RepostDialog/>));
+    test.each([
+        {nodeName: "bob_0", dir: "ltr"},
+        {nodeName: REL_HOME, dir: "rtl"},
+        {nodeName: REL_CURRENT, dir: "ltr"},
+        {nodeName: "https://bob.example", dir: "rtl"}
+    ])("keeps the prompt and visibility for a home posting (%p)", async ({nodeName, dir}) => {
+        container.dir = dir;
+        if (nodeName === REL_CURRENT) {
+            mockState.node.owner.name = "bob_0";
+        } else if (nodeName === mockState.home.root.location) {
+            mockState.home.owner.name = null;
+        }
+        mockState.repostDialog.nodeName = nodeName;
+        mockState.repostDialog.visible = "subscribed";
+        await act(async () => root.render(<RepostDialog/>));
 
         const prompt = container.querySelector("form p");
         expect(prompt?.textContent).toBe("repeat-your-post:A post heading");
         expect(prompt?.querySelector("b")).toBeNull();
+        await act(async () => {
+            container.querySelector("form")?.dispatchEvent(new Event("submit", {bubbles: true, cancelable: true}));
+        });
+        expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({
+            type: "REPOST_POSTING",
+            payload: {nodeName, postingId: "post-1", postingView: "subscribed"}
+        }));
     });
 
     test("uses the configured display mode for the node name", () => {
@@ -162,7 +175,7 @@ describe("repost dialog", () => {
 
         expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({
             type: "REPOST_POSTING",
-            payload: {nodeName: "receiver", postingId: "post-1", postingView: "signed"}
+            payload: {nodeName: "receiver_0", postingId: "post-1", postingView: "signed"}
         }));
     });
 });

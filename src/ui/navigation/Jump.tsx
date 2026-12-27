@@ -4,10 +4,9 @@ import URI from 'fast-uri';
 
 import { ClientState } from "state/state";
 import { getNamingNameDetails } from "state/naming/selectors";
-import { getHomeOwnerNameOrUrl, getHomeRootPage } from "state/home/selectors";
-import { getNodeRootPage, getOwnerNameOrUrl } from "state/node/selectors";
+import { getHomeRootPage, getRelNodeNameContext, isHomeNode } from "state/home/selectors";
+import { getNodeRootPage } from "state/node/selectors";
 import { jumpFar, jumpNear } from "state/navigation/actions";
-import { getSearchNodeName } from "state/search/selectors";
 import { useDispatcher } from "ui/hook";
 import * as Browser from "ui/browser";
 import { rootUrl } from "util/url";
@@ -39,12 +38,11 @@ export default function Jump(
         children
     }: Props
 ) {
-    const ownerNameOrUrl = useSelector(getOwnerNameOrUrl);
+    const context = useSelector(getRelNodeNameContext);
+    const nodeOwnerName = absoluteNodeName(nodeName, context);
+    const home = useSelector((state: ClientState) => isHomeNode(state, nodeOwnerName));
     const rootPage = useSelector(getNodeRootPage);
-    const homeOwnerNameOrUrl = useSelector(getHomeOwnerNameOrUrl);
     const homeRootPage = useSelector(getHomeRootPage);
-    const searchName = useSelector(getSearchNodeName);
-    const nodeOwnerName = absoluteNodeName(nodeName, {ownerNameOrUrl, homeOwnerNameOrUrl, searchName});
     const details = useSelector((state: ClientState) => getNamingNameDetails(state, nodeOwnerName));
     const dispatch = useDispatcher();
 
@@ -95,9 +93,9 @@ export default function Jump(
         e.preventDefault();
     }
 
-    if (nodeOwnerName === ownerNameOrUrl) {
+    if (nodeOwnerName === context.ownerNameOrUrl) {
         const nodeLocation = rootPage ?? nodeUri;
-        const url = universalLocation(Browser.getRootLocation(), ownerNameOrUrl, nodeLocation, href, readId);
+        const url = universalLocation(Browser.getRootLocation(), nodeOwnerName, nodeLocation, href, readId);
         return (
             <a
                 href={url}
@@ -118,7 +116,7 @@ export default function Jump(
         );
     } else {
         let nodeLocation;
-        if (nodeOwnerName === homeOwnerNameOrUrl) {
+        if (home) {
             nodeLocation = homeRootPage ?? nodeUri;
         } else if (details.loaded) {
             nodeLocation = details.nodeUri;

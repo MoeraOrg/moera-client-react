@@ -2,28 +2,27 @@ import { BlockedByUserFilter, BlockedOperation, Node, PostingInfo, StoryInfo } f
 import { ClientAction } from "state/action";
 import { WithContext } from "state/action-types";
 import { select } from "state/store-sagas";
-import { isConnectedToHome } from "state/home/selectors";
-import { isAtHomeNode } from "state/node/selectors";
-import { REL_HOME } from "util/rel-node-name";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
+import { REL_HOME, RelNodeName } from "util/rel-node-name";
 import { notNull } from "util/misc";
 
 export async function fillBlockedOperationsInStories(
-    caller: WithContext<ClientAction> | null, stories: StoryInfo[]
+    caller: WithContext<ClientAction> | null, stories: StoryInfo[], nodeName: RelNodeName | string
 ): Promise<void> {
     const postings: PostingInfo[] = stories
         .map(t => t.posting)
         .filter(notNull)
         .filter(p => p.receiverName != null && p.receiverPostingId != null);
-    await fillBlockedOperationsInPostings(caller, postings);
+    await fillBlockedOperationsInPostings(caller, postings, nodeName);
 }
 
 export async function fillBlockedOperationsInPostings(
-    caller: WithContext<ClientAction> | null, postings: PostingInfo[]
+    caller: WithContext<ClientAction> | null, postings: PostingInfo[], nodeName: RelNodeName | string
 ): Promise<void> {
     if (postings.length === 0) {
         return;
     }
-    const toBeFilled = select(state => isConnectedToHome(state) && !isAtHomeNode(state));
+    const toBeFilled = select(state => isConnectedToHome(state) && !isHomeNode(state, nodeName));
     if (!toBeFilled) {
         return;
     }
@@ -52,12 +51,12 @@ export async function fillBlockedOperationsInPostings(
 }
 
 export async function fillBlockedOperations(
-    caller: WithContext<ClientAction> | null, posting: PostingInfo
+    caller: WithContext<ClientAction> | null, posting: PostingInfo, nodeName: RelNodeName | string
 ): Promise<void> {
     if (posting.receiverName == null || posting.receiverPostingId == null) {
         return;
     }
-    const toBeFilled = select(state => isConnectedToHome(state) && !isAtHomeNode(state));
+    const toBeFilled = select(state => isConnectedToHome(state) && !isHomeNode(state, nodeName));
     if (!toBeFilled) {
         return;
     }

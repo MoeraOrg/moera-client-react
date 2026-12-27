@@ -3,13 +3,21 @@ import { ClientAction } from "state/action";
 import { ActionContext } from "state/action-types";
 import { repostPosting } from "state/repostdialog/actions";
 import sagas from "state/repostdialog/sagas";
+import { ClientState } from "state/state";
 import { dispatch } from "state/store-sagas";
 import { REL_HOME } from "util/rel-node-name";
 
 jest.mock("i18next", () => ({t: (key: string) => key}));
 jest.mock("api", () => ({Node: {republishPosting: jest.fn(), republishRemotePosting: jest.fn()}}));
-jest.mock("state/store-sagas", () => ({dispatch: jest.fn()}));
+jest.mock("state/store-sagas", () => ({
+    dispatch: jest.fn(),
+    select: (selector: (state: ClientState) => unknown) => selector(mockState)
+}));
+jest.mock("state/settings/selectors", () => ({getSetting: () => null}));
+jest.mock("ui/browser", () => ({}));
 
+const context = {homeOwnerName: "bob_0", homeOwnerNameOrUrl: "bob_0"} as ActionContext;
+const mockState = {home: {owner: {name: context.homeOwnerName}}} as ClientState;
 const republish = Node.republishRemotePosting as jest.Mock;
 const republishLocal = Node.republishPosting as jest.Mock;
 const dispatched = jest.mocked(dispatch);
@@ -23,13 +31,11 @@ describe("repost posting saga", () => {
 
     test("publishes to the timeline and confirms the share after success", async () => {
         republish.mockResolvedValue({status: "OK"});
-        const action = Object.assign(repostPosting("alice", "post-1", "private"), {
-            context: {} as ActionContext
-        });
+        const action = Object.assign(repostPosting("alice_0", "post-1", "private"), {context});
 
         await sagas[0].saga(action);
 
-        expect(republish).toHaveBeenCalledWith(action, REL_HOME, "alice", "post-1", {
+        expect(republish).toHaveBeenCalledWith(action, REL_HOME, "alice_0", "post-1", {
             remoteFeedName: "timeline",
             publications: [
                 {feedName: "timeline", viewed: true, read: true, operations: {view: "private"}}
@@ -44,9 +50,7 @@ describe("repost posting saga", () => {
 
     test("uses the local republish endpoint for a posting on the home node", async () => {
         republishLocal.mockResolvedValue({status: "OK"});
-        const action = Object.assign(repostPosting("alice", "post-1", "signed"), {
-            context: {homeOwnerName: "alice", homeOwnerNameOrUrl: "alice"} as ActionContext
-        });
+        const action = Object.assign(repostPosting("bob_0", "post-1", "signed"), {context});
 
         await sagas[0].saga(action);
 
@@ -65,9 +69,7 @@ describe("repost posting saga", () => {
     test("reports the error and releases submission after failure", async () => {
         const error = new Error("offline");
         republish.mockRejectedValue(error);
-        const action = Object.assign(repostPosting("alice", "post-1", "signed"), {
-            context: {} as ActionContext
-        });
+        const action = Object.assign(repostPosting("alice_0", "post-1", "signed"), {context});
 
         await sagas[0].saga(action);
 

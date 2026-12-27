@@ -1,4 +1,3 @@
-import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import {
     AvatarImage, BlockedEntryOperation,
     CommentOperations,
@@ -9,7 +8,7 @@ import {
     PrincipalValue
 } from "api";
 import { ClientState } from "state/state";
-import { getHomeOwnerName, getHomeRootLocation, isConnectedToHome } from "state/home/selectors";
+import { getHomeRootLocation, isConnectedToHome, isGooglePlaySheriff, isHomeNode } from "state/home/selectors";
 import { NodeCardState } from "state/nodecards/state";
 import { getNodeCard } from "state/nodecards/selectors";
 import { isNodeNameOperationFinished } from "state/nodename/selectors";
@@ -100,7 +99,7 @@ export function isNodeAdmin(state: ClientState): boolean {
 export function isReceiverAdmin(state: ClientState, receiverName: string | null): boolean {
     const permissions = getHomePermissions(state);
     // Permission "admin" may be saved for older tokens
-    return getHomeOwnerName(state) === receiverName && permissions != null
+    return receiverName != null && isHomeNode(state, receiverName) && permissions != null
         && (permissions.includes("other") || permissions.includes("admin"));
 }
 
@@ -147,8 +146,7 @@ export function isOwnerNameRecentlyChanged(state: ClientState): boolean {
 }
 
 export function isGooglePlayHiding(state: ClientState): boolean {
-    return Browser.isAndroidGooglePlay() && !isAtHomeNode(state)
-        && getHomeOwnerName(state) !== SHERIFF_GOOGLE_PLAY_TIMELINE;
+    return Browser.isAndroidGooglePlay() && !isAtHomeNode(state) && !isGooglePlaySheriff(state);
 }
 
 export function isRegularNode(state: ClientState): boolean {
@@ -222,7 +220,7 @@ export function isPermitted(
     }
 
     const ownerName = op.useOperations === "receiver" ? object?.receiverName : object?.ownerName;
-    const isOwner = state.home.owner.name === ownerName;
+    const isOwner = ownerName != null && isHomeNode(state, ownerName);
     const isAdmin = op.objectSourceName != null ? isReceiverAdmin(state, op.objectSourceName) : isNodeAdmin(state);
     const isSubscribed = op.objectSourceFeatures != null
         ? isReceiverSubscribedToHome(op.objectSourceFeatures)

@@ -29,7 +29,7 @@ async function imageEditDialogLoadSaga(action: WithContext<ImageEditDialogLoadAc
 
     try {
         const posting = await Node.getPosting(action, nodeName, media.captionPostingId, true, ["posting.not-found"]);
-        await fillActivityReaction(action, posting);
+        await fillActivityReaction(action, posting, nodeName);
         dispatch(postingSet(posting, REL_CURRENT).causedBy(action));
         dispatch(imageEditDialogLoaded().causedBy(action));
     } catch (e) {

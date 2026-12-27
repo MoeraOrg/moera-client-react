@@ -6,7 +6,7 @@ import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { CommentInfo } from "api";
 import { ClientState } from "state/state";
 import { isPermitted, IsPermittedOptions, isPrincipalIn } from "state/node/selectors";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isGooglePlaySheriff, isHomeNode, isHomeOwnerNameSet } from "state/home/selectors";
 import { entryCopyText } from "state/entrycopytextdialog/actions";
 import { commentCopyLink, commentDelete, commentSetVisibility, openCommentDialog } from "state/detailedposting/actions";
 import {
@@ -16,7 +16,8 @@ import {
     getCommentsReceiverName,
     getCommentsReceiverPostingId,
     getDetailedPosting,
-    isCommentSheriffProhibited
+    isCommentSheriffProhibited,
+    isCommentsAtHome
 } from "state/detailedposting/selectors";
 import { isPostingSheriff, isPostingSheriffProhibited } from "state/postings/selectors";
 import { openSourceDialog } from "state/sourcedialog/actions";
@@ -36,8 +37,10 @@ interface Props {
 }
 
 function CommentMenuItems({nodeName, postingId, comment}: Props) {
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const homeNameSet = useSelector(isHomeOwnerNameSet);
+    const ownComment = useSelector((state: ClientState) => isHomeNode(state, comment.ownerName));
     const receiverName = useSelector(getCommentsReceiverName);
+    const commentsAtHome = useSelector(isCommentsAtHome);
     const receiverFeatures = useSelector(getCommentsReceiverFeatures);
     const receiverFullName = useSelector(getCommentsReceiverFullName);
     const receiverPostingId = useSelector(getCommentsReceiverPostingId);
@@ -60,7 +63,7 @@ function CommentMenuItems({nodeName, postingId, comment}: Props) {
     const {t} = useTranslation();
 
     const googlePlayGoverned = isPostingSheriff(posting, SHERIFF_GOOGLE_PLAY_TIMELINE);
-    const googlePlaySheriff = homeOwnerName === SHERIFF_GOOGLE_PLAY_TIMELINE;
+    const googlePlaySheriff = useSelector(isGooglePlaySheriff);
     const googlePlayPostingProhibited = isPostingSheriffProhibited(posting, SHERIFF_GOOGLE_PLAY_TIMELINE);
     const googlePlayProhibited = isCommentSheriffProhibited(posting, comment, SHERIFF_GOOGLE_PLAY_TIMELINE);
 
@@ -224,7 +227,7 @@ function CommentMenuItems({nodeName, postingId, comment}: Props) {
                 nodeName: REL_CURRENT,
                 href: commentHref,
                 onClick: onBlockDialog,
-                show: comment.ownerName !== homeOwnerName && receiverName === homeOwnerName
+                show: !ownComment && receiverName != null && commentsAtHome
             },
             {
                 divider: true
@@ -250,7 +253,7 @@ function CommentMenuItems({nodeName, postingId, comment}: Props) {
                 nodeName: REL_CURRENT,
                 href: commentHref,
                 onClick: onHideInGooglePlay,
-                show: homeOwnerName != null && !googlePlaySheriff && comment.ownerName !== homeOwnerName
+                show: homeNameSet && !googlePlaySheriff && !ownComment
             }
         ]}/>
     );

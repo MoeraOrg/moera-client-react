@@ -7,7 +7,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { BlockedOperation, BlockedUserInfo, SourceFormat } from "api";
 import { ClientState } from "state/state";
 import { dispatch } from "state/store-sagas";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeNode } from "state/home/selectors";
 import { getSetting } from "state/settings/selectors";
 import { blockDialogSubmit, closeBlockDialog } from "state/blockdialog/actions";
 import { useDispatcher } from "ui/hook";
@@ -69,7 +69,7 @@ interface Values {
 type Props = OuterProps & FormikProps<Values>;
 
 function BlockDialogInner({entryNodeName, srcFormatDefault}: Props) {
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const atHome = useSelector((state: ClientState) => entryNodeName == null || isHomeNode(state, entryNodeName));
     const dispatch = useDispatcher();
     const {values, isSubmitting} = useFormikContext<Values>();
     const {t} = useTranslation();
@@ -98,7 +98,7 @@ function BlockDialogInner({entryNodeName, srcFormatDefault}: Props) {
                                                }
                                                groupClassName="mb-0" isChecked={isChecked("ignore")}
                                                value="ignore"/>
-                    {(entryNodeName == null || entryNodeName === homeOwnerName) &&
+                    {atHome &&
                         <>
                             <RadioField<BlockingLevel> id="level-comments" name="level"
                                                        title={t("deny-comments")} groupClassName="mb-0"

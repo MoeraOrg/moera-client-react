@@ -19,7 +19,7 @@ import { storyDelete, storyPinningUpdate } from "state/stories/actions";
 import { openChangeDateDialog } from "state/changedatedialog/actions";
 import { openSourceDialog } from "state/sourcedialog/actions";
 import { entryCopyText } from "state/entrycopytextdialog/actions";
-import { getHomeOwnerName } from "state/home/selectors";
+import { getHomeOwnerName, isGooglePlaySheriff, isHomeNode } from "state/home/selectors";
 import { getOwnerName, isAtHomeNode, isPermitted } from "state/node/selectors";
 import { getSetting } from "state/settings/selectors";
 import {
@@ -75,9 +75,7 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
         story != null && isPermitted("edit", story, "admin", state)
     );
     const googlePlayGoverned = isPostingSheriff(posting, SHERIFF_GOOGLE_PLAY_TIMELINE);
-    const googlePlaySheriff = useSelector((state: ClientState) =>
-        getHomeOwnerName(state) === SHERIFF_GOOGLE_PLAY_TIMELINE
-    );
+    const googlePlaySheriff = useSelector(isGooglePlaySheriff);
     const googlePlayProhibited = isPostingSheriffProhibited(posting, SHERIFF_GOOGLE_PLAY_TIMELINE);
     const dispatch = useDispatcher();
     const {t} = useTranslation();
@@ -98,7 +96,7 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const blocked = card?.blocking.blocked != null && card.blocking.blocked.length > 0;
     const notRecommended = card?.recommendations.excluded ?? false;
 
-    const ownPosting = ownerName === homeOwnerName;
+    const ownPosting = useSelector((state: ClientState) => isHomeNode(state, ownerName));
     const followingComments = ownPosting ? commentAddedInstantBlockId == null : commentsSubscriptionId != null;
     const originalDeleted = posting.receiverDeletedAt != null;
 

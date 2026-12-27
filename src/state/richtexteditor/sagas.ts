@@ -3,6 +3,7 @@ import { mediaUpload } from "state/mediaupload/media-upload";
 import { EventAction, MediaCompressedEvent } from "api/events";
 import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
+import { isHomeNode } from "state/home/selectors";
 import { remoteMediaLoaded } from "state/remotemedia/actions";
 import { RichTextEditorMediaRenameAction, RichTextEditorMediaUploadAction } from "state/richtexteditor/actions";
 import { errorThrown } from "state/error/actions";
@@ -38,6 +39,8 @@ async function richTextEditorMediaUpload(
         return;
     }
 
+    const targetNodeName = absoluteNodeName(nodeName, action.context);
+    const atHome = select(state => isHomeNode(state, targetNodeName));
     const mediaMaxSize = select(state => getSettingNode(state, "media.max-size") as number);
     const uploadChunkSize = select(state => getSettingNode(state, "media.upload.max-chunk-size") as number);
 
@@ -53,9 +56,8 @@ async function richTextEditorMediaUpload(
                 captionSrcFormat: captionSrcFormat ?? "markdown",
             }
             : undefined;
-        const targetNodeName = absoluteNodeName(nodeName, action.context);
         let mediaFileWithCaption: MediaWithCaption;
-        if (targetNodeName === homeOwnerName) {
+        if (atHome) {
             mediaFileWithCaption = new MediaWithCaption(mediaFile, undefined, undefined, caption);
         } else {
             const lease = await Node.createMediaLease(

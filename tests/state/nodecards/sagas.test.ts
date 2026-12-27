@@ -53,7 +53,7 @@ function createSettingsStore(connected = true) {
     const location = "https://reader.example";
     const initial = {
         node: {introduced: true},
-        home: {introduced: true, root: {location}},
+        home: {introduced: true, root: {location}, owner: {name: connected ? context.homeOwnerName : null}},
         tokens: connected ? {[location]: {token: "token", permissions: []}} : {}
     } as unknown as ClientState;
     const middleware = createStoreMiddleware(collectTriggers(homeTriggers), new Map());

@@ -2,18 +2,14 @@ import { Node, PostingInfo, StoryInfo } from "api";
 import { ClientAction } from "state/action";
 import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
-import { getHomeOwnerName, isConnectedToHome } from "state/home/selectors";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import { postingSubscriptionSet } from "state/postings/actions";
 import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
 import { notNull } from "util/misc";
 
 export async function fillSubscriptions(action: WithContext<ClientAction>, stories: StoryInfo[]): Promise<void> {
-    const {connectedToHome, homeOwnerName} = select(state => ({
-        connectedToHome: isConnectedToHome(state),
-        homeOwnerName: getHomeOwnerName(state)
-    }));
-
-    if (!connectedToHome) {
+    const state = select();
+    if (!isConnectedToHome(state)) {
         return;
     }
 
@@ -25,7 +21,7 @@ export async function fillSubscriptions(action: WithContext<ClientAction>, stori
             nodeName: posting.receiverName ?? posting.ownerName,
             postingId: posting.receiverPostingId ?? posting.id
         }))
-        .filter(t => t.nodeName != null && t.nodeName !== homeOwnerName && t.postingId != null);
+        .filter(t => t.nodeName != null && t.postingId != null && !isHomeNode(state, t.nodeName));
 
     if (postings.length === 0) {
         return;
@@ -47,16 +43,13 @@ export async function fillSubscriptions(action: WithContext<ClientAction>, stori
 }
 
 export async function fillSubscription(action: WithContext<ClientAction>, posting: PostingInfo): Promise<void> {
-    const {connectedToHome, homeOwnerName} = select(state => ({
-        connectedToHome: isConnectedToHome(state),
-        homeOwnerName: getHomeOwnerName(state)
-    }));
-    if (!connectedToHome) {
+    const state = select();
+    if (!isConnectedToHome(state)) {
         return;
     }
     const nodeName = posting.receiverName ?? posting.ownerName;
     const postingId = posting.receiverPostingId ?? posting.id;
-    if (nodeName == null || nodeName === homeOwnerName || postingId == null) {
+    if (nodeName == null || postingId == null || isHomeNode(state, nodeName)) {
         return;
     }
     const remotePostings = [{nodeName, postingId}];

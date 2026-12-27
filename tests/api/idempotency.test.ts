@@ -2,22 +2,30 @@ import { fetcher, FetcherOptions } from "api/fetcher";
 import {
     createComment, createPosting, createRemoteComment, createRemotePosting, republishPosting, updatePosting
 } from "api/node/api-sagas";
+import { ClientState } from "state/state";
 
 jest.mock("api", () => ({}));
 jest.mock("api/fetcher", () => ({fetcher: jest.fn()}));
 jest.mock("api/node/safe", () => ({validateSchema: async () => ({valid: true, data: {}})}));
-jest.mock("state/store-sagas", () => ({select: () => ({}), dispatch: () => {}, barrier: async () => {}}));
+jest.mock("state/store-sagas", () => ({
+    select: (selector: (state: ClientState) => unknown) => selector(mockState),
+    dispatch: () => {},
+    barrier: async () => {}
+}));
 jest.mock("state/cartes/actions", () => ({cartesLoad: () => ({causedBy: () => ({})})}));
 jest.mock("state/cartes/selectors", () => ({}));
 jest.mock("state/error/actions", () => ({}));
-jest.mock("state/home/selectors", () => ({}));
+jest.mock("state/settings/selectors", () => ({getSetting: () => null}));
 jest.mock("state/messagebox/actions", () => ({}));
 jest.mock("state/naming/sagas", () => ({}));
-jest.mock("state/node/selectors", () => ({}));
 jest.mock("ui/browser", () => ({clientId: "client"}));
 jest.mock("ui/hook", () => ({}));
 jest.mock("util/misc", () => ({}));
 
+const mockState = {
+    node: {owner: {name: "reader_0"}},
+    home: {owner: {name: null}, root: {location: null}}
+} as unknown as ClientState;
 const node = "https://home.example";
 const text = {bodySrc: '{"text":"hello"}'};
 const send = jest.mocked(fetcher);

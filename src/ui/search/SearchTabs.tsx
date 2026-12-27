@@ -5,17 +5,16 @@ import deepEqual from 'react-fast-compare';
 
 import { tTitle } from "i18n";
 import { ClientState } from "state/state";
-import { getHomeOwnerName } from "state/home/selectors";
-import { getOwnerName } from "state/node/selectors";
+import { isHomeOwnerNameSet } from "state/home/selectors";
 import { SearchTab } from "state/search/state";
 import { emptySearchFilter } from "state/search/empty";
 import { searchLoad, searchOpenFilterDialog } from "state/search/actions";
 import {
     getSearchFilter,
     getSearchMode,
-    getSearchNodeName,
     getSearchQuery,
-    getSearchTab
+    getSearchTab,
+    isSearchInBlogAvailable
 } from "state/search/selectors";
 import { useDispatcher } from "ui/hook";
 import { UnderlinedTabDescription, UnderlinedTabs } from "ui/control";
@@ -25,9 +24,8 @@ import "./SearchTabs.css";
 const TABS: SearchTab[] = ["people", "content", "postings", "comments", "current-blog", "own-blog"];
 
 export default function SearchTabs() {
-    const ownerName = useSelector(getOwnerName);
-    const homeOwnerName = useSelector(getHomeOwnerName);
-    const searchNodeName = useSelector(getSearchNodeName);
+    const searchInBlog = useSelector(isSearchInBlogAvailable);
+    const homeNameSet = useSelector(isHomeOwnerNameSet);
     const mode = useSelector(getSearchMode);
     const query = useSelector(getSearchQuery);
     const tab = useSelector(getSearchTab);
@@ -38,11 +36,8 @@ export default function SearchTabs() {
                 tab !== tabName
                 && (
                     (mode === "hashtag" && tabName === "people")
-                    || (
-                        (ownerName === homeOwnerName || ownerName === searchNodeName)
-                        && tabName === "current-blog"
-                    )
-                    || (homeOwnerName == null && tabName === "own-blog")
+                    || (!searchInBlog && tabName === "current-blog")
+                    || (!homeNameSet && tabName === "own-blog")
                 );
             return {
                 title: tTitle(t("search-tab." + tabName)),
@@ -50,7 +45,7 @@ export default function SearchTabs() {
                 visible: !invisible
             };
         }),
-        [homeOwnerName, mode, ownerName, searchNodeName, t, tab]
+        [homeNameSet, mode, searchInBlog, t, tab]
     );
     const filterActive = useSelector((state: ClientState) => !deepEqual(getSearchFilter(state), emptySearchFilter));
     const dispatch = useDispatcher();

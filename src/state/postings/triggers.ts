@@ -23,7 +23,7 @@ import { getPostingState, isPostingCached } from "state/postings/selectors";
 import { StoryAddedAction, StoryUpdatedAction } from "state/stories/actions";
 import { isFeedMomentLoaded } from "state/feeds/selectors";
 import { isSavedFeed } from "state/feeds/saved-feeds";
-import { isConnectedToHome } from "state/home/selectors";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import { flashBox } from "state/flashbox/actions";
 import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
 
@@ -39,7 +39,7 @@ function shouldLoadStoryPosting(
         return true;
     }
     // Saving can finish while the user is viewing the original or a repost on another node.
-    return signal.type === "STORY_ADDED" && nodeName === REL_HOME && isSavedFeed(feedName)
+    return signal.type === "STORY_ADDED" && isSavedFeed(feedName) && isHomeNode(state, nodeName)
         && remoteNodeName != null && remotePostingId != null
         && getPostingState(state, remotePostingId, remoteNodeName) != null;
 }

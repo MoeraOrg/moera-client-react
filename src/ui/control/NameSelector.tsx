@@ -5,7 +5,6 @@ import { createSelector } from 'reselect';
 import cloneDeep from 'lodash.clonedeep';
 import deepEqual from 'react-fast-compare';
 
-import { getHomeOwnerAvatar, getHomeOwnerName } from "state/home/selectors";
 import { contactsPrepare } from "state/contacts/actions";
 import { getContacts } from "state/contacts/selectors";
 import { getNamesInComments } from "state/detailedposting/selectors";
@@ -26,8 +25,6 @@ interface Props {
  */
 export function NameSelector({defaultQuery = "", onChange, onSubmit}: Props) {
     const contactNames = useSelector(getNames);
-    const homeName = useSelector(getHomeOwnerName);
-    const homeAvatar = useSelector(getHomeOwnerAvatar);
     const dispatch = useDispatcher();
 
     const inputDom = useRef<HTMLInputElement>(null);
@@ -70,7 +67,7 @@ export function NameSelector({defaultQuery = "", onChange, onSubmit}: Props) {
                         nodeName={item.nodeName}
                         fullName={item.fullName}
                         sourceUri={item.sourceUri}
-                        avatar={item.nodeName !== homeName ? item.avatar : homeAvatar}
+                        avatar={item.avatar}
                         onClick={handleClick}
                     />
                 )}

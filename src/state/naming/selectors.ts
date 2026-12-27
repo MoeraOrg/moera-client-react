@@ -1,8 +1,7 @@
 import { ClientState } from "state/state";
 import { NameState } from "state/naming/state";
 import { getNodeRootPage } from "state/node/selectors";
-import { getHomeRootPage } from "state/home/selectors";
-import { getSearchNodeName } from "state/search/selectors";
+import { getHomeRootPage, getRelNodeNameContext, isHomeNode } from "state/home/selectors";
 import { RelNodeName } from "util/rel-node-name";
 import { now } from "util/misc";
 
@@ -45,14 +44,7 @@ export function getNamingNameRoot(state: ClientState, nodeName: RelNodeName | st
         if (nodeName.isCurrentNode()) {
             return getNodeRootPage(state);
         }
-        if (nodeName.isHomeNode()) {
-            return getHomeRootPage(state);
-        }
-        if (nodeName.isSearchNode()) {
-            return getNamingNameNodeUri(state, getSearchNodeName(state));
-        }
-        return null;
-    } else {
-        return getNamingNameNodeUri(state, nodeName);
+        nodeName = nodeName.absolute(getRelNodeNameContext(state));
     }
+    return isHomeNode(state, nodeName) ? getHomeRootPage(state) : getNamingNameNodeUri(state, nodeName);
 }

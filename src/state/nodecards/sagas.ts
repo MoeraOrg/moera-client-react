@@ -1,10 +1,9 @@
 import i18n from 'i18next';
 
-import { SHERIFF_GOOGLE_PLAY_TIMELINE, SHERIFF_USER_LIST_HIDE } from "sheriffs";
+import { SHERIFF_USER_LIST_HIDE } from "sheriffs";
 import {
     BlockedByUserInfo,
     BlockedUserInfo,
-    FriendGroupDetails,
     HomeNotConnectedError,
     Node,
     NodeApiError,
@@ -59,6 +58,7 @@ import { errorThrown } from "state/error/actions";
 import { flashBox } from "state/flashbox/actions";
 import { NodeCardState } from "state/nodecards/state";
 import { getNodeCard } from "state/nodecards/selectors";
+import { isGooglePlaySheriff, isHomeNode } from "state/home/selectors";
 import { getSettingNode } from "state/settings/selectors";
 import { REL_HOME } from "util/rel-node-name";
 
@@ -84,7 +84,7 @@ async function nodeCardPrepareOwnersSaga(action: WithContext<NodeCardPrepareOwne
     if (ownerNameOrUrl) {
         dispatch(nodeCardPrepare(ownerNameOrUrl).causedBy(action));
     }
-    if (homeOwnerNameOrUrl && homeOwnerNameOrUrl !== ownerNameOrUrl) {
+    if (homeOwnerNameOrUrl && !select(state => isHomeNode(state, ownerNameOrUrl))) {
         dispatch(nodeCardPrepare(homeOwnerNameOrUrl).causedBy(action));
     }
 }
@@ -92,8 +92,8 @@ async function nodeCardPrepareOwnersSaga(action: WithContext<NodeCardPrepareOwne
 async function nodeCardPrepareSaga(action: WithContext<NodeCardPrepareAction>): Promise<void> {
     await mutuallyIntroduced();
     const {nodeName} = action.payload;
-    const {homeOwnerName} = action.context;
-    const card = getNodeCard(select(), nodeName);
+    const state = select();
+    const card = getNodeCard(state, nodeName);
     if (card == null || (!card.details.loaded && !card.details.loading)) {
         dispatch(nodeCardDetailsLoad(nodeName).causedBy(action));
     }
@@ -112,10 +112,7 @@ async function nodeCardPrepareSaga(action: WithContext<NodeCardPrepareAction>): 
     if (card == null || (!card.blocking.loaded && !card.blocking.loading)) {
         dispatch(nodeCardBlockingLoad(nodeName).causedBy(action));
     }
-    if (
-        homeOwnerName === SHERIFF_GOOGLE_PLAY_TIMELINE
-        && (card == null || (!card.sheriffList.loaded && !card.sheriffList.loading))
-    ) {
+    if (isGooglePlaySheriff(state) && (card == null || (!card.sheriffList.loaded && !card.sheriffList.loading))) {
         dispatch(nodeCardSheriffListLoad(nodeName).causedBy(action));
     }
     if (card == null || (!card.recommendations.loaded && !card.recommendations.loading)) {
@@ -172,6 +169,10 @@ async function nodeCardStoriesLoadSaga(action: WithContext<NodeCardStoriesLoadAc
 async function nodeCardSubscriptionLoadSaga(action: WithContext<NodeCardSubscriptionLoadAction>): Promise<void> {
     await mutuallyIntroduced();
     const {nodeName} = action.payload;
+    if (action.context.homeOwnerName == null || select(state => isHomeNode(state, nodeName))) {
+        dispatch(nodeCardSubscriptionSet(nodeName, null, null).causedBy(action));
+        return;
+    }
     try {
         const [subscriber, subscription] = await Promise.all([
             loadSubscriber(action, nodeName),
@@ -189,10 +190,6 @@ async function nodeCardSubscriptionLoadSaga(action: WithContext<NodeCardSubscrip
 async function loadSubscriber(
     action: WithContext<NodeCardSubscriptionLoadAction>, nodeName: string
 ): Promise<SubscriberInfo | null> {
-    const {homeOwnerName} = action.context;
-    if (homeOwnerName == null || nodeName === homeOwnerName) {
-        return null;
-    }
     const subscribers = await Node.getSubscribers(
         action, REL_HOME, nodeName, "feed" as const, null, null, ["not-found", "authentication.required"]
     );
@@ -202,10 +199,6 @@ async function loadSubscriber(
 async function loadSubscription(
     action: WithContext<NodeCardSubscriptionLoadAction>, nodeName: string
 ): Promise<SubscriptionInfo | null> {
-    const {homeOwnerName} = action.context;
-    if (homeOwnerName == null || nodeName === homeOwnerName) {
-        return null;
-    }
     const subscriptions = await Node.getSubscriptions(
         action, REL_HOME, nodeName, "feed" as const, ["not-found", "authentication.required"]
     );
@@ -215,10 +208,15 @@ async function loadSubscription(
 async function nodeCardFriendshipLoadSaga(action: WithContext<NodeCardFriendshipLoadAction>): Promise<void> {
     await mutuallyIntroduced();
     const {nodeName} = action.payload;
+    const {homeOwnerName} = action.context;
+    if (!homeOwnerName || !nodeName || select(state => isHomeNode(state, nodeName))) {
+        dispatch(nodeCardFriendshipSet(nodeName, null, null).causedBy(action));
+        return;
+    }
     try {
-        const [groups, remoteGroups] = await Promise.all([
-            loadFriendGroups(action, nodeName),
-            loadRemoteFriendGroups(action, nodeName)
+        const [{groups}, {groups: remoteGroups}] = await Promise.all([
+            Node.getFriend(action, REL_HOME, nodeName),
+            Node.getFriend(action, nodeName, homeOwnerName, ["not-found", "authentication.required"])
         ]);
         dispatch(nodeCardFriendshipSet(nodeName, groups ?? null, remoteGroups ?? null).causedBy(action));
     } catch (e) {
@@ -229,31 +227,13 @@ async function nodeCardFriendshipLoadSaga(action: WithContext<NodeCardFriendship
     }
 }
 
-async function loadFriendGroups(
-    action: WithContext<NodeCardFriendshipLoadAction>, nodeName: string
-): Promise<FriendGroupDetails[] | null | undefined> {
-    const {homeOwnerName} = action.context;
-    if (!homeOwnerName || !nodeName || nodeName === homeOwnerName) {
-        return null;
-    }
-    const {groups} = await Node.getFriend(action, REL_HOME, nodeName);
-    return groups;
-}
-
-async function loadRemoteFriendGroups(
-    action: WithContext<NodeCardFriendshipLoadAction>, nodeName: string
-): Promise<FriendGroupDetails[] | null | undefined> {
-    const {homeOwnerName} = action.context;
-    if (!homeOwnerName || !nodeName || nodeName === homeOwnerName) {
-        return null;
-    }
-    const {groups} = await Node.getFriend(action, nodeName, homeOwnerName, ["not-found", "authentication.required"]);
-    return groups;
-}
-
 async function nodeCardBlockingLoadSaga(action: WithContext<NodeCardBlockingLoadAction>): Promise<void> {
     await mutuallyIntroduced();
     const {nodeName} = action.payload;
+    if (action.context.homeOwnerName == null || select(state => isHomeNode(state, nodeName))) {
+        dispatch(nodeCardBlockingSet(nodeName, null, null).causedBy(action));
+        return;
+    }
     try {
         const [blocked, blockedBy] = await Promise.all([
             loadBlocked(action, nodeName),
@@ -271,10 +251,6 @@ async function nodeCardBlockingLoadSaga(action: WithContext<NodeCardBlockingLoad
 async function loadBlocked(
     action: WithContext<NodeCardBlockingLoadAction>, nodeName: string
 ): Promise<BlockedUserInfo[] | null> {
-    const {homeOwnerName} = action.context;
-    if (homeOwnerName == null || nodeName === homeOwnerName) {
-        return null;
-    }
     return Node.searchBlockedUsers(action, REL_HOME, {
         nodeName,
         blockedOperations: ["comment" as const, "reaction" as const, "visibility" as const, "instant" as const]
@@ -284,10 +260,6 @@ async function loadBlocked(
 async function loadBlockedBy(
     action: WithContext<NodeCardBlockingLoadAction>, nodeName: string
 ): Promise<BlockedByUserInfo[] | null> {
-    const {homeOwnerName} = action.context;
-    if (homeOwnerName == null || nodeName === homeOwnerName) {
-        return null;
-    }
     return Node.searchBlockedByUsers(action, REL_HOME, {postings: [{nodeName}]});
 }
 
@@ -357,7 +329,7 @@ async function nodeCardRecommendationsLoadSaga(action: WithContext<NodeCardRecom
     const {nodeName} = action.payload;
     const {homeOwnerName} = action.context;
 
-    if (!homeOwnerName || !nodeName || nodeName === homeOwnerName) {
+    if (!homeOwnerName || !nodeName || select(state => isHomeNode(state, nodeName))) {
         dispatch(nodeCardRecommendationsSet(nodeName, false).causedBy(action));
         return;
     }

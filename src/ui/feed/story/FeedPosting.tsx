@@ -1,12 +1,11 @@
 import React from 'react';
 import { shallowEqual, useSelector } from 'react-redux';
 
-import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { ClientState } from "state/state";
 import { ExtStoryInfo } from "state/feeds/state";
 import { ExtPostingInfo } from "state/postings/state";
 import { getPickedPosting } from "state/postings/selectors";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isGooglePlaySheriff } from "state/home/selectors";
 import { jumpNear } from "state/navigation/actions";
 import { useDispatcher } from "ui/hook";
 import { getFeedProperties } from "ui/feed/feeds";
@@ -40,7 +39,7 @@ interface FeedPostingProps {
 }
 
 export default function FeedPosting({nodeName, posting, feedName, story}: FeedPostingProps) {
-    const isSheriff = useSelector(getHomeOwnerName) === SHERIFF_GOOGLE_PLAY_TIMELINE;
+    const isSheriff = useSelector(isGooglePlaySheriff);
     const cachedPosting = useSelector(
         (state: ClientState) => story.remotePostingId != null && story.remoteNodeName != null
             ? getPickedPosting(state, story.remotePostingId, story.remoteNodeName, nodeName)

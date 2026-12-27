@@ -64,7 +64,7 @@ import { fillBlockedOperations } from "state/blockedoperations/sagas";
 import { getNodeUri } from "state/naming/sagas";
 import { fillSubscription } from "state/subscriptions/sagas";
 import { loadRemoteMediaInEntry } from "state/remotemedia/sagas";
-import { isConnectedToHome } from "state/home/selectors";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import * as Browser from "ui/browser";
 import { toAvatarDescription } from "util/avatar";
 import { absoluteNodeName, REL_HOME, RelNodeName } from "util/rel-node-name";
@@ -211,7 +211,7 @@ async function postingSaveSaga(action: WithContext<PostingSaveAction>): Promise<
     const source = absoluteNodeName(nodeName, action.context);
     const publications = [{feedName, viewed: true, read: feedName === "favorites"}];
     try {
-        if (source === action.context.homeOwnerNameOrUrl) {
+        if (select(state => isHomeNode(state, source))) {
             await Node.republishPosting(action, REL_HOME, id, {publications});
         } else {
             await Node.republishRemotePosting(action, REL_HOME, source, id, {remoteFeedName: "timeline", publications});
@@ -262,8 +262,8 @@ async function postingLoadSaga(action: WithContext<PostingLoadAction>): Promise<
     const {id, nodeName} = action.payload;
     try {
         const posting = await Node.getPosting(action, nodeName, id, false, ["posting.not-found"]);
-        await fillActivityReaction(action, posting);
-        await fillBlockedOperations(action, posting);
+        await fillActivityReaction(action, posting, nodeName);
+        await fillBlockedOperations(action, posting, nodeName);
         dispatch(postingSet(posting, nodeName).causedBy(action));
         loadRemoteMediaInEntry(action, posting);
         loadPostingReferences(action, posting, nodeName);
@@ -394,16 +394,17 @@ async function postingReactionDeleteSaga(action: WithContext<PostingReactionDele
         return;
     }
 
-    nodeName = absoluteNodeName(nodeName, action.context)
+    nodeName = absoluteNodeName(nodeName, action.context);
 
     try {
-        const posting = select(state => getPosting(state, id, nodeName));
+        const state = select();
+        const posting = getPosting(state, id, nodeName);
         if (ownerName == null || posting == null) {
             return;
         }
 
         let totals: ReactionTotalsInfo = {entryId: id, positive: [], negative: []};
-        if ((posting.receiverName == null && posting.receiverPostingId == null) || nodeName === homeOwnerName) {
+        if ((posting.receiverName == null && posting.receiverPostingId == null) || isHomeNode(state, nodeName)) {
             totals = await Node.deletePostingReaction(action, nodeName, id, homeOwnerName);
         }
         if (posting.receiverName != null && posting.receiverPostingId != null) {

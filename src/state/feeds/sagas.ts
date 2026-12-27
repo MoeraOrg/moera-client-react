@@ -53,7 +53,7 @@ import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
 import { homeIntroduced, mutuallyIntroduced, nodeSettingsLoaded } from "state/init-barriers";
 import { saga } from "state/saga";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeNode, isHomeOwnerNameSet } from "state/home/selectors";
 import { getOwnerName } from "state/node/selectors";
 import { getSettingNode } from "state/settings/selectors";
 import { nodeCardRecommendationsSet } from "state/nodecards/actions";
@@ -279,7 +279,7 @@ async function feedStatusUpdateSaga(action: WithContext<FeedStatusUpdateAction>)
     nodeName = absoluteNodeName(nodeName, action.context);
 
     dispatch(feedStatusUpdated(nodeName, feedName, viewed, read, before).causedBy(action));
-    if (nodeName === action.context.homeOwnerName) {
+    if (nodeName && select(state => isHomeNode(state, nodeName))) {
         try {
             const status = await Node.updateFeedStatus(action, nodeName, feedName, {viewed, read, before});
             dispatch(feedStatusSet(nodeName, feedName, status).causedBy(action));
@@ -298,8 +298,8 @@ async function feedPastSliceLoadSaga(action: WithContext<FeedPastSliceLoadAction
         const slice = await Node.getFeedSlice(
             action, nodeName, feedName, null, before, 20, ["not-found", "feed.not-found"]
         );
-        await fillActivityReactionsInStories(action, slice.stories);
-        await fillBlockedOperationsInStories(action, slice.stories);
+        await fillActivityReactionsInStories(action, slice.stories, nodeName);
+        await fillBlockedOperationsInStories(action, slice.stories, nodeName);
         dispatch(feedPastSliceSet(
             nodeName, feedName, slice.stories, slice.before, slice.after, slice.totalInPast, slice.totalInFuture
         ).causedBy(action));
@@ -325,8 +325,8 @@ async function feedFutureSliceLoadSaga(action: WithContext<FeedFutureSliceLoadAc
         const slice = await Node.getFeedSlice(
             action, nodeName, feedName, after, null, 20, ["not-found", "feed.not-found"]
         );
-        await fillActivityReactionsInStories(action, slice.stories);
-        await fillBlockedOperationsInStories(action, slice.stories);
+        await fillActivityReactionsInStories(action, slice.stories, nodeName);
+        await fillBlockedOperationsInStories(action, slice.stories, nodeName);
         dispatch(feedFutureSliceSet(
             nodeName, feedName, slice.stories, slice.before, slice.after, slice.totalInPast, slice.totalInFuture
         ).causedBy(action));
@@ -358,9 +358,9 @@ async function feedStatusSetSaga(action: WithContext<FeedStatusSetAction>): Prom
 
 async function feedsUpdateSaga(action: WithContext<FeedsUpdateAction>): Promise<void> {
     await homeIntroduced();
-    const feeds = select(getAllFeeds);
-    for (const {nodeName, feedName} of feeds) {
-        if (nodeName !== action.context.homeOwnerNameOrUrl && feedName !== "timeline") {
+    const state = select();
+    for (const {nodeName, feedName} of getAllFeeds(state)) {
+        if (feedName !== "timeline" && !isHomeNode(state, nodeName)) {
             continue;
         }
         try {
@@ -376,10 +376,10 @@ async function feedsUpdateSaga(action: WithContext<FeedsUpdateAction>): Promise<
 
 async function feedVisitRecordSaga(action: WithContext<FeedVisitRecordAction>): Promise<void> {
     await mutuallyIntroduced();
-    const homeName = select(getHomeOwnerName);
-    const nodeName = select(getOwnerName);
+    const state = select();
+    const nodeName = getOwnerName(state);
 
-    if (homeName == null || nodeName == null || nodeName === homeName) {
+    if (nodeName == null || !isHomeOwnerNameSet(state) || isHomeNode(state, nodeName)) {
         return;
     }
 
@@ -396,7 +396,7 @@ async function feedUpdateSlice(
     try {
         while (before > after && after < Number.MAX_SAFE_INTEGER) {
             const slice = await Node.getFeedSlice(action, nodeName, feedName, after, null, 20);
-            await fillActivityReactionsInStories(action, slice.stories);
+            await fillActivityReactionsInStories(action, slice.stories, nodeName);
             dispatch(feedSliceUpdate(
                 nodeName, feedName, slice.stories, slice.before, slice.after, slice.totalInPast, slice.totalInFuture
             ).causedBy(action));

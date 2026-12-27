@@ -102,7 +102,8 @@ import {
     getCommentsState,
     getDetailedPosting,
     getDetailedPostingId,
-    isCommentComposerReplied
+    isCommentComposerReplied,
+    isCommentsAtHome
 } from "state/detailedposting/selectors";
 import { fillActivityReaction, fillActivityReactionsInPostings } from "state/activityreactions/sagas";
 import { fillBlockedOperations, fillBlockedOperationsInPostings } from "state/blockedoperations/sagas";
@@ -111,7 +112,7 @@ import { getPosting, isPostingCached } from "state/postings/selectors";
 import { loadPostingReferences, postingGetLink } from "state/postings/sagas";
 import { getOwnerFullName, getOwnerName, getOwnerSourceUri, isPermitted, isPrincipalIn } from "state/node/selectors";
 import { anonymousFullNameSet } from "state/home/actions";
-import { isConnectedToHome } from "state/home/selectors";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import { flashBox } from "state/flashbox/actions";
 import { fillSubscription } from "state/subscriptions/sagas";
 import { confirmBox } from "state/confirmbox/actions";
@@ -174,8 +175,8 @@ async function detailedPostingLoadSaga(action: WithContext<DetailedPostingLoadAc
 
     try {
         const posting = await Node.getPosting(action, REL_CURRENT, id, false, ["posting.not-found"]);
-        await fillActivityReaction(action, posting);
-        await fillBlockedOperations(action, posting);
+        await fillActivityReaction(action, posting, REL_CURRENT);
+        await fillBlockedOperations(action, posting, REL_CURRENT);
         dispatch(detailedPostingLoaded(posting).causedBy(action));
         loadRemoteMediaInEntry(action, posting);
         loadPostingReferences(action, posting, REL_CURRENT);
@@ -209,8 +210,8 @@ async function detailedPostingLoadAttachedSaga(action: WithContext<DetailedPosti
 
     try {
         const postings = await Node.getPostingsAttachedToPosting(action, REL_CURRENT, id);
-        await fillActivityReactionsInPostings(action, postings);
-        await fillBlockedOperationsInPostings(action, postings);
+        await fillActivityReactionsInPostings(action, postings, REL_CURRENT);
+        await fillBlockedOperationsInPostings(action, postings, REL_CURRENT);
         dispatch(postingsSet(postings, REL_CURRENT).causedBy(action));
         dispatch(detailedPostingLoadedAttached().causedBy(action));
     } catch (e) {
@@ -352,24 +353,21 @@ async function commentsBlockedUsersLoadSaga(action: WithContext<CommentsBlockedU
     await homeIntroduced();
     const {homeOwnerName} = action.context;
 
-    const {receiverName, receiverPostingId} = select(state => ({
+    const {receiverName, receiverPostingId, atHome} = select(state => ({
         receiverName: getCommentsReceiverName(state),
-        receiverPostingId: getCommentsReceiverPostingId(state)
+        receiverPostingId: getCommentsReceiverPostingId(state),
+        atHome: isCommentsAtHome(state)
     }));
     if (receiverName == null || receiverPostingId == null || homeOwnerName == null) {
         dispatch(commentsBlockedUsersLoadFailed().causedBy(action));
         return;
     }
 
-    const entryId = receiverName === homeOwnerName ? receiverPostingId : null;
-    const entryNodeName = receiverName === homeOwnerName ? null : receiverName;
-    const entryPostingId = receiverName === homeOwnerName ? null : receiverPostingId;
-
     try {
         const blocked = await Node.searchBlockedUsers(action, REL_HOME, {
-            entryId,
-            entryNodeName,
-            entryPostingId,
+            entryId: atHome ? receiverPostingId : null,
+            entryNodeName: atHome ? null : receiverName,
+            entryPostingId: atHome ? null : receiverPostingId,
             strict: true
         });
         dispatch(commentsBlockedUsersLoaded(receiverName, receiverPostingId, blocked).causedBy(action));
@@ -828,15 +826,16 @@ async function commentReactSaga(action: WithContext<CommentReactAction>): Promis
     const {id, negative, emoji} = action.payload;
     const {homeOwnerName, homeOwnerFullName, homeOwnerSourceUri, homeOwnerGender, homeOwnerAvatar} = action.context;
 
-    const {seniorName, comments: {receiverName, receiverPostingId}, seniorReaction} = select(state => ({
-        seniorName: getDetailedPosting(state)?.ownerName,
-        comments: getCommentsState(state),
-        seniorReaction: getComment(state, id)?.seniorReaction
-    }));
+    const state = select();
+    const seniorName = getDetailedPosting(state)?.ownerName;
+    const {receiverName, receiverPostingId} = getCommentsState(state);
     if (receiverName == null || receiverPostingId == null || seniorName == null) {
         return;
     }
     try {
+        const seniorAttributes = isHomeNode(state, seniorName)
+            ? {negative, emoji}
+            : extractAttributes(getComment(state, id)?.seniorReaction);
         const created = await Node.createCommentReaction(
             action, receiverName, receiverPostingId, id, {
                 ownerName: homeOwnerName, ownerFullName: homeOwnerFullName, ownerSourceUri: homeOwnerSourceUri,
@@ -844,9 +843,6 @@ async function commentReactSaga(action: WithContext<CommentReactAction>): Promis
                 ownerAvatar: toAvatarDescription(homeOwnerAvatar), negative, emoji
             }
         );
-        const seniorAttributes = seniorName !== homeOwnerName
-            ? extractAttributes(seniorReaction)
-            : {negative, emoji};
         dispatch(commentReactionSet(
             receiverName, id, receiverPostingId, {negative, emoji}, seniorAttributes, created.totals
         ).causedBy(action));
@@ -891,20 +887,18 @@ async function commentReactionDeleteSaga(action: WithContext<CommentReactionDele
     const {id} = action.payload;
     const {homeOwnerName} = action.context;
 
-    const {seniorName, comments: {receiverName, receiverPostingId}, seniorReaction} = select(state => ({
-        seniorName: getDetailedPosting(state)?.ownerName,
-        comments: getCommentsState(state),
-        seniorReaction: getComment(state, id)?.seniorReaction
-    }));
+    const state = select();
+    const seniorName = getDetailedPosting(state)?.ownerName;
+    const {receiverName, receiverPostingId} = getCommentsState(state);
     if (receiverName == null || receiverPostingId == null || homeOwnerName == null) {
         return;
     }
     try {
+        const seniorAttributes = seniorName != null && isHomeNode(state, seniorName)
+            ? null
+            : extractAttributes(getComment(state, id)?.seniorReaction);
         const totals = await Node.deleteCommentReaction(action, receiverName, receiverPostingId, id,
             homeOwnerName);
-        const seniorAttributes = seniorName !== homeOwnerName
-            ? extractAttributes(seniorReaction)
-            : null;
         dispatch(commentReactionSet(
             receiverName, id, receiverPostingId, null, seniorAttributes, totals
         ).causedBy(action));

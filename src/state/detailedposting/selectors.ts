@@ -4,7 +4,7 @@ import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { AvatarImage, BlockedUserInfo, CommentInfo, Features, PostingInfo } from "api";
 import { ClientState } from "state/state";
 import { getOwnerName, isAtHomeNode } from "state/node/selectors";
-import { getHomeInvisibleUsers, getHomeOwnerName, isConnectedToHome } from "state/home/selectors";
+import { getHomeInvisibleUsers, isConnectedToHome, isGooglePlaySheriff, isHomeNode } from "state/home/selectors";
 import {
     getPosting,
     isPostingBeingDeleted,
@@ -87,12 +87,11 @@ export function getCommentsReceiverFeatures(state: ClientState): Features | null
 
 export function isCommentsAtHome(state: ClientState): boolean {
     const receiverName = getCommentsReceiverName(state);
-    return (receiverName == null && isAtHomeNode(state)) || receiverName === getHomeOwnerName(state);
+    return receiverName == null ? isAtHomeNode(state) : isHomeNode(state, receiverName);
 }
 
 export function isGooglePlayHidingComments(state: ClientState): boolean {
-    return Browser.isAndroidGooglePlay() && !isCommentsAtHome(state)
-        && getHomeOwnerName(state) !== SHERIFF_GOOGLE_PLAY_TIMELINE;
+    return Browser.isAndroidGooglePlay() && !isCommentsAtHome(state) && !isGooglePlaySheriff(state);
 }
 
 export function isCommentsReceiverToBeSwitched(state: ClientState): boolean {

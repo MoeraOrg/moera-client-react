@@ -2,28 +2,27 @@ import { Node, PostingInfo, StoryInfo } from "api";
 import { ClientAction } from "state/action";
 import { WithContext } from "state/action-types";
 import { select } from "state/store-sagas";
-import { isAtHomeNode } from "state/node/selectors";
-import { isConnectedToHome } from "state/home/selectors";
-import { REL_HOME } from "util/rel-node-name";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
+import { REL_HOME, RelNodeName } from "util/rel-node-name";
 import { notNull } from "util/misc";
 
 export async function fillActivityReactionsInStories(
-    caller: WithContext<ClientAction> | null, stories: StoryInfo[]
+    caller: WithContext<ClientAction> | null, stories: StoryInfo[], nodeName: RelNodeName | string
 ): Promise<void> {
     const postings: PostingInfo[] = stories
         .map(t => t.posting)
         .filter(notNull)
         .filter(p => p.receiverName != null && p.receiverPostingId != null);
-    await fillActivityReactionsInPostings(caller, postings);
+    await fillActivityReactionsInPostings(caller, postings, nodeName);
 }
 
 export async function fillActivityReactionsInPostings(
-    caller: WithContext<ClientAction> | null, postings: PostingInfo[]
+    caller: WithContext<ClientAction> | null, postings: PostingInfo[], nodeName: RelNodeName | string
 ): Promise<void> {
     if (postings.length === 0) {
         return;
     }
-    const toBeFilled = select(state => isConnectedToHome(state) && !isAtHomeNode(state));
+    const toBeFilled = select(state => isConnectedToHome(state) && !isHomeNode(state, nodeName));
     if (!toBeFilled) {
         return;
     }
@@ -44,12 +43,12 @@ export async function fillActivityReactionsInPostings(
 }
 
 export async function fillActivityReaction(
-    caller: WithContext<ClientAction> | null, posting: PostingInfo
+    caller: WithContext<ClientAction> | null, posting: PostingInfo, nodeName: RelNodeName | string
 ): Promise<void> {
     if (posting.receiverName == null || posting.receiverPostingId == null) {
         return;
     }
-    const toBeFilled = select(state => isConnectedToHome(state) && !isAtHomeNode(state));
+    const toBeFilled = select(state => isConnectedToHome(state) && !isHomeNode(state, nodeName));
     if (!toBeFilled) {
         return;
     }

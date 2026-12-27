@@ -4,9 +4,10 @@ import { Node } from "api";
 import { WithContext } from "state/action-types";
 import { errorThrown } from "state/error/actions";
 import { flashBox } from "state/flashbox/actions";
+import { isHomeNode } from "state/home/selectors";
 import { RepostPostingAction, repostPostingFailed, repostPostingSucceeded } from "state/repostdialog/actions";
 import { saga } from "state/saga";
-import { dispatch } from "state/store-sagas";
+import { dispatch, select } from "state/store-sagas";
 import { absoluteNodeName, REL_HOME } from "util/rel-node-name";
 
 export default [
@@ -22,7 +23,7 @@ async function repostPostingSaga(action: WithContext<RepostPostingAction>): Prom
     ];
 
     try {
-        if (remoteNodeName === action.context.homeOwnerName) {
+        if (select(state => isHomeNode(state, remoteNodeName))) {
             await Node.republishPosting(action, REL_HOME, postingId, {postingView, publications});
         } else {
             await Node.republishRemotePosting(action, REL_HOME, remoteNodeName, postingId, {

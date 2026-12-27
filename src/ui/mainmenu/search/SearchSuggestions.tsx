@@ -1,9 +1,7 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import cx from 'classnames';
 
-import { getHomeOwnerAvatar, getHomeOwnerName } from "state/home/selectors";
 import Jump from "ui/navigation/Jump";
 import { Icon, msCancel, msHistory, msSearch } from "ui/material-symbols";
 import { NameSuggestion } from "ui/control";
@@ -27,8 +25,6 @@ interface Props {
 export default function SearchSuggestions(
     {query, searchList, selectedIndex, handleClick, onHistoryDelete, visible = true, ref}: Props
 ) {
-    const homeName = useSelector(getHomeOwnerName);
-    const homeAvatar = useSelector(getHomeOwnerAvatar);
     const {t} = useTranslation();
 
     return (
@@ -64,7 +60,7 @@ export default function SearchSuggestions(
                             nodeName={item.nodeName}
                             fullName={item.fullName}
                             sourceUri={item.sourceUri}
-                            avatar={item.nodeName !== homeName ? item.avatar : homeAvatar}
+                            avatar={item.avatar}
                             onClick={handleClick}
                         />
                     }

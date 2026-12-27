@@ -6,7 +6,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { PrincipalValue } from "api";
 import { ClientState } from "state/state";
 import { dispatch } from "state/store-sagas";
-import { getHomeOwnerName, getRelNodeNameContext } from "state/home/selectors";
+import { getRelNodeNameContext, isHomeNode } from "state/home/selectors";
 import { getSetting } from "state/settings/selectors";
 import { closeRepostDialog, repostPosting } from "state/repostdialog/actions";
 import { useDispatcher } from "ui/hook";
@@ -17,7 +17,7 @@ import { absoluteNodeName, RelNodeName } from "util/rel-node-name";
 import { formatFullName } from "util/names";
 
 interface OuterProps {
-    homeOwnerName: string | null;
+    fromHome: boolean;
     nodeName: string | RelNodeName;
     postingId: string | null;
     postingView: PrincipalValue;
@@ -30,7 +30,7 @@ interface Values {
 
 type Props = OuterProps & FormikProps<Values>
 
-function RepostDialogInner({homeOwnerName, nodeName}: Props) {
+function RepostDialogInner({fromHome, nodeName}: Props) {
     const nodeNameContext = useSelector(getRelNodeNameContext);
     const heading = useSelector((state: ClientState) => state.repostDialog.heading);
     const fullName = useSelector((state: ClientState) => state.repostDialog.fullName);
@@ -48,7 +48,7 @@ function RepostDialogInner({homeOwnerName, nodeName}: Props) {
             <Form>
                 <div className="modal-body">
                     <p>
-                        {nodeName === homeOwnerName
+                        {fromHome
                             ? t("repeat-your-post", {heading})
                             : <Trans i18nKey="share-post-your-blog" values={{name, heading}} components={{b: <b/>}}/>}
                     </p>
@@ -72,7 +72,7 @@ function RepostDialogInner({homeOwnerName, nodeName}: Props) {
 const repostDialogLogic = {
 
     mapPropsToValues: (props: OuterProps): Values => ({
-        postingView: props.homeOwnerName === props.nodeName
+        postingView: props.fromHome
             ? props.postingView
             : repostVisibility(props.postingView, props.defaultVisibility)
     }),
@@ -100,14 +100,14 @@ function repostVisibility(originalVisibility: PrincipalValue, defaultVisibility:
 const RepostDialogOuter = withFormik(repostDialogLogic)(RepostDialogInner);
 
 export default function RepostDialog() {
-    const homeOwnerName = useSelector(getHomeOwnerName);
     const nodeName = useSelector((state: ClientState) => state.repostDialog.nodeName);
+    const fromHome = useSelector((state: ClientState) => isHomeNode(state, nodeName));
     const postingId = useSelector((state: ClientState) => state.repostDialog.postingId);
     const visible = useSelector((state: ClientState) => state.repostDialog.visible);
     const defaultVisibility = useSelector((state: ClientState) =>
         getSetting(state, "posting.visibility.default") as PrincipalValue
     );
 
-    return <RepostDialogOuter homeOwnerName={homeOwnerName} nodeName={nodeName} postingId={postingId}
+    return <RepostDialogOuter fromHome={fromHome} nodeName={nodeName} postingId={postingId}
                               postingView={visible} defaultVisibility={defaultVisibility}/>;
 }

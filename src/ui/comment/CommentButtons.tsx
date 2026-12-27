@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ClientReactionInfo, CommentInfo } from "api";
 import { ClientState } from "state/state";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeNode } from "state/home/selectors";
 import { isPermitted, IsPermittedOptions } from "state/node/selectors";
 import { getSetting } from "state/settings/selectors";
 import { getCommentsReceiverFeatures, getDetailedPosting } from "state/detailedposting/selectors";
@@ -24,7 +24,7 @@ export default function CommentButtons({nodeName, postingId, comment}: Props) {
         objectSourceName: nodeName,
         objectSourceFeatures: useSelector(getCommentsReceiverFeatures)
     };
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const ownComment = useSelector((state: ClientState) => isHomeNode(state, comment.ownerName));
     const commentingAllowed = useSelector((state: ClientState) =>
         isPermitted("addComment", getDetailedPosting(state), "signed", state, options)
     );
@@ -40,7 +40,7 @@ export default function CommentButtons({nodeName, postingId, comment}: Props) {
     const {t} = useTranslation();
 
     const cr = comment.clientReaction || {} as ClientReactionInfo;
-    const hideAll = !reactionsEnabled || (comment.ownerName === homeOwnerName && !enableSelf && !cr.emoji);
+    const hideAll = !reactionsEnabled || (ownComment && !enableSelf && !cr.emoji);
     const hidePositive = hideAll || (cr.emoji != null && cr.negative);
     const hideNegative = hideAll || !reactionsNegativeEnabled || (cr.emoji != null && !cr.negative);
     return (

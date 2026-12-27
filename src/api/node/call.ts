@@ -24,6 +24,7 @@ import {
     getHomeRootLocation,
     getRelNodeNameContext,
     isConnectedToHome,
+    isHomeNode,
     isHomeOwnerNameSet
 } from "state/home/selectors";
 import { getNodeUri } from "state/naming/sagas";
@@ -198,15 +199,10 @@ interface ApiSelection {
 export async function selectApi(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string
 ): Promise<ApiSelection> {
-    let ownerNameOrUrl: string, homeOwnerNameOrUrl: string, searchName: string;
-    if (caller != null) {
-        ({ownerNameOrUrl, homeOwnerNameOrUrl, searchName} = caller.context);
-    } else {
-        ({ownerNameOrUrl, homeOwnerNameOrUrl, searchName} = select(getRelNodeNameContext));
-    }
+    const context = caller?.context ?? select(getRelNodeNameContext);
     if (nodeName instanceof RelNodeName) {
         const isHome = nodeName.isHomeNode();
-        nodeName = nodeName.absolute({ownerNameOrUrl, homeOwnerNameOrUrl, searchName});
+        nodeName = nodeName.absolute(context);
         if (nodeName === "" && isHome) {
             throw new HomeNotConnectedError(caller);
         }
@@ -214,13 +210,13 @@ export async function selectApi(
 
     let root;
     let errorTitle = "";
-    if (nodeName === ownerNameOrUrl) {
+    if (nodeName === context.ownerNameOrUrl) {
         root = select(state => ({
             location: getNodeRootLocation(state),
             api: state.node.root.api
         }));
         errorTitle = "Node access error";
-    } else if (nodeName === homeOwnerNameOrUrl) {
+    } else if (select(state => isHomeNode(state, nodeName))) {
         root = select(state => ({
             connected: isConnectedToHome(state),
             location: getHomeRootLocation(state),

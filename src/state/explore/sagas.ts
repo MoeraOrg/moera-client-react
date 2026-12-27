@@ -22,7 +22,7 @@ import {
 import { getSetting } from "state/settings/selectors";
 import { getSafeSearchDefault } from "state/search/selectors";
 import { REL_HOME, REL_SEARCH } from "util/rel-node-name";
-import { getHomeOwnerName, isConnectedToHome } from "state/home/selectors";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import { settingsUpdate } from "state/settings/actions";
 
 export default [
@@ -87,10 +87,8 @@ async function checkForNewDiscussions(
         return;
     }
 
-    const homeOwnerName = select(getHomeOwnerName);
-    const interesting = info
-        .filter(p => p.ownerName !== homeOwnerName)
-        .filter(p => p.lastDayComments > 0);
+    const state = select();
+    const interesting = info.filter(p => p.lastDayComments > 0 && !isHomeNode(state, p.ownerName));
     if (interesting.length === 0) {
         return;
     }

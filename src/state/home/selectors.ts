@@ -7,6 +7,7 @@ import { getSearchNodeName } from "state/search/selectors";
 import { NodeCardState } from "state/nodecards/state";
 import { getNodeCard } from "state/nodecards/selectors";
 import * as Browser from "ui/browser";
+import { RelNodeName } from "util/rel-node-name";
 import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 
 const EMPTY_ARRAY: any[] = [];
@@ -50,6 +51,11 @@ export const getRelNodeNameContext = createSelector(
     getSearchNodeName,
     (ownerNameOrUrl, homeOwnerNameOrUrl, searchName) => ({ownerNameOrUrl, homeOwnerNameOrUrl, searchName})
 );
+
+export function isHomeNode(state: ClientState, nodeName: RelNodeName | string): boolean {
+    const name = typeof nodeName === "string" ? nodeName : nodeName.absolute(getRelNodeNameContext(state));
+    return name === getHomeOwnerNameOrUrl(state);
+}
 
 export function getAnonymousFullName(state: ClientState): string | null {
     return state.home.anonymousFullName;
@@ -111,6 +117,10 @@ export function getHomeConnectionData(state: ClientState): HomeConnectionData {
     }
 }
 
+export function isGooglePlaySheriff(state: ClientState): boolean {
+    return isHomeNode(state, SHERIFF_GOOGLE_PLAY_TIMELINE);
+}
+
 export function isHomeGooglePlayHiding(state: ClientState): boolean {
-    return Browser.isAndroidGooglePlay() && getHomeOwnerName(state) !== SHERIFF_GOOGLE_PLAY_TIMELINE;
+    return Browser.isAndroidGooglePlay() && !isGooglePlaySheriff(state);
 }

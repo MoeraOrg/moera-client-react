@@ -1,7 +1,7 @@
 import { FeedReference, PostingInfo, StoryInfo } from "api";
 import { ClientState } from "state/state";
 import { VerificationStatus } from "state/state-types";
-import { getHomeOwnerName, getRelNodeNameContext } from "state/home/selectors";
+import { getHomeOwnerName, getRelNodeNameContext, isHomeNode } from "state/home/selectors";
 import { ExtPostingInfo, PostingsState, PostingState } from "state/postings/state";
 import { isSheriffGoverned, isSheriffMarked } from "util/sheriff";
 import { now } from "util/misc";
@@ -50,7 +50,7 @@ export function getHomePostingByRemote(state: ClientState, nodeName: string, id:
     if (home == null) {
         return null;
     }
-    if (nodeName === home) {
+    if (isHomeNode(state, nodeName)) {
         return getPosting(state, id, home);
     }
     return getCopyOnNode(state, getPostingState(state, id, nodeName), home);

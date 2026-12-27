@@ -10,6 +10,7 @@ import {
 import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
 import { saga } from "state/saga";
+import { isHomeNode } from "state/home/selectors";
 import { remoteMediaLoaded } from "state/remotemedia/actions";
 import { getLinkPreviewInfo } from "state/linkpreviews/selectors";
 import { ExtLinkPreviewInfo } from "state/linkpreviews/state";
@@ -81,7 +82,7 @@ async function linkPreviewImageLeaseSaga(action: WithContext<LinkPreviewImageLea
 
     try {
         let mediaFileWithCaption: MediaWithCaption;
-        if (nodeName === homeOwnerName) {
+        if (select(state => isHomeNode(state, nodeName))) {
             mediaFileWithCaption = new MediaWithCaption(mediaFile);
         } else {
             const lease = await Node.createMediaLease(action, REL_HOME, {nodeName, mediaId: mediaFile.id});

@@ -2,7 +2,8 @@ import { ClientState } from "state/state";
 import { SearchFilter, SearchMode, SearchTab } from "state/search/state";
 import { getSetting } from "state/settings/selectors";
 import { getOwnerName } from "state/node/selectors";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeNode } from "state/home/selectors";
+import { REL_CURRENT } from "util/rel-node-name";
 
 export const SEARCH_PAGE_SIZE = 20;
 
@@ -39,9 +40,5 @@ export function isSearchHistoryQueryToBeLoaded(state: ClientState, query: string
 }
 
 export function isSearchInBlogAvailable(state: ClientState): boolean {
-    const ownerName = getOwnerName(state);
-    const homeOwnerName = getHomeOwnerName(state);
-    const searchNodeName = getSearchNodeName(state);
-
-    return ownerName !== homeOwnerName && ownerName !== searchNodeName;
+    return !isHomeNode(state, REL_CURRENT) && getOwnerName(state) !== getSearchNodeName(state);
 }

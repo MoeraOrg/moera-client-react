@@ -132,7 +132,7 @@ async function updateMediaCaption(
     };
 
     const posting = await Node.updatePosting(caller, nodeName, postingId, postingText);
-    await fillActivityReaction(caller, posting);
+    await fillActivityReaction(caller, posting, nodeName);
     dispatch(postingSet(posting, nodeName).causedBy(caller));
 
     const remoteNodeName = absoluteNodeName(nodeName, caller.context);

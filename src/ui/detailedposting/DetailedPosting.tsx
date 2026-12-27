@@ -1,11 +1,10 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
-import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { PostingInfo } from "api";
 import { ClientState } from "state/state";
 import { detailedPostingExpandGallery, detailedPostingLoadAttached } from "state/detailedposting/actions";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isGooglePlaySheriff } from "state/home/selectors";
 import { MinimalStoryInfo } from "ui/types";
 import { useDispatcher } from "ui/hook";
 import PostingMenu from "ui/posting/PostingMenu";
@@ -42,7 +41,7 @@ interface Props {
 export default function DetailedPosting({feedName, story, posting, deleting}: Props) {
     const loadedAttached = useSelector((state: ClientState) => state.detailedPosting.loadedAttached);
     const expanded = useSelector((state: ClientState) => state.detailedPosting.galleryExpanded);
-    const isSheriff = useSelector((state: ClientState) => getHomeOwnerName(state) === SHERIFF_GOOGLE_PLAY_TIMELINE);
+    const isSheriff = useSelector(isGooglePlaySheriff);
     const dispatch = useDispatcher();
 
     if (deleting) {

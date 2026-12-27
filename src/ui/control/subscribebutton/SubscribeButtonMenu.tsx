@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { tGender } from "i18n";
 import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { ClientState } from "state/state";
-import { getHomeFriendsId, getHomeOwnerGender, getHomeOwnerName } from "state/home/selectors";
+import { getHomeFriendsId, getHomeOwnerGender, isGooglePlaySheriff } from "state/home/selectors";
 import { getOwnerName, isPrincipalIn } from "state/node/selectors";
 import { sheriffListAdd, sheriffListDelete } from "state/nodecards/actions";
 import { getNodeCard } from "state/nodecards/selectors";
@@ -39,9 +39,7 @@ export default function SubscribeButtonMenu({nodeName, feedName, addon, buttonOn
     const googlePlayGoverned = useSelector((state: ClientState) =>
         isFeedSheriff(state, REL_CURRENT, "timeline", SHERIFF_GOOGLE_PLAY_TIMELINE)
     );
-    const googlePlaySheriff = useSelector((state: ClientState) =>
-        getHomeOwnerName(state) === SHERIFF_GOOGLE_PLAY_TIMELINE
-    );
+    const googlePlaySheriff = useSelector(isGooglePlaySheriff);
     const googlePlayMarked = useSelector((state: ClientState) =>
         isFeedSheriffMarked(state, REL_CURRENT, "timeline", SHERIFF_GOOGLE_PLAY_TIMELINE)
     );

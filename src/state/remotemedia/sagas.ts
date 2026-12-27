@@ -5,7 +5,7 @@ import { Storage } from "storage";
 import { ClientAction } from "state/action";
 import { WithContext } from "state/action-types";
 import { saga } from "state/saga";
-import { getHomeOwnerName } from "state/home/selectors";
+import { getHomeOwnerName, isHomeNode } from "state/home/selectors";
 import { getOwnerName } from "state/node/selectors";
 import {
     remoteMediaLoad,
@@ -116,10 +116,11 @@ export function loadRemoteMediaInDraftAttachments(
         return;
     }
 
-    const targetNodeName = select(getOwnerName);
-    const homeOwnerName = select(getHomeOwnerName);
+    const state = select();
+    const targetNodeName = getOwnerName(state);
+    const homeOwnerName = getHomeOwnerName(state);
 
-    if (targetNodeName === homeOwnerName || homeOwnerName == null) {
+    if (homeOwnerName == null || (targetNodeName != null && isHomeNode(state, targetNodeName))) {
         loadRemoteMediaInAttachments(action, attachments);
         return;
     }
@@ -132,7 +133,7 @@ export function loadRemoteMediaInDraftAttachments(
         } else if (remoteMedia != null) {
             const skip =
                 remoteMedia.nodeName === targetNodeName // loaded from the entry that provides a grant
-                || (remoteMedia.nodeName !== homeOwnerName && remoteMedia.grant == null) // unable to load
+                || (remoteMedia.grant == null && !isHomeNode(state, remoteMedia.nodeName)) // unable to load
             if (skip) {
                 continue;
             }

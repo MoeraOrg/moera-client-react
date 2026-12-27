@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 import { NodeName as NodeNameFormat } from "api";
 import { ClientState } from "state/state";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeOwnerNameSet } from "state/home/selectors";
 import { AvatarWithPopup, Loading, SubscribeButton } from "ui/control";
 import NodeName from "ui/nodename/NodeName";
 import { Page } from "ui/page/Page";
@@ -16,7 +16,7 @@ import ExploreTabs from "ui/explore/ExploreTabs";
 import "./ActivePeoplePage.css";
 
 export default function ActivePeoplePage() {
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const homeNameSet = useSelector(isHomeOwnerNameSet);
     const loading = useSelector((state: ClientState) => state.explore.loadingActivePeople);
     const people = useSelector((state: ClientState) => state.explore.activePeople);
 
@@ -44,9 +44,7 @@ export default function ActivePeoplePage() {
                                               sourceUri={node.nodeSourceUri} display="full-name"/>
                                     <span className="name">{NodeNameFormat.shorten(node.nodeName)}</span>
                                 </div>
-                                {homeOwnerName && node.nodeName !== homeOwnerName &&
-                                    <SubscribeButton nodeName={node.nodeName} feedName="timeline"/>
-                                }
+                                {homeNameSet && <SubscribeButton nodeName={node.nodeName} feedName="timeline"/>}
                                 <span className="title">{node.title}</span>
                             </div>
                         )}

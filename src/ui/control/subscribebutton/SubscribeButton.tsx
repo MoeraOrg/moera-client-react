@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { ClientState } from "state/state";
-import { getHomeOwnerGender, getHomeOwnerName } from "state/home/selectors";
+import { getHomeOwnerGender, getHomeOwnerName, isHomeNode } from "state/home/selectors";
 import { getNodeCard } from "state/nodecards/selectors";
 import { feedSubscribe } from "state/feeds/actions";
 import { openBlockingDetailsDialog } from "state/blockingdetailsdialog/actions";
@@ -25,6 +25,7 @@ interface Props {
 export function SubscribeButton({nodeName, feedName, onDialogOpened, addon, buttonOnly}: Props) {
     const card = useSelector((state: ClientState) => getNodeCard(state, nodeName));
     const homeOwnerName = useSelector(getHomeOwnerName);
+    const home = useSelector((state: ClientState) => isHomeNode(state, nodeName));
     const homeGender = useSelector(getHomeOwnerGender);
     const {t} = useTranslation();
 
@@ -34,7 +35,7 @@ export function SubscribeButton({nodeName, feedName, onDialogOpened, addon, butt
     const {overlayId: parentOverlayId} = useParent();
     const dispatch = useDispatcher();
 
-    if (nodeName === homeOwnerName) {
+    if (home) {
         return null;
     }
 

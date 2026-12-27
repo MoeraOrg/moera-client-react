@@ -7,7 +7,7 @@ import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
 import { errorThrown } from "state/error/actions";
 import { flashBox } from "state/flashbox/actions";
-import { getHomeOwnerFullName, getHomeOwnerGender, getHomeOwnerName } from "state/home/selectors";
+import { getHomeOwnerFullName, getHomeOwnerGender, isGooglePlaySheriff } from "state/home/selectors";
 import {
     SheriffOrderDeleteAction,
     SheriffOrderDialogSubmitAction,
@@ -31,7 +31,7 @@ async function sheriffOrderDialogSubmitSaga(action: WithContext<SheriffOrderDial
     } = action.payload;
 
     const {isSheriff, homeOwnerFullName, homeOwnerGender} = select(state => ({
-        isSheriff: getHomeOwnerName(state) === SHERIFF_GOOGLE_PLAY_TIMELINE,
+        isSheriff: isGooglePlaySheriff(state),
         homeOwnerFullName: getHomeOwnerFullName(state),
         homeOwnerGender: getHomeOwnerGender(state)
     }));

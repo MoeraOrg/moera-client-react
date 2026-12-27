@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { ClientReactionInfo } from "api";
 import { ClientState } from "state/state";
 import { postingReact, postingReactionDelete } from "state/postings/actions";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeNode } from "state/home/selectors";
 import { getLightboxMediaPostingId, getLightboxNodeName } from "state/lightbox/selectors";
 import { getPosting } from "state/postings/selectors";
 import { getSetting } from "state/settings/selectors";
@@ -20,7 +20,7 @@ export default function LightboxReactions() {
     const posting = useSelector((state: ClientState) =>
         getPosting(state, getLightboxMediaPostingId(state), nodeName)
     );
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const ownPosting = useSelector((state: ClientState) => posting != null && isHomeNode(state, posting.ownerName));
     const enableSelf = useSelector((state: ClientState) =>
         getSetting(state, "posting.reactions.self.enabled") as boolean
     );
@@ -39,7 +39,7 @@ export default function LightboxReactions() {
     const onReactionDelete = () => dispatch(postingReactionDelete(posting.id, nodeName));
 
     const cr = posting.clientReaction || {} as ClientReactionInfo;
-    const hide = posting.ownerName === homeOwnerName && !enableSelf && !cr.emoji;
+    const hide = ownPosting && !enableSelf && !cr.emoji;
     return (
         <div className="lightbox-reactions">
             <PostingReactions nodeName={nodeName} postingId={posting.id} reactions={posting.reactions}/>

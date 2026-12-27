@@ -7,7 +7,7 @@ import { AvatarImage, NodeName } from "api";
 import { tDistanceToNow } from "i18n/time";
 import { ClientState } from "state/state";
 import { getNodeCard, isNodeCardAnyLoaded, isNodeCardAnyLoading } from "state/nodecards/selectors";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeOwnerNameSet } from "state/home/selectors";
 import { Icon, msLink } from "ui/material-symbols";
 import { Avatar, DonateButton, SubscribeButton } from "ui/control";
 import { useIsTinyScreen, useParent } from "ui/hook";
@@ -30,7 +30,7 @@ export default function NodeCard({nodeName, fullName, sourceUri, avatar, avatarN
     const card = useSelector((state: ClientState) => getNodeCard(state, nodeName));
     const anyLoaded = useSelector((state: ClientState) => isNodeCardAnyLoaded(state, nodeName));
     const anyLoading = useSelector((state: ClientState) => isNodeCardAnyLoading(state, nodeName));
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const homeNameSet = useSelector(isHomeOwnerNameSet);
     const tinyScreen = useIsTinyScreen();
     const {t} = useTranslation();
 
@@ -108,7 +108,7 @@ export default function NodeCard({nodeName, fullName, sourceUri, avatar, avatarN
                     <DonateButton name={nodeName} fullName={fullName ?? null} fundraisers={fundraisers ?? null}
                                   styles="small"/>
                 </div>
-                {(homeOwnerName != null && nodeName !== homeOwnerName && (card.subscription.loaded ?? false)) &&
+                {homeNameSet && card.subscription.loaded &&
                     <SubscribeButton nodeName={nodeName} feedName="timeline" onDialogOpened={hidePopover}/>
                 }
             </div>

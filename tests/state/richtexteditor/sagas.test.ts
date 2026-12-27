@@ -4,13 +4,18 @@ import { mediaUpload } from "state/mediaupload/media-upload";
 import { richTextEditorMediaUpload } from "state/richtexteditor/actions";
 import sagas from "state/richtexteditor/sagas";
 import { collectSagas, invokeSaga } from "state/saga";
+import { ClientState } from "state/state";
 import { dispatch } from "state/store-sagas";
 
 jest.mock("mime", () => ({getExtension: jest.fn(), getType: jest.fn()}));
 jest.mock("api", () => ({Node: {createMediaLease: jest.fn()}}));
 jest.mock("state/mediaupload/media-upload", () => ({mediaUpload: jest.fn()}));
-jest.mock("state/store-sagas", () => ({dispatch: jest.fn(), select: () => 10000}));
-jest.mock("state/settings/selectors", () => ({}));
+jest.mock("state/store-sagas", () => ({
+    dispatch: jest.fn(),
+    select: (selector: (state: ClientState) => unknown) => selector({home: {owner: {name: "alice_0"}}} as ClientState)
+}));
+jest.mock("state/settings/selectors", () => ({getSettingNode: () => 10000}));
+jest.mock("ui/browser", () => ({}));
 jest.mock("ui/control/richtexteditor", () => ({}));
 
 test("reports a remote lease failure to both the uploading editor and the error dialog", async () => {

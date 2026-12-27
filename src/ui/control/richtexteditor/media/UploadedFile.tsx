@@ -4,7 +4,8 @@ import { useSortable } from '@dnd-kit/react/sortable';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import { getHomeOwnerName } from "state/home/selectors";
+import { ClientState } from "state/state";
+import { isHomeNode } from "state/home/selectors";
 import { isAtHomeNode } from "state/node/selectors";
 import { DropdownMenu } from "ui/control";
 import { useRichTextEditorMedia } from "ui/control/richtexteditor/media/rich-text-editor-media-context";
@@ -19,8 +20,10 @@ interface Props {
 }
 
 export default function UploadedFile({media, index}: Props) {
-    const atHomeNode = useSelector(isAtHomeNode);
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const canRename = useSelector((state: ClientState) =>
+        (media.media != null && isAtHomeNode(state))
+        || (media.remoteMedia != null && isHomeNode(state, media.remoteMedia.nodeName))
+    );
 
     const {ref, isDragSource} = useSortable({id: media.mediaId ?? "", index});
     const {deleteMedia, renameMedia} = useRichTextEditorMedia();
@@ -43,7 +46,7 @@ export default function UploadedFile({media, index}: Props) {
                     nodeName: REL_CURRENT,
                     href: "/",
                     onClick: onRename,
-                    show: (atHomeNode && media.media != null) || media.remoteMedia?.nodeName === homeOwnerName
+                    show: canRename
                 },
                 {
                     divider: true

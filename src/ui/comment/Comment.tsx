@@ -3,9 +3,8 @@ import { useSelector } from 'react-redux';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import { SHERIFF_GOOGLE_PLAY_TIMELINE } from "sheriffs";
 import { ClientState } from "state/state";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isGooglePlaySheriff } from "state/home/selectors";
 import { ExtCommentInfo } from "state/detailedposting/state";
 import {
     getCommentsReceiverName,
@@ -38,7 +37,7 @@ interface Props {
 }
 
 export default function Comment({comment, previousId, focused, index}: Props) {
-    const isSheriff = useSelector((state: ClientState) => getHomeOwnerName(state) === SHERIFF_GOOGLE_PLAY_TIMELINE);
+    const isSheriff = useSelector(isGooglePlaySheriff);
     const postingId = useSelector(getDetailedPostingId);
     const postingOwnerName = useSelector((state: ClientState) => getDetailedPosting(state)?.ownerName);
     const postingReceiverName = useSelector(getCommentsReceiverName);

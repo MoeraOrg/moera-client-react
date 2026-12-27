@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PrivateMediaFileInfo, RemoteMediaInfo } from "api";
 import { ClientState } from "state/state";
 import { getNamingNameRoot } from "state/naming/selectors";
-import { getHomeOwnerName, getRelNodeNameContext } from "state/home/selectors";
+import { getRelNodeNameContext, isHomeNode, isHomeOwnerNameSet } from "state/home/selectors";
 import { getRemoteMedia } from "state/remotemedia/selectors";
 import { attachmentCopyLink } from "state/detailedposting/actions";
 import { openMediaDownloadDialog } from "state/mediadownloaddialog/actions";
@@ -27,11 +27,13 @@ interface Props {
 }
 
 export default function EntryFile({nodeName, mediaFile, remoteMedia}: Props) {
-    const homeOwnerName = useSelector(getHomeOwnerName);
     const targetNodeName = useSelector((state: ClientState) =>
         absoluteNodeName(nodeName, getRelNodeNameContext(state))
     );
     const actualNodeName = (mediaFile != null ? targetNodeName : remoteMedia?.nodeName) ?? targetNodeName;
+    const directDownload = useSelector((state: ClientState) =>
+        !isHomeOwnerNameSet(state) || isHomeNode(state, actualNodeName)
+    );
     const rootPage = useSelector((state: ClientState) => getNamingNameRoot(state, actualNodeName));
     const remoteMediaFile = useSelector((state: ClientState) =>
         getRemoteMedia(state, remoteMedia?.nodeName, remoteMedia?.mediaId, remoteMedia?.digest)
@@ -54,7 +56,7 @@ export default function EntryFile({nodeName, mediaFile, remoteMedia}: Props) {
             event.preventDefault();
             return;
         }
-        if (homeOwnerName == null || actualNodeName === homeOwnerName) {
+        if (directDownload) {
             if (window.Android && "saveFile" in window.Android) {
                 window.Android.saveFile(url, fileName, media.mimeType ?? "application/octet-stream");
                 event.preventDefault();

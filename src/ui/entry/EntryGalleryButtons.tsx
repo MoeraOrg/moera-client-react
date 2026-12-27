@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ClientReactionInfo, PostingInfo } from "api";
 import { ClientState } from "state/state";
 import { getSetting } from "state/settings/selectors";
-import { getHomeOwnerName } from "state/home/selectors";
+import { isHomeNode } from "state/home/selectors";
 import { msThumbDown, msThumbUp } from "ui/material-symbols";
 import PostingReactionButton from "ui/posting/PostingReactionButton";
 import EntryGalleryShareButton from "ui/entry/EntryGalleryShareButton";
@@ -16,14 +16,14 @@ interface Props {
 }
 
 export default function EntryGalleryButtons({posting, mediaId}: Props) {
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const ownPosting = useSelector((state: ClientState) => isHomeNode(state, posting.ownerName));
     const enableSelf = useSelector((state: ClientState) =>
         getSetting(state, "posting.reactions.self.enabled") as boolean
     );
     const {t} = useTranslation();
 
     const cr = posting.clientReaction || {} as ClientReactionInfo;
-    const hide = posting.ownerName === homeOwnerName && !enableSelf && !cr.emoji;
+    const hide = ownPosting && !enableSelf && !cr.emoji;
     return (
         <div className="gallery-buttons">
             <PostingReactionButton

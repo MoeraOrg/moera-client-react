@@ -1,6 +1,6 @@
 import { isAtDetailedPostingPage } from "state/navigation/selectors";
 import { getCommentsState } from "state/detailedposting/selectors";
-import { getHomeOwnerNameOrUrl, getRelNodeNameContext } from "state/home/selectors";
+import { getRelNodeNameContext, isHomeNode } from "state/home/selectors";
 import { getOwnerName, getOwnerNameOrUrl } from "state/node/selectors";
 import { getNamingNameNodeUri } from "state/naming/selectors";
 import { getReactionsDialogNodeName, getReactionsDialogPosting } from "state/reactionsdialog/selectors";
@@ -27,7 +27,7 @@ export function getReactionsReceiverNodeName(state: ClientState): string | null 
     }
     const nodeName = posting.receiverName
         ?? absoluteNodeName(getReactionsDialogNodeName(state), getRelNodeNameContext(state));
-    return nodeName !== getHomeOwnerNameOrUrl(state)
+    return !isHomeNode(state, nodeName)
             && nodeName !== getOwnerNameOrUrl(state)
             && nodeName !== getReceiverNodeName(state)
         ? nodeName

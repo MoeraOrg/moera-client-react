@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ClientReactionInfo, PostingInfo } from "api";
 import { ClientState } from "state/state";
-import { getHomeOwnerName, isConnectedToHome } from "state/home/selectors";
+import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import { isPermitted, IsPermittedOptions } from "state/node/selectors";
 import { getSetting } from "state/settings/selectors";
 import { getCommentsReceiverFeatures, getCommentsReceiverName } from "state/detailedposting/selectors";
@@ -29,7 +29,7 @@ export default function PostingButtons({posting, feedName, story, menu = false}:
         objectSourceFeatures: useSelector(getCommentsReceiverFeatures)
     }
     const connectedToHome = useSelector(isConnectedToHome);
-    const homeOwnerName = useSelector(getHomeOwnerName);
+    const ownPosting = useSelector((state: ClientState) => isHomeNode(state, posting.ownerName));
     const enableSelf = useSelector((state: ClientState) =>
         getSetting(state, "posting.reactions.self.enabled") as boolean
     );
@@ -50,7 +50,7 @@ export default function PostingButtons({posting, feedName, story, menu = false}:
     }
 
     const cr = posting.clientReaction || {} as ClientReactionInfo;
-    const hideAll = !reactionsEnabled || (posting.ownerName === homeOwnerName && !enableSelf && !cr.emoji);
+    const hideAll = !reactionsEnabled || (ownPosting && !enableSelf && !cr.emoji);
     const hidePositive = hideAll || (cr.emoji != null && cr.negative);
     const hideNegative = hideAll || !reactionsNegativeEnabled || (cr.emoji != null && !cr.negative);
     return (

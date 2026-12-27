@@ -14,6 +14,7 @@ import {
 } from "state/blockdialog/actions";
 import { blockedUsersAdded, blockedUsersDeleted } from "state/blockedoperations/actions";
 import { dispatch, select } from "state/store-sagas";
+import { isHomeNode } from "state/home/selectors";
 import { getSetting } from "state/settings/selectors";
 import { ClientAction } from "state/action";
 import { feedUnsubscribe } from "state/feeds/actions";
@@ -33,11 +34,7 @@ async function blockDialogSubmitSaga(action: WithContext<BlockDialogSubmitAction
         nodeName, formattedName, entryNodeName, entryPostingId, prevBlockedUsers, blockedOperations, deadline,
         reasonSrc, reasonSrcFormat
     } = action.payload;
-    const {homeOwnerName} = action.context;
-
-    const ownEntryId = entryNodeName == null ? null : entryNodeName === homeOwnerName ? entryPostingId : null;
-    const targetNodeName = entryNodeName == null || entryNodeName === homeOwnerName ? null : entryNodeName;
-    const targetPostingId = entryNodeName == null || entryNodeName === homeOwnerName ? null : entryPostingId;
+    const atHome = entryNodeName != null && select(state => isHomeNode(state, entryNodeName));
 
     try {
         await Promise.all(prevBlockedUsers.map(blockedUser => deleteBlockedUserIfExists(action, blockedUser.id)));
@@ -45,9 +42,9 @@ async function blockDialogSubmitSaga(action: WithContext<BlockDialogSubmitAction
             blockedOperations.map(blockedOperation => Node.blockUser(action, REL_HOME, {
                 blockedOperation,
                 nodeName,
-                entryId: ownEntryId,
-                entryNodeName: targetNodeName,
-                entryPostingId: targetPostingId,
+                entryId: atHome ? entryPostingId : null,
+                entryNodeName: atHome ? null : entryNodeName,
+                entryPostingId: entryNodeName == null || atHome ? null : entryPostingId,
                 deadline,
                 reasonSrc,
                 reasonSrcFormat
