@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -13,13 +13,14 @@ import {
     postingCommentsUnsubscribe,
     postingCopyLink,
     postingDelete,
+    postingPickedLoad,
     postingSave
 } from "state/postings/actions";
 import { storyDelete, storyPinningUpdate } from "state/stories/actions";
 import { openChangeDateDialog } from "state/changedatedialog/actions";
 import { openSourceDialog } from "state/sourcedialog/actions";
 import { entryCopyText } from "state/entrycopytextdialog/actions";
-import { getHomeOwnerName, isGooglePlaySheriff, isHomeNode } from "state/home/selectors";
+import { getHomeOwnerName, isConnectedToHome, isGooglePlaySheriff, isHomeNode } from "state/home/selectors";
 import { getOwnerName, isAtHomeNode, isPermitted } from "state/node/selectors";
 import { getSetting } from "state/settings/selectors";
 import {
@@ -54,6 +55,7 @@ interface Props {
 
 function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const atHome = useSelector(isAtHomeNode);
+    const connectedToHome = useSelector(isConnectedToHome);
     const homeOwnerName = useSelector(getHomeOwnerName);
     const nodeOwnerName = useSelector(getOwnerName);
     const commentsSubscriptionId = useSelector((state: ClientState) =>
@@ -103,6 +105,7 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const homePosting = useSelector((state: ClientState) =>
         atHome ? posting : (receiverName != null ? getHomePostingByRemote(state, receiverName, postingId) : null)
     );
+    const homePostingRequestKey = useRef<string | null>(null);
     const postingSaveable = homeOwnerName != null && (homePosting != null || (receiverName != null && !originalDeleted));
     const favoritesStory = atHome && feedName === "favorites" && story != null
         ? story
@@ -116,6 +119,17 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
             dispatch(nodeCardPrepare(ownerName));
         }
     }, [dispatch, homeOwnerName, ownPosting, ownerName]);
+
+    useEffect(() => {
+        if (!connectedToHome || homeOwnerName == null || receiverName == null || homePosting != null) {
+            return;
+        }
+        const key = `${homeOwnerName}:${receiverName}:${postingId}`;
+        if (homePostingRequestKey.current !== key) {
+            homePostingRequestKey.current = key;
+            dispatch(postingPickedLoad(postingId, receiverName));
+        }
+    }, [dispatch, connectedToHome, homeOwnerName, homePosting, receiverName, postingId]);
 
     const onFollowComments = () => {
         if (ownPosting) {

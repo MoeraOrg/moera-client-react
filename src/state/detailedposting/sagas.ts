@@ -180,7 +180,7 @@ async function detailedPostingLoadSaga(action: WithContext<DetailedPostingLoadAc
         dispatch(detailedPostingLoaded(posting).causedBy(action));
         loadRemoteMediaInEntry(action, posting);
         loadPostingReferences(action, posting, REL_CURRENT);
-        await fillSubscription(action, posting);
+        await fillSubscription(action, posting, REL_CURRENT);
     } catch (e) {
         dispatch(detailedPostingLoadFailed().causedBy(action));
         dispatch(errorThrown(e));

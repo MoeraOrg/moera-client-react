@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 
-import { Node, PostingInfo, ReactionTotalsInfo, StoryInfo } from "api";
+import { Node, NodeApiError, PostingInfo, ReactionTotalsInfo, StoryInfo } from "api";
 import { errorThrown } from "state/error/actions";
 import { ClientAction } from "state/action";
 import { dispatch, select } from "state/store-sagas";
@@ -30,6 +30,7 @@ import {
     postingLoadFailed,
     PostingOperationsUpdateAction,
     postingOperationsUpdated,
+    PostingPickedLoadAction,
     PostingReactAction,
     PostingReactionDeleteAction,
     PostingReactionLoadAction,
@@ -86,6 +87,11 @@ export default [
         "POSTING_LOAD",
         (payload, context) => `${absoluteNodeName(payload.nodeName, context)}:${payload.id}`,
         postingLoadSaga
+    ),
+    saga(
+        "POSTING_PICKED_LOAD",
+        ({nodeName, id}, context) => `${context.homeOwnerNameOrUrl}:${absoluteNodeName(nodeName, context)}:${id}`,
+        postingPickedLoadSaga
     ),
     saga(
         "POSTING_VISITED",
@@ -262,16 +268,44 @@ async function postingLoadSaga(action: WithContext<PostingLoadAction>): Promise<
     const {id, nodeName} = action.payload;
     try {
         const posting = await Node.getPosting(action, nodeName, id, false, ["posting.not-found"]);
-        await fillActivityReaction(action, posting, nodeName);
-        await fillBlockedOperations(action, posting, nodeName);
-        dispatch(postingSet(posting, nodeName).causedBy(action));
-        loadRemoteMediaInEntry(action, posting);
-        loadPostingReferences(action, posting, nodeName);
-        await fillSubscription(action, posting);
+        await processLoadedPosting(action, posting, nodeName);
     } catch (e) {
         dispatch(postingLoadFailed(id, nodeName).causedBy(action));
         dispatch(errorThrown(e));
     }
+}
+
+async function postingPickedLoadSaga(action: WithContext<PostingPickedLoadAction>): Promise<void> {
+    await homeIntroduced();
+    const {id, nodeName} = action.payload;
+
+    if (!select(isConnectedToHome)) {
+        return;
+    }
+
+    try {
+        const remoteNodeName = absoluteNodeName(nodeName, action.context);
+        const posting = await Node.getCachedRemotePosting(action, REL_HOME, remoteNodeName, id, ["posting.not-found"]);
+        await processLoadedPosting(action, posting, REL_HOME);
+    } catch (e) {
+        if (!(e instanceof NodeApiError) || e.errorCode !== "posting.not-found") {
+            dispatch(errorThrown(e));
+        }
+    }
+}
+
+async function processLoadedPosting(
+    action: WithContext<PostingLoadAction | PostingPickedLoadAction>,
+    posting: PostingInfo,
+    nodeName: RelNodeName | string
+): Promise<void> {
+    nodeName = absoluteNodeName(nodeName, action.context);
+    await fillActivityReaction(action, posting, nodeName);
+    await fillBlockedOperations(action, posting, nodeName);
+    dispatch(postingSet(posting, nodeName).causedBy(action));
+    loadRemoteMediaInEntry(action, posting);
+    loadPostingReferences(action, posting, nodeName);
+    await fillSubscription(action, posting, nodeName);
 }
 
 async function postingVisitedSaga(action: WithContext<PostingVisitedAction>): Promise<void> {

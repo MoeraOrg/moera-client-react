@@ -81,6 +81,13 @@ describe("posting menu", () => {
         return Array.from(container.querySelectorAll("button")).find(item => item.textContent === title);
     }
 
+    function pickedLoads() {
+        return mockDispatch.mock.calls
+            .map(([action]: [ClientAction]) => action)
+            .filter(action => action.type === "POSTING_PICKED_LOAD")
+            .map(action => action.payload);
+    }
+
     function clickItem(title: string): ClientAction {
         const button = findButton(title);
         expect(button).toBeDefined();
@@ -139,6 +146,51 @@ describe("posting menu", () => {
         });
     });
 
+    test.each(["ltr", "rtl"])("requests a missing home copy once per posting in StrictMode (%s)", dir => {
+        container.dir = dir;
+        mockState.home.owner.name = "me_0";
+        mockState.node.owner.name = "alice_0";
+        mockState.node.root = {location: "https://alice", api: "https://alice/moera/api"};
+        const render = () => act(() => root.render(
+            <React.StrictMode>
+                <PostingMenu posting={posting} feedName="timeline" story={story}/>
+            </React.StrictMode>
+        ));
+
+        render();
+        posting = {...posting, heading: "Updated"};
+        render();
+        expect(pickedLoads()).toEqual([{nodeName: "alice_0", id: "post-1"}]);
+
+        posting = {...posting, id: "post-2"};
+        render();
+        expect(pickedLoads()).toEqual([{nodeName: "alice_0", id: "post-1"}, {nodeName: "alice_0", id: "post-2"}]);
+    });
+
+    test("checks for a saved copy of a deleted original when viewing a repost", () => {
+        mockState.home.owner.name = "me_0";
+        mockState.node.owner.name = "bob_0";
+        mockState.node.root = {location: "https://bob", api: "https://bob/moera/api"};
+        posting.receiverName = "alice_0";
+        posting.receiverPostingId = "original-id";
+        posting.receiverDeletedAt = 400;
+        renderMenu();
+
+        expect(pickedLoads()).toEqual([{nodeName: "alice_0", id: "original-id"}]);
+        expect(findButton("add-to-favorites")).toBeUndefined();
+        mockState.postings = {
+            alice_0: {"original-id": {picked: [{nodeName: "me_0", postingId: "copy"}]}},
+            me_0: {copy: {posting: {
+                id: "copy",
+                feedReferences: [{feedName: "favorites", storyId: "my-star", publishedAt: 100, moment: 100}]
+            }}}
+        };
+        renderMenu();
+
+        expect(findButton("remove-from-favorites")).toBeDefined();
+        expect(pickedLoads()).toHaveLength(1);
+    });
+
     test("ignores another node's feed references and saves the original of a repost", () => {
         mockState.home.owner.name = "me_0";
         mockState.node.owner.name = "bob_0";
@@ -173,6 +225,7 @@ describe("posting menu", () => {
         };
         renderMenu();
 
+        expect(pickedLoads()).toHaveLength(0);
         expect(clickItem("remove-from-favorites")).toMatchObject({
             type: "STORY_DELETE",
             payload: {nodeName: REL_HOME, story: {id: "my-star"}, feedName: "favorites", postingId: "copy"}
@@ -184,7 +237,9 @@ describe("posting menu", () => {
 
     test("hides private feed actions from guests", () => {
         mockState.home.owner.name = null;
+        mockState.node.root = {location: "https://alice", api: "https://alice/moera/api"};
         renderMenu();
+        expect(pickedLoads()).toHaveLength(0);
         expect(findButton("add-to-favorites")).toBeUndefined();
         expect(findButton("read-later")).toBeUndefined();
     });

@@ -1856,6 +1856,17 @@ export async function deleteRemotePosting(
     });
 }
 
+export async function getCachedRemotePosting(
+    caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string, id: string,
+    errorFilter: ErrorFilter = false, auth: true | string = true
+): Promise<API.PostingInfo> {
+
+    const location = ut`/nodes/${remoteNodeName}/postings/${id}/cached`;
+    return callApi<API.PostingInfo>({
+        caller, nodeName, method: "GET", location, auth, schema: "PostingInfo", decodeBodies: true, errorFilter
+    });
+}
+
 export async function republishRemotePosting(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string, id: string,
     attributes: API.RemotePostingRepublishAttributes, errorFilter: ErrorFilter = false, auth: true | string = true

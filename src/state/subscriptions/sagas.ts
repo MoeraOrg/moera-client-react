@@ -4,7 +4,7 @@ import { WithContext } from "state/action-types";
 import { dispatch, select } from "state/store-sagas";
 import { isConnectedToHome, isHomeNode } from "state/home/selectors";
 import { postingSubscriptionSet } from "state/postings/actions";
-import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
+import { REL_CURRENT, REL_HOME, RelNodeName } from "util/rel-node-name";
 import { notNull } from "util/misc";
 
 export async function fillSubscriptions(action: WithContext<ClientAction>, stories: StoryInfo[]): Promise<void> {
@@ -42,21 +42,23 @@ export async function fillSubscriptions(action: WithContext<ClientAction>, stori
     }
 }
 
-export async function fillSubscription(action: WithContext<ClientAction>, posting: PostingInfo): Promise<void> {
+export async function fillSubscription(
+    action: WithContext<ClientAction>, posting: PostingInfo, nodeName: RelNodeName | string
+): Promise<void> {
     const state = select();
     if (!isConnectedToHome(state)) {
         return;
     }
-    const nodeName = posting.receiverName ?? posting.ownerName;
+    const remoteNodeName = posting.receiverName ?? posting.ownerName;
     const postingId = posting.receiverPostingId ?? posting.id;
-    if (nodeName == null || postingId == null || isHomeNode(state, nodeName)) {
+    if (remoteNodeName == null || postingId == null || isHomeNode(state, remoteNodeName)) {
         return;
     }
-    const remotePostings = [{nodeName, postingId}];
+    const remotePostings = [{nodeName: remoteNodeName, postingId}];
     const subscriptions = await Node.searchSubscriptions(
         action, REL_HOME, {type: "posting-comments" as const, postings: remotePostings}
     );
     for (const subscription of subscriptions) {
-        dispatch(postingSubscriptionSet(posting.id, "posting-comments", subscription.id, REL_CURRENT).causedBy(action));
+        dispatch(postingSubscriptionSet(posting.id, "posting-comments", subscription.id, nodeName).causedBy(action));
     }
 }

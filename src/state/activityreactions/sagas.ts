@@ -9,16 +9,14 @@ import { notNull } from "util/misc";
 export async function fillActivityReactionsInStories(
     caller: WithContext<ClientAction> | null, stories: StoryInfo[], nodeName: RelNodeName | string
 ): Promise<void> {
-    const postings: PostingInfo[] = stories
-        .map(t => t.posting)
-        .filter(notNull)
-        .filter(p => p.receiverName != null && p.receiverPostingId != null);
+    const postings = stories.map(t => t.posting).filter(notNull);
     await fillActivityReactionsInPostings(caller, postings, nodeName);
 }
 
 export async function fillActivityReactionsInPostings(
     caller: WithContext<ClientAction> | null, postings: PostingInfo[], nodeName: RelNodeName | string
 ): Promise<void> {
+    postings = postings.filter(p => p.receiverName != null && p.receiverPostingId != null);
     if (postings.length === 0) {
         return;
     }

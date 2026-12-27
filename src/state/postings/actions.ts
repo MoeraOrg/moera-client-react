@@ -90,6 +90,13 @@ export type PostingLoadAction = ActionWithPayload<"POSTING_LOAD", {
 export const postingLoad = (id: string, nodeName: RelNodeName | string): PostingLoadAction =>
     actionWithPayload("POSTING_LOAD", {id, nodeName});
 
+export type PostingPickedLoadAction = ActionWithPayload<"POSTING_PICKED_LOAD", {
+    id: string;
+    nodeName: RelNodeName | string;
+}>;
+export const postingPickedLoad = (id: string, nodeName: RelNodeName | string): PostingPickedLoadAction =>
+    actionWithPayload("POSTING_PICKED_LOAD", {id, nodeName});
+
 export type PostingLoadFailedAction = ActionWithPayload<"POSTING_LOAD_FAILED", {
     id: string;
     nodeName: RelNodeName | string;
@@ -379,6 +386,7 @@ export type PostingsAnyAction =
     | PostingDeletedAction
     | PostingDeleteFailedAction
     | PostingLoadAction
+    | PostingPickedLoadAction
     | PostingLoadFailedAction
     | PostingVisitedAction
     | PostingVisitRecordedAction
