@@ -12,7 +12,7 @@ import composeReducer from "state/compose/reducer";
 import { DraftPostingInfo, ExtDraftInfo } from "state/compose/state";
 import linkPreviewsReducer from "state/linkpreviews/reducer";
 import {
-    areValuesEmpty, composePageLogic, ComposePageProps, isPostingTextChanged, valuesToPostingText
+    areValuesEmpty, postingComposeLogic, PostingComposeProps, isPostingTextChanged, valuesToPostingText
 } from "ui/compose/posting-compose";
 import RichTextLinkPreviews from "ui/control/richtexteditor/RichTextLinkPreviews";
 
@@ -39,7 +39,7 @@ jest.mock("ui/control/richtexteditor", () => ({
     ...jest.requireActual("ui/control/richtexteditor/RichTextLinkPreviews")
 }));
 
-const props: ComposePageProps = {
+const props: PostingComposeProps = {
     nodeName: "alice", homeOwnerName: "alice", postingId: null, posting: null, draft: null,
     avatarDefault: null, fullNameDefault: null, gender: null, ownerSourceUri: null,
     features: null, smileysEnabled: false, newsFeedEnabled: false, avatarShapeDefault: "circle",
@@ -75,7 +75,7 @@ describe("link previews on opening the composer", () => {
         const query = new URLSearchParams({subject, text, type}).toString() + flag;
         const [navigation] = transform(new LocationInfo(), LocationInfo.fromUrl("/compose", query, null));
         const compose = composeReducer(undefined, navigation);
-        const values = composePageLogic.mapPropsToValues({...props, ...compose, sourceFormatDefault});
+        const values = postingComposeLogic.mapPropsToValues({...props, ...compose, sourceFormatDefault});
         expect(values.subject).toBe(subject);
         expect(values.body.text).toContain(expectedBody);
         expect(values.bodyUrls).toContain(url);
@@ -105,7 +105,7 @@ describe("link previews on opening the composer", () => {
     });
 
     test.each(["draft", "posting"])("keeps a dismissed preview hidden when opening a %s", (source: string) => {
-        const values = composePageLogic.mapPropsToValues({...props, [source]: {bodySrc: {text}}});
+        const values = postingComposeLogic.mapPropsToValues({...props, [source]: {bodySrc: {text}}});
         expect(values.linkPreviews.status[url]).toBe("deleted");
     });
 });
@@ -113,7 +113,7 @@ describe("link previews on opening the composer", () => {
 test.each([true, false])("handles a subject-only post when subjectPresent is %s", (subjectPresent: boolean) => {
     const [navigation] = transform(new LocationInfo(), LocationInfo.fromUrl("/compose", "?subject=Just+a+title", null));
     const {sharedSubject, sharedText} = composeReducer(undefined, navigation);
-    const values = composePageLogic.mapPropsToValues({...props, sharedSubject, sharedText});
+    const values = postingComposeLogic.mapPropsToValues({...props, sharedSubject, sharedText});
     const features = {subjectPresent, sourceFormats: [], imageFormats: [], videoFormats: []};
     expect(values.body.text).toBe("");
     expect(areValuesEmpty(values, features)).toBe(!subjectPresent);
@@ -130,7 +130,7 @@ describe("compose sharing permissions", () => {
     ])("list %s, total %s produce permissions %s, %s", (
         list: boolean, total: boolean, viewSharings: string, viewTotalSharings: string
     ) => {
-        const values = composePageLogic.mapPropsToValues({
+        const values = postingComposeLogic.mapPropsToValues({
             ...props, sharingsVisibleDefault: list, totalSharingsVisibleDefault: total
         });
         const text = valuesToPostingText(values, props);
@@ -139,7 +139,7 @@ describe("compose sharing permissions", () => {
     });
 
     test("draft permissions override the posting and account defaults", () => {
-        const values = composePageLogic.mapPropsToValues({
+        const values = postingComposeLogic.mapPropsToValues({
             ...props,
             posting: {operations: {viewSharings: "public", viewTotalSharings: "public"}} as DraftPostingInfo,
             draft: {operations: {viewSharings: "private", viewTotalSharings: "public"}} as ExtDraftInfo
@@ -151,12 +151,12 @@ describe("compose sharing permissions", () => {
     });
 
     test("posts with omitted sharing permissions keep public visibility", () => {
-        const values = composePageLogic.mapPropsToValues({...props, posting: {} as DraftPostingInfo});
+        const values = postingComposeLogic.mapPropsToValues({...props, posting: {} as DraftPostingInfo});
         expect(values).toMatchObject({sharingsVisible: true, totalSharingsVisible: true});
     });
 
     test("changing only sharing visibility is detected for draft saving", () => {
-        const values = composePageLogic.mapPropsToValues(props);
+        const values = postingComposeLogic.mapPropsToValues(props);
         const text = valuesToPostingText(values, props);
         const posting = {...text, bodySrc: JSON.parse(text.bodySrc!)} as unknown as PostingInfo;
 

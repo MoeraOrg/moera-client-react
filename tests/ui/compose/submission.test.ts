@@ -19,7 +19,7 @@ import { dispatch, select } from "state/store-sagas";
 import { commentComposeLogic, CommentComposeProps, CommentComposeValues } from "ui/comment/compose/comment-compose";
 import { useCommentDraftSaver } from "ui/comment/compose/comment-draft-saver";
 import ComposeDraftSaver from "ui/compose/drafts/ComposeDraftSaver";
-import { composePageLogic, ComposePageProps, ComposePageValues } from "ui/compose/posting-compose";
+import { postingComposeLogic, PostingComposeProps, PostingComposeValues } from "ui/compose/posting-compose";
 import { RichTextValue } from "ui/control/richtexteditor";
 import { MediaWithCaption } from "util/media-with-caption";
 
@@ -77,9 +77,9 @@ const props = {
     nodeName: "alice_0", homeOwnerName: "alice_0", ownerName: "alice_0", receiverPostingId: "post", formId: 0,
     postingId: null, comment: null, sharedText: "Hello", sourceFormatDefault: "plain-text", connectedToHome: true,
     visibilityDefault: "public", reactionsEnabledDefault: true
-} as ComposePageProps & CommentComposeProps;
+} as PostingComposeProps & CommentComposeProps;
 
-type Values = ComposePageValues | CommentComposeValues;
+type Values = PostingComposeValues | CommentComposeValues;
 type Composer = "posting" | "comment";
 const form = createRef<FormikProps<Values>>();
 let root: Root;
@@ -119,7 +119,7 @@ function Fields({posting}: {posting: boolean}) {
     return createElement(posting ? ComposeDraftSaver : CommentDraftSaver);
 }
 
-const PostingForm = withFormik(composePageLogic)(() => createElement(Fields, {posting: true}));
+const PostingForm = withFormik(postingComposeLogic)(() => createElement(Fields, {posting: true}));
 const CommentForm = withFormik(commentComposeLogic)(() => createElement(Fields, {posting: false}));
 
 function renderForm(kind: Composer) {
@@ -276,7 +276,7 @@ test("changing only the reply target starts a new comment submission", async () 
 test.each(["posting", "comment"] as const)("resetting the %s form starts a new key", (kind: Composer) => {
     renderForm(kind);
     const initial = currentKey();
-    const logic = kind === "posting" ? composePageLogic : commentComposeLogic;
+    const logic = kind === "posting" ? postingComposeLogic : commentComposeLogic;
     act(() => form.current!.resetForm({values: logic.mapPropsToValues(props)}));
     expect(currentKey()).not.toBe(initial);
     act(() => { jest.advanceTimersByTime(2000); });

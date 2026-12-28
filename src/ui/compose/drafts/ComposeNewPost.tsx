@@ -8,14 +8,14 @@ import { getComposePostingId, getPostingFeatures } from "state/compose/selectors
 import { useDispatcher } from "ui/hook";
 import { Icon, msAddBox } from "ui/material-symbols";
 import { useRichTextEditorCommands } from "ui/control/richtexteditor/rich-text-editor-commands-context";
-import { areValuesEmpty, ComposePageValues } from "ui/compose/posting-compose";
+import { areValuesEmpty, PostingComposeValues } from "ui/compose/posting-compose";
 import "./ComposeNewPost.css";
 
 export default function ComposeNewPost() {
     const postingId = useSelector(getComposePostingId);
     const features = useSelector(getPostingFeatures);
     const dispatch = useDispatcher();
-    const {values} = useFormikContext<ComposePageValues>();
+    const {values} = useFormikContext<PostingComposeValues>();
     const {focus} = useRichTextEditorCommands();
     const {t} = useTranslation();
 

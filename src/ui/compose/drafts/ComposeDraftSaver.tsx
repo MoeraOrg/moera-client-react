@@ -12,7 +12,7 @@ import { getSetting } from "state/settings/selectors";
 import { useDispatcher } from "ui/hook";
 import { Icon, msCloudDone, msCloudUpload } from "ui/material-symbols";
 import { mediaCaptionsToCaptionsText, mediaToDraftAttachment } from "ui/control/richtexteditor";
-import { ComposePageValues, isPostingTextChanged, valuesToPostingText } from "ui/compose/posting-compose";
+import { PostingComposeValues, isPostingTextChanged, valuesToPostingText } from "ui/compose/posting-compose";
 import { useDraftSaver } from "ui/draft/draft-saver";
 import { MediaWithCaption } from "util/media-with-caption";
 import { notNull } from "util/misc";
@@ -65,7 +65,7 @@ export default function ComposeDraftSaver() {
     const dispatch = useDispatcher();
 
     const toText = useCallback(
-        (values: ComposePageValues): ComposeValue => ([
+        (values: PostingComposeValues): ComposeValue => ([
             valuesToPostingText(
                 values,
                 {gender, ownerSourceUri, postingId, features, smileysEnabled, newsFeedEnabled, avatarShapeDefault}
@@ -82,7 +82,7 @@ export default function ComposeDraftSaver() {
     );
 
     const save = useCallback(
-        ([text, mediaCaptions]: ComposeValue, values: ComposePageValues): void => {
+        ([text, mediaCaptions]: ComposeValue, values: PostingComposeValues): void => {
             if (ownerName != null && homeOwnerName != null) {
                 const media = (values.body.media ?? [])
                     .concat(values.linkPreviews.media)

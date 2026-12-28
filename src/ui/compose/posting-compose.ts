@@ -50,7 +50,7 @@ export interface ValuesToPostingTextProps {
     avatarShapeDefault: string;
 }
 
-export interface ComposePageProps extends ValuesToPostingTextProps {
+export interface PostingComposeProps extends ValuesToPostingTextProps {
     nodeName: string | null;
     homeOwnerName: string | null;
     avatarDefault: AvatarImage | null;
@@ -77,7 +77,7 @@ export interface ComposePageProps extends ValuesToPostingTextProps {
     sourceFormatDefault: SourceFormat
 }
 
-export interface ComposePageValues {
+export interface PostingComposeValues {
     idempotencyKey: string;
     avatar: AvatarImage | null;
     fullName: string | null;
@@ -120,7 +120,7 @@ export interface ComposePageValues {
 const getPublishAt = (publications: FeedReference[] | null | undefined): Date | null =>
     publications != null && publications.length > 0 ? fromUnixTime(publications[0].publishedAt) : null;
 
-function getSharedText(props: ComposePageProps, format: SourceFormat): string {
+function getSharedText(props: PostingComposeProps, format: SourceFormat): string {
     if (props.sharedText == null) {
         return "";
     }
@@ -148,7 +148,7 @@ function getSharedText(props: ComposePageProps, format: SourceFormat): string {
 const replaceSmileysIfNeeded = (enabled: boolean, text: string): string =>
     (enabled ? replaceSmileys(text) : text).trim();
 
-function buildPublications(values: ComposePageValues, props: ValuesToPostingTextProps): StoryAttributes[] | null {
+function buildPublications(values: PostingComposeValues, props: ValuesToPostingTextProps): StoryAttributes[] | null {
     if (props.postingId != null) {
         return null;
     }
@@ -160,7 +160,7 @@ function buildPublications(values: ComposePageValues, props: ValuesToPostingText
     return publications;
 }
 
-export const valuesToPostingText = (values: ComposePageValues, props: ValuesToPostingTextProps): PostingText => ({
+export const valuesToPostingText = (values: PostingComposeValues, props: ValuesToPostingTextProps): PostingText => ({
     ownerFullName: values.fullName,
     ownerSourceUri: props.ownerSourceUri,
     ownerGender: props.gender,
@@ -189,7 +189,7 @@ export const valuesToPostingText = (values: ComposePageValues, props: ValuesToPo
     }
 });
 
-const valuesToPostingSourceText = (values: ComposePageValues, props: ValuesToPostingTextProps): PostingSourceText => {
+const valuesToPostingSourceText = (values: PostingComposeValues, props: ValuesToPostingTextProps): PostingSourceText => {
     const media = (values.body.orderedMediaList() ?? []).concat(values.linkPreviews.media);
     return ({
         ownerFullName: values.fullName,
@@ -217,7 +217,7 @@ const valuesToPostingSourceText = (values: ComposePageValues, props: ValuesToPos
     });
 };
 
-const valuesToPostingOperations = (values: ComposePageValues) => ({
+const valuesToPostingOperations = (values: PostingComposeValues) => ({
     view: values.viewPrincipal,
     viewComments: values.viewCommentsPrincipal,
     viewSharings: values.sharingsVisible ? "public" : "private",
@@ -253,10 +253,10 @@ function isPostingContentEmpty(
     return subjectEmpty && textEmpty && mediaEmpty;
 }
 
-export const areValuesEmpty = (values: ComposePageValues, features: PostingFeatures | null): boolean =>
+export const areValuesEmpty = (values: PostingComposeValues, features: PostingFeatures | null): boolean =>
     isPostingContentEmpty(features?.subjectPresent ? values.subject : null, values.body.value, values.body.media);
 
-export const areImagesUploaded = (values: ComposePageValues): boolean =>
+export const areImagesUploaded = (values: PostingComposeValues): boolean =>
     values.body.media == null || values.body.media.every(media => media != null);
 
 function isPostingTextEmpty(postingText: PostingText): boolean {
@@ -310,10 +310,10 @@ export function isPostingTextChanged(postingText: PostingText, posting: PostingI
     return !deepEqual(postingText.operations, prevOperations);
 }
 
-export const composePageLogic = {
+export const postingComposeLogic = {
 
     // Note that this == undefined, when called from Formik
-    mapPropsToValues(props: ComposePageProps): ComposePageValues {
+    mapPropsToValues(props: PostingComposeProps): PostingComposeValues {
         const avatar = props.draft != null
             ? props.draft.ownerAvatar ?? null
             : props.posting != null ? props.posting.ownerAvatar ?? null : props.avatarDefault;
@@ -452,7 +452,7 @@ export const composePageLogic = {
         };
     },
 
-    handleSubmit(values: ComposePageValues, formik: FormikBag<ComposePageProps, ComposePageValues>): void {
+    handleSubmit(values: PostingComposeValues, formik: FormikBag<PostingComposeProps, PostingComposeValues>): void {
         formik.setStatus("submitted");
         dispatch(composePost(
             formik.props.postingId,

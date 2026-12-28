@@ -12,6 +12,7 @@ import GooglePlayProhibitedPage from "ui/page/GooglePlayProhibitedPage";
 import TimelinePage from "ui/feed/TimelinePage";
 import ProfilePage from "ui/profile/ProfilePage";
 import DetailedPostingPage from "ui/detailedposting/DetailedPostingPage";
+import ComposePage from "ui/compose/ComposePage";
 import NewsPage from "ui/feed/NewsPage";
 import SavedPage from "ui/feed/SavedPage";
 import SearchPage from "ui/search/SearchPage";
@@ -21,7 +22,6 @@ import TrendingPage from "ui/explore/TrendingPage";
 import DiscussionsPage from "ui/explore/DiscussionsPage";
 import { REL_CURRENT } from "util/rel-node-name";
 
-const ComposePage = React.lazy(() => import("ui/compose/ComposePage"));
 const SettingsPage = React.lazy(() => import("ui/settings/SettingsPage"));
 const PeoplePage = React.lazy(() => import("ui/people/PeoplePage"));
 const ComplaintsPage = React.lazy(() => import("ui/complaints/ComplaintsPage"));
@@ -63,11 +63,7 @@ export default function CurrentPage() {
         case "detailedposting":
             return <DetailedPostingPage/>;
         case "compose":
-            return (
-                <Suspense fallback={<Loading overlay large/>}>
-                    <ComposePage/>
-                </Suspense>
-            );
+            return <ComposePage/>;
         case "settings":
             return (
                 <Suspense fallback={<Loading overlay large/>}>
