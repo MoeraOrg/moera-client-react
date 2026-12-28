@@ -46,13 +46,16 @@ export interface ValuesToPostingTextProps {
     postingId: string | null;
     features: PostingFeatures | null;
     smileysEnabled: boolean;
-    newsFeedEnabled: boolean;
+    feedNames: readonly string[];
+    viewPrincipal?: PrincipalValue;
     avatarShapeDefault: string;
 }
 
 export interface PostingComposeProps extends ValuesToPostingTextProps {
     autoFocus?: boolean;
     maxHeight?: string;
+    hideInfo?: boolean;
+    hideAdvancedOptions?: boolean;
     nodeName: string | null;
     homeOwnerName: string | null;
     avatarDefault: AvatarImage | null;
@@ -155,11 +158,7 @@ function buildPublications(values: PostingComposeValues, props: ValuesToPostingT
         return null;
     }
     const publishAt = !isEqual(values.publishAt, values.publishAtDefault) ? getUnixTime(values.publishAt) : null;
-    const publications: StoryAttributes[] = [{feedName: "timeline", publishAt, viewed: true, read: true}];
-    if (props.newsFeedEnabled) {
-        publications.push({feedName: "news", publishAt, viewed: true, read: true});
-    }
-    return publications;
+    return props.feedNames.map(feedName => ({feedName, publishAt, viewed: true, read: true}));
 }
 
 export const valuesToPostingText = (values: PostingComposeValues, props: ValuesToPostingTextProps): PostingText => ({
@@ -185,7 +184,7 @@ export const valuesToPostingText = (values: PostingComposeValues, props: ValuesT
         important: values.updateImportant,
         description: values.updateDescription
     },
-    operations: valuesToPostingOperations(values),
+    operations: valuesToPostingOperations(values, props),
     commentOperations: {
         view: values.hideComments ? "private" : "unset"
     }
@@ -212,15 +211,15 @@ const valuesToPostingSourceText = (values: PostingComposeValues, props: ValuesTo
         mediaCaptions: mediaToCaptionsText(media),
         rejectedReactions: {positive: values.reactionsPositive, negative: values.reactionsNegative},
         publications: buildPublications(values, props),
-        operations: valuesToPostingOperations(values),
+        operations: valuesToPostingOperations(values, props),
         commentOperations: {
             view: values.hideComments ? "private" : "unset"
         }
     });
 };
 
-const valuesToPostingOperations = (values: PostingComposeValues) => ({
-    view: values.viewPrincipal,
+const valuesToPostingOperations = (values: PostingComposeValues, props: ValuesToPostingTextProps) => ({
+    view: props.viewPrincipal ?? values.viewPrincipal,
     viewComments: values.viewCommentsPrincipal,
     viewSharings: values.sharingsVisible ? "public" : "private",
     viewTotalSharings: values.sharingsVisible || values.totalSharingsVisible ? "public" : "private",
@@ -343,11 +342,8 @@ export const postingComposeLogic = {
         let linkPreviews, bodyUrls;
         [linkPreviews, bodyUrls, media] = bodyToLinkPreviews(body, linkPreviewsInfo, media);
 
-        const viewPrincipal = props.draft != null
-            ? props.draft.operations?.view ?? "public"
-            : props.posting != null
-                ? props.posting.operations?.view ?? "public"
-                : props.visibilityDefault;
+        const viewPrincipal = props.viewPrincipal
+            ?? (entry != null ? entry.operations?.view ?? "public" : props.visibilityDefault);
         const publishAtDefault = new Date();
         const publishAt = props.draft != null
             ? (props.draft.publishAt != null ? fromUnixTime(props.draft.publishAt) : publishAtDefault)

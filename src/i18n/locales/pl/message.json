@@ -1235,6 +1235,7 @@
   "write-down-secret-words": "<0>Proszę zapisać, zapisać do pliku lub wydrukować tajne słowa i przechowywać je w bezpiecznym miejscu.</0> Dzięki tym słowom można, w razie potrzeby, przenieść swojego bloga na inny serwer, zachowując nazwę i wszystkie kontakty społeczne. Dla lepszego bezpieczeństwa, nie zaleca się ich przechowywania na serwerze.",
   "write-down-words": "<0>Proszę zapisać, zapisać do pliku lub wydrukować te słowa i przechowywać je w bezpiecznym miejscu.</0><1>Jeśli zgubisz te słowa, nie będą mogły zostać odzyskane, a ty całkowicie stracisz kontrolę nad zarejestrowaną nazwą.</1><2>Dzięki tym tajnym słowom będziesz mógł, w razie potrzeby, przenieść swojego bloga na inny serwer, zachowując nazwę i wszystkie kontakty społeczne. Dla lepszego bezpieczeństwa, nie zaleca się ich przechowywania na serwerze.</2>",
   "write-new-post": "Napisz nowy post",
+  "write-note": "Napisz notatkę",
   "written-down-words": "Zapisałem tajne słowa",
   "wrong-reset-token": "Nieprawidłowy kod sekretny",
   "year-ago": "Rok temu",

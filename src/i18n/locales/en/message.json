@@ -1235,6 +1235,7 @@
   "write-down-secret-words": "<0>Please write down, save to a file, or print the secret words and keep them in a safe place.</0> With these words, you can, if necessary, transfer your blog to another server, keeping your name and all social connections. For better security, it is not recommended to store them on the server.",
   "write-down-words": "<0>Please write down, save to a file, or print these words and keep them in a safe place.</0><1>If you lose these words, they cannot be recovered, and you will completely lose control over your registered name.</1><2>With these secret words, you can, if necessary, transfer your blog to another server, keeping your name and all social connections. For better security, it is not recommended to store them on the server.</2>",
   "write-new-post": "Write a new post",
+  "write-note": "Write a Note",
   "written-down-words": "I've written down the secret words",
   "wrong-reset-token": "Wrong secret code",
   "year-ago": "A year ago",

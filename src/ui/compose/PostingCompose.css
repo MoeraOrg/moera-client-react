@@ -12,15 +12,16 @@
     }
 }
 
-.composer .info-line {
+.composer .info-line:not(:empty) {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-bottom: .5rem;
 }
 
 .composer .info {
     display: flex;
+    margin-inline-end: auto;
 }
 
 .composer .info .avatar-field {

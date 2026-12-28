@@ -13,3 +13,14 @@
         top: calc(var(--page-header-height) + 3rem);
     }
 }
+
+.saved-page .composer-placeholder {
+    background-color: white;
+    border-radius: 1rem;
+    padding: 1.5rem 1.5rem 1.75rem;
+    margin-bottom: 1rem;
+}
+
+.saved-page .composer-placeholder .btn svg {
+    vertical-align: -.35em;
+}

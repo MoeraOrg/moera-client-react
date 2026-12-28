@@ -42,7 +42,7 @@ jest.mock("ui/control/richtexteditor", () => ({
 const props: PostingComposeProps = {
     nodeName: "alice", homeOwnerName: "alice", postingId: null, posting: null, draft: null,
     avatarDefault: null, fullNameDefault: null, gender: null, ownerSourceUri: null,
-    features: null, smileysEnabled: false, newsFeedEnabled: false, avatarShapeDefault: "circle",
+    features: null, smileysEnabled: false, feedNames: ["timeline"], avatarShapeDefault: "circle",
     sharedSubject: null, sharedText: null, sharedTextType: null, sharedTextNoLinkPreviews: false,
     visibilityDefault: "public", commentsVisibilityDefault: "public",
     commentAdditionDefault: "signed", commentTrustDefault: "signed", commentsHideDefault: false,
@@ -51,6 +51,41 @@ const props: PostingComposeProps = {
     reactionsVisibleDefault: true, reactionTotalsVisibleDefault: true,
     sharingsVisibleDefault: false, totalSharingsVisibleDefault: false, sourceFormatDefault: "plain-text"
 };
+
+describe("publication feeds", () => {
+    test.each([
+        {feedNames: ["favorites"]},
+        {feedNames: ["timeline", "news"]},
+        {feedNames: []}
+    ])("publishes to the specified feeds $feedNames", ({feedNames}) => {
+        const options = {...props, feedNames};
+        const values = postingComposeLogic.mapPropsToValues(options);
+        expect(valuesToPostingText(values, options).publications).toEqual(
+            feedNames.map(feedName => ({feedName, publishAt: null, viewed: true, read: true}))
+        );
+    });
+
+    test("editing an existing post leaves publications unchanged", () => {
+        const options = {...props, postingId: "post", feedNames: ["favorites"]};
+        const values = postingComposeLogic.mapPropsToValues(options);
+        expect(valuesToPostingText(values, options).publications).toBeNull();
+    });
+});
+
+describe("posting visibility", () => {
+    const posting = {operations: {view: "subscribed"}} as DraftPostingInfo;
+    const draft = {operations: {view: "signed"}} as ExtDraftInfo;
+
+    test.each([
+        {options: props, expected: "public"},
+        {options: {...props, posting}, expected: "subscribed"},
+        {options: {...props, posting, draft}, expected: "signed"}
+    ])("uses $expected unless an audience is forced", ({options, expected}) => {
+        expect(postingComposeLogic.mapPropsToValues(options).viewPrincipal).toBe(expected);
+        expect(postingComposeLogic.mapPropsToValues({...options, viewPrincipal: "private"}).viewPrincipal)
+            .toBe("private");
+    });
+});
 
 describe("link previews on opening the composer", () => {
     const url = "https://example.org/story?a=1&b=2";

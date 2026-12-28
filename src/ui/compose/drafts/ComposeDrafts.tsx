@@ -5,13 +5,13 @@ import ComposeResetButton from "ui/compose/drafts/ComposeResetButton";
 import ComposeDraftSelector from "ui/compose/drafts/ComposeDraftSelector";
 import "./ComposeDrafts.css";
 
-interface Props {
+interface Props extends React.ComponentProps<typeof ComposeDraftSaver> {
     ready: boolean;
 }
 
-const ComposeDrafts = ({ready}: Props) => (
+const ComposeDrafts = ({ready, ...props}: Props) => (
     <div className="drafts">
-        {ready && <ComposeDraftSaver/>}
+        {ready && <ComposeDraftSaver {...props}/>}
         <ComposeResetButton/>
         <ComposeDraftSelector/>
     </div>

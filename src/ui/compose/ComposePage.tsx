@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ClientState } from "state/state";
 import { getComposePostingId } from "state/compose/selectors";
+import { getSetting } from "state/settings/selectors";
 import { Loading } from "ui/control";
 import { Page } from "ui/page/Page";
 import MobileBack from "ui/page/MobileBack";
@@ -20,6 +21,9 @@ export default function ComposePage() {
     const postingId = useSelector(getComposePostingId);
     const loadingContent = useSelector((state: ClientState) =>
         state.compose.loadingPosting || state.compose.loadingDraft
+    );
+    const newsFeedEnabled = useSelector((state: ClientState) =>
+        getSetting(state, "posting.feed.news.enabled") as boolean
     );
     const newsHref = useHomeNews();
     const {t} = useTranslation();
@@ -50,7 +54,12 @@ export default function ComposePage() {
                 </DesktopBack>
                 <main>
                     <Suspense fallback={<Loading large/>}>
-                        <PostingCompose standalone autoFocus maxHeight="max(100vh - 26rem, 10.8em)"/>
+                        <PostingCompose
+                            standalone
+                            autoFocus
+                            maxHeight="max(100vh - 26rem, 10.8em)"
+                            feedNames={newsFeedEnabled ? ["timeline", "news"] : ["timeline"]}
+                        />
                     </Suspense>
                 </main>
             </div>

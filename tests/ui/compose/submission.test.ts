@@ -6,7 +6,7 @@ import { DraftInfo, PrivateMediaFileInfo } from "api";
 import { fetcher } from "api/fetcher";
 import { ClientAction } from "state/action";
 import { ActionContext, WithContext } from "state/action-types";
-import { composeDraftSaved } from "state/compose/actions";
+import { composeDraftLoaded, composeDraftSaved } from "state/compose/actions";
 import composeReducer from "state/compose/reducer";
 import composeSagas from "state/compose/sagas";
 import { commentDraftSaved, commentRepliedToSet, commentsReceiverSwitched } from "state/detailedposting/actions";
@@ -76,7 +76,7 @@ jest.mock("ui/control/richtexteditor", () => ({
 const props = {
     nodeName: "alice_0", homeOwnerName: "alice_0", ownerName: "alice_0", receiverPostingId: "post", formId: 0,
     postingId: null, comment: null, sharedText: "Hello", sourceFormatDefault: "plain-text", connectedToHome: true,
-    visibilityDefault: "public", reactionsEnabledDefault: true
+    visibilityDefault: "public", reactionsEnabledDefault: true, feedNames: ["timeline"] as readonly string[]
 } as PostingComposeProps & CommentComposeProps;
 
 type Values = PostingComposeValues | CommentComposeValues;
@@ -108,23 +108,25 @@ afterEach(() => {
     jest.useRealTimers();
 });
 
-function CommentDraftSaver() {
-    useCommentDraftSaver(null);
-    return null;
-}
-
-function Fields({posting}: {posting: boolean}) {
+function useFormRef() {
     const context = useFormikContext<Values>();
     useImperativeHandle(form, () => context);
-    return createElement(posting ? ComposeDraftSaver : CommentDraftSaver);
 }
 
-const PostingForm = withFormik(postingComposeLogic)(() => createElement(Fields, {posting: true}));
-const CommentForm = withFormik(commentComposeLogic)(() => createElement(Fields, {posting: false}));
+const PostingForm = withFormik(postingComposeLogic)(function PostingFields({feedNames, viewPrincipal}) {
+    useFormRef();
+    return createElement(ComposeDraftSaver, {feedNames, viewPrincipal});
+});
 
-function renderForm(kind: Composer) {
+const CommentForm = withFormik(commentComposeLogic)(function CommentFields() {
+    useFormRef();
+    useCommentDraftSaver(null);
+    return null;
+});
+
+function renderForm(kind: Composer, postingProps: Partial<PostingComposeProps> = {}) {
     act(() => root.render(kind === "posting"
-        ? createElement(PostingForm, {...props, draft: compose.draft})
+        ? createElement(PostingForm, {...props, draft: compose.draft, ...postingProps})
         : createElement(CommentForm, {
             ...props, draft: detailedPosting.compose.draft, repliedToId: detailedPosting.compose.repliedToId
         })
@@ -153,6 +155,47 @@ function withMedia(uncompressed: boolean, caption = "caption", id = "image") {
     });
     return new RichTextValue("Hello", "plain-text", [media]);
 }
+
+test("a public draft opened as a private note stays private on autosave and submission", async () => {
+    dispatch(composeDraftLoaded({
+        id: "draft", body: {text: "Hello"}, bodySrc: {text: "Hello"}, bodySrcFormat: "plain-text",
+        operations: {view: "public"}
+    } as DraftInfo));
+    renderForm("posting", {feedNames: ["favorites"], viewPrincipal: "private"});
+    expect(form.current!.values).toMatchObject({viewPrincipal: "private"});
+
+    await edit("viewPrincipal", "public");
+    await edit("body", new RichTextValue("Edited", "plain-text"));
+    act(() => { jest.advanceTimersByTime(1500); });
+    const operations = {view: "private"};
+    expect(jest.mocked(dispatch).mock.calls.at(-1)?.[0]).toMatchObject({
+        type: "COMPOSE_DRAFT_SAVE", payload: {draftText: {operations}}
+    });
+    expect(await submit()).toMatchObject({
+        payload: {postingText: {operations}, postingSourceText: {operations}}
+    });
+});
+
+test("changing publication feeds keeps the scheduled post but rotates its submission key", async () => {
+    const feedNames = ["favorites", "timeline"];
+    renderForm("posting", {feedNames});
+    const publishAt = 1893456000;
+    await edit("body", new RichTextValue("Scheduled", "plain-text"));
+    await edit("publishAt", new Date(publishAt * 1000));
+    const key = currentKey();
+    const publications = feedNames.map(feedName => ({feedName, publishAt, viewed: true, read: true}));
+    expect(await submit()).toMatchObject({
+        payload: {postingText: {publications}, postingSourceText: {publications}}
+    });
+    renderForm("posting", {feedNames: [...feedNames]});
+    expect(currentKey()).toBe(key);
+    renderForm("posting", {feedNames: ["favorites"]});
+    expect(currentKey()).not.toBe(key);
+    expect(form.current!.values.body.text).toBe("Scheduled");
+    expect(await submit()).toMatchObject({
+        payload: {postingText: {publications: [publications[0]]}, postingSourceText: {publications: [publications[0]]}}
+    });
+});
 
 test.each([
     ["/postings", "posting", false],

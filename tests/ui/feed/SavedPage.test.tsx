@@ -3,6 +3,7 @@ import { createRoot, Root } from 'react-dom/client';
 
 import hebrew from "i18n/locales/he/message.json";
 import russian from "i18n/locales/ru/message.json";
+import PostingCompose from "ui/compose/PostingCompose";
 import SavedPage from "ui/feed/SavedPage";
 import MainMenuSidebar from "ui/mainmenu/MainMenuSidebar";
 import SandwichMenu from "ui/mainmenu/sandwich/SandwichMenu";
@@ -31,6 +32,8 @@ jest.mock("ui/control", () => ({
     OnlyDesktop: ({children}: {children: React.ReactNode}) => children,
     OnlyMobile: ({children}: {children: React.ReactNode}) => children,
     Avatar: () => null,
+    Button: jest.requireActual("ui/control/Button").Button,
+    Loading: () => null,
     UnderlinedTabs: jest.requireActual("ui/control/UnderlinedTabs").UnderlinedTabs
 }));
 jest.mock("ui/navigation/Jump", () => (
@@ -41,6 +44,7 @@ jest.mock("ui/navigation/Jump", () => (
 jest.mock("ui/twemoji/Twemoji", () => () => null);
 jest.mock("ui/mainmenu/scroll-shadow", () => ({useScrollShadow: () => ({shadow: false})}));
 jest.mock("ui/mainmenu/BottomMenu", () => () => null);
+jest.mock("ui/compose/PostingCompose", () => jest.fn(() => null));
 jest.mock("ui/feed/FeedPage", () => jest.requireActual("ui/feed/nocontent/FeedNoContent").default);
 jest.mock("util/media-images", () => ({}));
 
@@ -65,6 +69,21 @@ describe.each(["ltr", "rtl"])("private feed navigation in %s", direction => {
     beforeEach(() => {
         container.dir = direction;
         mockMessages = direction === "rtl" ? hebrew : russian;
+    });
+
+    test.each(["favorites", "read-later"] as const)("opens a private note in %s on demand", async feedName => {
+        mockState.navigation.page = feedName;
+        act(() => root.render(<SavedPage feedName={feedName}/>));
+
+        const button = container.querySelector<HTMLButtonElement>(".composer-placeholder button");
+        expect(button?.textContent).toContain(mockMessages["write-note"]);
+        expect(PostingCompose).not.toHaveBeenCalled();
+        await act(async () => button!.click());
+
+        expect(container.querySelector(".composer-placeholder")).toBeNull();
+        expect(jest.mocked(PostingCompose).mock.lastCall?.[0]).toMatchObject({
+            feedNames: [feedName], viewPrincipal: "private", hideInfo: true, hideAdvancedOptions: true
+        });
     });
 
     test.each(["favorites", "read-later"] as const)("links to both home feeds and selects %s", feedName => {

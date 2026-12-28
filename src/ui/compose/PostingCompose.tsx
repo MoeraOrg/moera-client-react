@@ -46,8 +46,8 @@ type OuterProps = PostingComposeProps & FormikProps<PostingComposeValues>;
 
 function PostingComposeInner(props: OuterProps) {
     const {
-        autoFocus, maxHeight, postingId, features, avatarDefault, homeOwnerName, ownerSourceUri, draft,
-        sharedSubject, sharedText, smileysEnabled, values, resetForm
+        autoFocus, maxHeight, hideInfo, hideAdvancedOptions, feedNames, viewPrincipal, postingId, features, draft,
+        avatarDefault, homeOwnerName, ownerSourceUri, sharedSubject, sharedText, smileysEnabled, values, resetForm
     } = props;
 
     const ready = useSelector(isComposeReady);
@@ -73,6 +73,7 @@ function PostingComposeInner(props: OuterProps) {
 
     const sourceFormats = features?.sourceFormats ?? [];
     const submitDisabled = !ready || areValuesEmpty(values, features) || !areImagesUploaded(values);
+    const drafts = <ComposeDrafts ready={ready} feedNames={feedNames} viewPrincipal={viewPrincipal}/>;
     return (
         <>
             <Form className="composer">
@@ -84,15 +85,17 @@ function PostingComposeInner(props: OuterProps) {
                                      onClose={() => dispatch(composeConflictClose())}/>
                 }
                 <div className="info-line">
-                    <div className="info">
-                        <AvatarField name="avatar" size={56} disabled={!ready}/>
-                        <div className="body">
-                            <NodeName name={homeOwnerName} fullName={values.fullName} sourceUri={ownerSourceUri}
-                                      linked={false} popup={false} className="ms-2"/>
-                            <ComposeViewPrincipal/>
+                    {!hideInfo &&
+                        <div className="info">
+                            <AvatarField name="avatar" size={56} disabled={!ready}/>
+                            <div className="body">
+                                <NodeName name={homeOwnerName} fullName={values.fullName} sourceUri={ownerSourceUri}
+                                          linked={false} popup={false} className="ms-2"/>
+                                <ComposeViewPrincipal viewPrincipal={viewPrincipal}/>
+                            </div>
                         </div>
-                    </div>
-                    <OnlyDesktop><ComposeDrafts ready={ready}/></OnlyDesktop>
+                    }
+                    <OnlyDesktop>{drafts}</OnlyDesktop>
                 </div>
                 {features?.subjectPresent &&
                     <InputField name="subject" title="Title" disabled={!ready}/>
@@ -114,10 +117,12 @@ function PostingComposeInner(props: OuterProps) {
                     autoFocus={autoFocus}
                     maxHeight={maxHeight}
                 >
-                    <OnlyMobile><ComposeDrafts ready={ready}/></OnlyMobile>
+                    <OnlyMobile>{drafts}</OnlyMobile>
                 </RichTextField>
 
-                <ComposeFeatures sourceFormats={sourceFormats} updateInfo={postingId != null}/>
+                {!hideAdvancedOptions &&
+                    <ComposeFeatures sourceFormats={sourceFormats} updateInfo={postingId != null}/>
+                }
                 <ComposeSubmitButton loading={beingPosted} update={postingId != null}
                                      disabled={submitDisabled}/>
             </Form>
@@ -128,13 +133,15 @@ function PostingComposeInner(props: OuterProps) {
 
 const PostingComposeOuter = withFormik(postingComposeLogic)(PostingComposeInner);
 
-interface Props extends Pick<PostingComposeProps, "autoFocus" | "maxHeight"> {
+interface Props extends Pick<
+    PostingComposeProps, "autoFocus" | "maxHeight" | "hideInfo" | "hideAdvancedOptions" | "feedNames" | "viewPrincipal"
+> {
     standalone?: boolean;
     initialPostingId?: string | null;
     initialDraftId?: string | null;
 }
 
-export default function PostingCompose({standalone, initialPostingId, initialDraftId, autoFocus, maxHeight}: Props) {
+export default function PostingCompose({standalone, initialPostingId, initialDraftId, ...props}: Props) {
     const dispatch = useDispatcher();
     const mode = useSelector((state: ClientState) => state.compose.mode);
     const formId = useSelector(getComposeFormId);
@@ -154,9 +161,6 @@ export default function PostingCompose({standalone, initialPostingId, initialDra
     const sharedTextNoLinkPreviews = useSelector((state: ClientState) => state.compose.sharedTextNoLinkPreviews);
     const smileysEnabled = useSelector((state: ClientState) =>
         getSetting(state, "posting.smileys.enabled") as boolean
-    );
-    const newsFeedEnabled = useSelector((state: ClientState) =>
-        getSetting(state, "posting.feed.news.enabled") as boolean
     );
     const avatarShapeDefault = useSelector((state: ClientState) =>
         getSetting(state, "avatar.shape.default") as string
@@ -220,8 +224,7 @@ export default function PostingCompose({standalone, initialPostingId, initialDra
     return (
         <PostingComposeOuter
             key={formId}
-            autoFocus={autoFocus}
-            maxHeight={maxHeight}
+            {...props}
             nodeName={nodeName}
             homeOwnerName={homeOwnerName}
             gender={gender}
@@ -237,7 +240,6 @@ export default function PostingCompose({standalone, initialPostingId, initialDra
             sharedTextType={sharedTextType}
             sharedTextNoLinkPreviews={sharedTextNoLinkPreviews}
             smileysEnabled={smileysEnabled}
-            newsFeedEnabled={newsFeedEnabled}
             avatarShapeDefault={avatarShapeDefault}
             visibilityDefault={visibilityDefault}
             commentsVisibilityDefault={commentsVisibilityDefault}

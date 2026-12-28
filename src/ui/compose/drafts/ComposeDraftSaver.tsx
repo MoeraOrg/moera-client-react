@@ -12,7 +12,9 @@ import { getSetting } from "state/settings/selectors";
 import { useDispatcher } from "ui/hook";
 import { Icon, msCloudDone, msCloudUpload } from "ui/material-symbols";
 import { mediaCaptionsToCaptionsText, mediaToDraftAttachment } from "ui/control/richtexteditor";
-import { PostingComposeValues, isPostingTextChanged, valuesToPostingText } from "ui/compose/posting-compose";
+import {
+    isPostingTextChanged, PostingComposeValues, valuesToPostingText, ValuesToPostingTextProps
+} from "ui/compose/posting-compose";
 import { useDraftSaver } from "ui/draft/draft-saver";
 import { MediaWithCaption } from "util/media-with-caption";
 import { notNull } from "util/misc";
@@ -44,7 +46,9 @@ const areCaptionsEmpty = (captions: MediaCaption[] | undefined): boolean => capt
 
 type ComposeValue = [PostingText, MediaCaption[] | undefined];
 
-export default function ComposeDraftSaver() {
+type Props = Pick<ValuesToPostingTextProps, "feedNames" | "viewPrincipal">;
+
+export default function ComposeDraftSaver({feedNames, viewPrincipal}: Props) {
     const ownerName = useSelector(getOwnerName);
     const homeOwnerName = useSelector(getHomeOwnerName);
     const gender = useSelector(getHomeOwnerGender);
@@ -56,9 +60,6 @@ export default function ComposeDraftSaver() {
     const smileysEnabled = useSelector((state: ClientState) =>
         getSetting(state, "posting.smileys.enabled") as boolean
     );
-    const newsFeedEnabled = useSelector((state: ClientState) =>
-        getSetting(state, "posting.feed.news.enabled") as boolean
-    );
     const avatarShapeDefault = useSelector((state: ClientState) =>
         getSetting(state, "avatar.shape.default") as string
     );
@@ -66,13 +67,13 @@ export default function ComposeDraftSaver() {
 
     const toText = useCallback(
         (values: PostingComposeValues): ComposeValue => ([
-            valuesToPostingText(
-                values,
-                {gender, ownerSourceUri, postingId, features, smileysEnabled, newsFeedEnabled, avatarShapeDefault}
-            ),
+            valuesToPostingText(values, {
+                gender, ownerSourceUri, postingId, features, smileysEnabled, avatarShapeDefault,
+                feedNames, viewPrincipal
+            }),
             toCaptionsList(values.body.media)
         ]),
-        [avatarShapeDefault, features, gender, newsFeedEnabled, ownerSourceUri, postingId, smileysEnabled]
+        [avatarShapeDefault, features, feedNames, gender, ownerSourceUri, postingId, smileysEnabled, viewPrincipal]
     );
 
     const isChanged = useCallback(
