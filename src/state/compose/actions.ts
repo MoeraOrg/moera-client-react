@@ -2,15 +2,29 @@ import { DraftInfo, DraftText, MediaCaption, PostingInfo, PostingSourceText, Pos
 import type { SharedTextType } from "api/android/types";
 import { actionWithoutPayload, ActionWithoutPayload, actionWithPayload, ActionWithPayload } from "state/action-types";
 
+export type ComposeOpenAction = ActionWithPayload<"COMPOSE_OPEN", {
+    postingId: string | null;
+    draftId: string | null;
+}>;
+export const composeOpen = (postingId: string | null = null, draftId: string | null = null): ComposeOpenAction =>
+    actionWithPayload("COMPOSE_OPEN", {postingId, draftId});
+
+export type ComposeCloseAction = ActionWithoutPayload<"COMPOSE_CLOSE">;
+export const composeClose = (): ComposeCloseAction =>
+    actionWithoutPayload("COMPOSE_CLOSE");
+
 export type ComposePostingLoadAction = ActionWithoutPayload<"COMPOSE_POSTING_LOAD">;
 export const composePostingLoad = (): ComposePostingLoadAction =>
     actionWithoutPayload("COMPOSE_POSTING_LOAD");
 
 export type ComposePostingLoadedAction = ActionWithPayload<"COMPOSE_POSTING_LOADED", {
     posting: PostingInfo;
+    draft: DraftInfo | null;
 }>;
-export const composePostingLoaded = (posting: PostingInfo): ComposePostingLoadedAction =>
-    actionWithPayload("COMPOSE_POSTING_LOADED", {posting});
+export const composePostingLoaded = (
+    posting: PostingInfo, draft: DraftInfo | null = null
+): ComposePostingLoadedAction =>
+    actionWithPayload("COMPOSE_POSTING_LOADED", {posting, draft});
 
 export type ComposePostingLoadFailedAction = ActionWithoutPayload<"COMPOSE_POSTING_LOAD_FAILED">;
 export const composePostingLoadFailed = (): ComposePostingLoadFailedAction =>
@@ -96,10 +110,6 @@ export const composeDraftSaved = (postingId: string | null, draft: DraftInfo): C
 export type ComposeDraftSaveFailedAction = ActionWithoutPayload<"COMPOSE_DRAFT_SAVE_FAILED">;
 export const composeDraftSaveFailed = (): ComposeDraftSaveFailedAction =>
     actionWithoutPayload("COMPOSE_DRAFT_SAVE_FAILED");
-
-export type ComposeDraftDeleteAction = ActionWithoutPayload<"COMPOSE_DRAFT_DELETE">;
-export const composeDraftDelete = (): ComposeDraftDeleteAction =>
-    actionWithoutPayload("COMPOSE_DRAFT_DELETE");
 
 export type ComposeDraftUnsetAction = ActionWithPayload<"COMPOSE_DRAFT_UNSET", {
     resetForm: boolean;
@@ -188,7 +198,9 @@ export const composeReady = (): ComposeReadyAction =>
     actionWithoutPayload("COMPOSE_READY");
 
 export type ComposeAnyAction =
-    ComposePostingLoadAction
+    ComposeOpenAction
+    | ComposeCloseAction
+    | ComposePostingLoadAction
     | ComposePostingLoadedAction
     | ComposePostingLoadFailedAction
     | ComposeConflictAction
@@ -203,7 +215,6 @@ export type ComposeAnyAction =
     | ComposeDraftSaveAction
     | ComposeDraftSavedAction
     | ComposeDraftSaveFailedAction
-    | ComposeDraftDeleteAction
     | ComposeDraftUnsetAction
     | ComposeDraftListLoadAction
     | ComposeDraftListLoadedAction

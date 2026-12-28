@@ -3,12 +3,11 @@ import { DraftAddedEvent, DraftDeletedEvent, DraftUpdatedEvent, EventAction, Pos
 import { getOwnerName } from "state/node/selectors";
 import {
     composeConflict,
-    composeDraftDelete,
     composeDraftListItemDeleted,
     composeDraftListItemReload,
     composeDraftListLoad,
     composeDraftLoad,
-    composeDraftUnset,
+    composeDraftSelect,
     composePostingLoad,
     ComposePostSucceededAction,
     composeReady,
@@ -17,13 +16,12 @@ import {
 import { jumpNear, updateLocation } from "state/navigation/actions";
 import { isAtComposePage } from "state/navigation/selectors";
 import {
-    getComposeDraftId,
     getComposePostingId,
+    isComposeActive,
     isComposeBecameReady,
-    isComposeDraftListLoaded,
+    isComposeDraftListRequested,
     isComposeDraftListToBeLoaded,
     isComposeDraftToBeLoaded,
-    isComposePosted,
     isComposePostingEditing,
     isComposePostingToBeLoaded,
     isComposeSharedTextToBeLoaded
@@ -35,26 +33,18 @@ import { REL_CURRENT } from "util/rel-node-name";
 import { ut } from "util/url";
 
 export default [
-    trigger("GO_TO_PAGE", conj(isAtComposePage, isComposePostingToBeLoaded), composePostingLoad),
-    trigger(["GO_TO_PAGE", "CONNECTED_TO_HOME"], conj(isAtComposePage, isComposeDraftToBeLoaded), composeDraftLoad),
+    trigger(["COMPOSE_OPEN", "GO_TO_PAGE"], conj(isComposeActive, isComposePostingToBeLoaded), composePostingLoad),
     trigger(
-        ["GO_TO_PAGE", "CONNECTED_TO_HOME"],
-        conj(isAtComposePage, isComposeDraftListToBeLoaded),
+        ["COMPOSE_OPEN", "GO_TO_PAGE", "COMPOSE_DRAFT_SELECT"],
+        conj(isComposeActive, isComposeDraftToBeLoaded),
+        composeDraftLoad
+    ),
+    trigger(
+        ["COMPOSE_OPEN", "GO_TO_PAGE", "COMPOSE_DRAFT_SELECT", "EVENT_NODE_NODE_NAME_CHANGED"],
+        conj(isComposeActive, isComposeDraftListToBeLoaded),
         composeDraftListLoad
     ),
-    trigger("CONNECTED_TO_HOME", isAtComposePage, composeDraftListLoad),
     trigger("GO_TO_PAGE", conj(isAtComposePage, isComposeSharedTextToBeLoaded), composeSharedTextLoad),
-    trigger(
-        ["COMPOSE_POST_SUCCEEDED", "COMPOSE_POSTED_ASYNC"],
-        state => getComposeDraftId(state) != null,
-        composeDraftDelete
-    ),
-    trigger("COMPOSE_DRAFT_SAVED", isComposePosted, composeDraftDelete),
-    trigger(
-        "COMPOSE_POST_SUCCEEDED",
-        true,
-        (signal: ComposePostSucceededAction) => jumpNear(ut`/post/${signal.payload.posting.id}`, null, null)
-    ),
     trigger(
         "COMPOSE_POST_SUCCEEDED",
         true,
@@ -73,24 +63,33 @@ export default [
         signal => storyUpdated(REL_CURRENT, getPostingStory(signal.payload.posting, "timeline")!)
     ),
     trigger(
+        "COMPOSE_POST_SUCCEEDED",
+        isAtComposePage,
+        (signal: ComposePostSucceededAction) => jumpNear(ut`/post/${signal.payload.posting.id}`, null, null)
+    ),
+    trigger(
+        ["COMPOSE_POST_SUCCEEDED", "COMPOSE_POSTED_ASYNC"],
+        state => state.compose.mode === "embedded",
+        () => composeDraftSelect(null)
+    ),
+    trigger(
         "EVENT_NODE_POSTING_UPDATED",
         (state, signal: EventAction<PostingUpdatedEvent>) =>
-            isAtComposePage(state) && getComposePostingId(state) === signal.payload.id,
+            isComposeActive(state) && getComposePostingId(state) === signal.payload.id,
         composeConflict
     ),
-    trigger("COMPOSE_DRAFT_SAVED", true, updateLocation),
-    trigger("COMPOSE_DRAFT_SELECT", isComposeDraftToBeLoaded, composeDraftLoad),
-    trigger("COMPOSE_DRAFT_SELECT", true, updateLocation),
-    trigger("COMPOSE_DRAFT_UNSET", true, updateLocation),
-    trigger("COMPOSE_DRAFT_LIST_ITEM_DELETED", true, updateLocation),
-    trigger("CONNECTED_TO_HOME", isAtComposePage, () => composeDraftUnset(true)),
+    trigger(
+        ["COMPOSE_DRAFT_SAVED", "COMPOSE_DRAFT_SELECT", "COMPOSE_DRAFT_UNSET", "COMPOSE_DRAFT_LIST_ITEM_DELETED"],
+        isAtComposePage,
+        updateLocation
+    ),
     trigger(
         [
-            "CONNECTED_TO_HOME", "GO_TO_PAGE", "COMPOSE_POSTING_LOADED", "COMPOSE_POSTING_LOAD_FAILED",
+            "COMPOSE_OPEN", "GO_TO_PAGE", "COMPOSE_POSTING_LOADED", "COMPOSE_POSTING_LOAD_FAILED",
             "COMPOSE_DRAFT_LOADED", "COMPOSE_DRAFT_LOAD_FAILED", "COMPOSE_DRAFT_SELECT", "COMPOSE_DRAFT_UNSET",
             "COMPOSE_DRAFT_LIST_ITEM_DELETED", "COMPOSE_SHARED_TEXT_SET", "COMPOSE_SHARED_TEXT_ABSENT"
         ],
-        conj(isAtComposePage, isComposeBecameReady),
+        conj(isComposeActive, isComposeBecameReady),
         composeReady
     ),
     trigger(
@@ -98,7 +97,7 @@ export default [
         (state, signal: EventAction<DraftAddedEvent> | EventAction<DraftUpdatedEvent>) =>
             signal.payload.draftType === "new-posting"
             && signal.payload.receiverName === getOwnerName(state)
-            && isComposeDraftListLoaded(state),
+            && isComposeDraftListRequested(state),
         signal => composeDraftListItemReload(signal.payload.id)
     ),
     trigger(
@@ -106,7 +105,7 @@ export default [
         (state, signal: EventAction<DraftDeletedEvent>) =>
             signal.payload.draftType === "new-posting"
             && signal.payload.receiverName === getOwnerName(state)
-            && isComposeDraftListLoaded(state),
+            && isComposeDraftListRequested(state),
         signal => composeDraftListItemDeleted(signal.payload.id, false)
     )
 ];

@@ -17,7 +17,6 @@ export interface ComposePostingState {
     loadingPosting: boolean;
     conflict: boolean;
     beingPosted: boolean;
-    posted: boolean;
     draftId: string | null;
     draft: ExtDraftInfo | null;
     loadingDraft: boolean;
@@ -29,12 +28,20 @@ export interface ComposePostingState {
     sharedTextNoLinkPreviews: boolean;
     sharedTextLoaded: boolean;
     ready: boolean;
+    showPreview: boolean;
 }
 
-export type ComposeState = ComposePostingState & {
-    formId: number;
+export interface ComposeDraftListState {
+    // Shared by all forms for the current receiving node.
+    draftListVersion: number;
     draftList: ExtDraftInfo[];
     loadingDraftList: boolean;
     loadedDraftList: boolean;
-    showPreview: boolean;
+    // Changes received during the initial load take precedence over its response. Null marks a deletion.
+    pendingDraftChanges: Record<string, DraftInfo | null>;
+}
+
+export type ComposeState = ComposePostingState & ComposeDraftListState & {
+    mode: "page" | "embedded" | null;
+    formId: number;
 }

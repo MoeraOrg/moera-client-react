@@ -1,10 +1,10 @@
 import i18n from 'i18next';
 
 import { errorThrown } from "state/error/actions";
-import { Node, NodeApiError } from "api";
+import { DraftInfo, Node, NodeApiError } from "api";
 import { updateMediaCaptions } from "state/mediaupload/media-upload";
 import {
-    ComposeDraftDeleteAction,
+    composeDraftListItemDelete,
     ComposeDraftListItemDeleteAction,
     composeDraftListItemDeleted,
     ComposeDraftListItemReloadAction,
@@ -34,10 +34,7 @@ import {
     ComposeUpdateDraftDeleteAction
 } from "state/compose/actions";
 import {
-    getComposeDraftId,
-    getComposeFormId,
-    getComposePostingId,
-    isComposePostingEditing
+    getComposeDraftId, getComposeDraftListVersion, getComposeFormId, getComposePostingId
 } from "state/compose/selectors";
 import { saga } from "state/saga";
 import { WithContext } from "state/action-types";
@@ -48,6 +45,7 @@ import { getFeedState } from "state/feeds/selectors";
 import { loadPostingReferences } from "state/postings/sagas";
 import { mutuallyIntroduced } from "state/init-barriers";
 import { jumpNear } from "state/navigation/actions";
+import { isAtComposePage } from "state/navigation/selectors";
 import { deleteDraft } from "state/drafts/sagas";
 import { loadRemoteMediaInDraftAttachments } from "state/remotemedia/sagas";
 import { REL_CURRENT, REL_HOME } from "util/rel-node-name";
@@ -59,18 +57,19 @@ export default [
     saga("COMPOSE_POSTED_ASYNC", "", composePostedAsyncSaga),
     saga("COMPOSE_DRAFT_LOAD", null, composeDraftLoadSaga),
     saga("COMPOSE_DRAFT_SAVE", null, composeDraftSaveSaga),
-    saga("COMPOSE_DRAFT_DELETE", "", composeDraftDeleteSaga),
-    saga("COMPOSE_DRAFT_LIST_LOAD", "", composeDraftListLoadSaga),
+    saga("COMPOSE_DRAFT_LIST_LOAD", null, composeDraftListLoadSaga),
     saga("COMPOSE_DRAFT_LIST_ITEM_RELOAD", payload => payload.id, composeDraftListItemReloadSaga),
     saga("COMPOSE_DRAFT_LIST_ITEM_DELETE", payload => payload.id, composeDraftListItemDeleteSaga),
-    saga("COMPOSE_UPDATE_DRAFT_DELETE", "", composeUpdateDraftDeleteSaga),
+    saga("COMPOSE_UPDATE_DRAFT_DELETE", null, composeUpdateDraftDeleteSaga),
     saga("COMPOSE_SHARED_TEXT_LOAD", "", composeSharedTextLoadSaga)
 ];
 
 async function composePostingLoadSaga(action: WithContext<ComposePostingLoadAction>): Promise<void> {
     const id = select(getComposePostingId);
+    const formId = select(getComposeFormId);
+    const current = () => select(getComposeFormId) === formId;
     await mutuallyIntroduced();
-    if (select(getComposePostingId) !== id) {
+    if (!current()) {
         return;
     }
     if (action.context.ownerName == null || id == null) {
@@ -79,19 +78,15 @@ async function composePostingLoadSaga(action: WithContext<ComposePostingLoadActi
     }
 
     try {
-        const drafts = await Node.getDrafts(action, REL_HOME, "posting-update" as const, action.context.ownerName, id);
-        if (select(getComposePostingId) !== id) {
-            return;
-        }
-        if (drafts.length > 0) {
-            dispatch(composeDraftLoaded(drafts[0]).causedBy(action));
-        }
-        const posting = await Node.getPosting(action, REL_CURRENT, id, true, ["posting.not-found"]);
-        if (select(getComposePostingId) === id) {
-            dispatch(composePostingLoaded(posting).causedBy(action));
+        const [posting, drafts] = await Promise.all([
+            Node.getPosting(action, REL_CURRENT, id, true, ["posting.not-found"]),
+            Node.getDrafts(action, REL_HOME, "posting-update", action.context.ownerName, id)
+        ]);
+        if (current()) {
+            dispatch(composePostingLoaded(posting, drafts[0]).causedBy(action));
         }
     } catch (e) {
-        if (select(getComposePostingId) !== id) {
+        if (!current()) {
             return;
         }
         dispatch(composePostingLoadFailed().causedBy(action));
@@ -99,14 +94,21 @@ async function composePostingLoadSaga(action: WithContext<ComposePostingLoadActi
     }
 }
 
+// A submission can finish before its autosave, even after the editor has been replaced.
+const pendingDraftSaves = new Map<number, Promise<DraftInfo>>();
+
 async function composePostSaga(action: WithContext<ComposePostAction>): Promise<void> {
     const {id, postingText, postingSourceText, captions, compressionPending, prevState, idempotencyKey} = action.payload;
 
     const ownerName = select(getOwnerName);
     if (ownerName == null) {
+        dispatch(composePostFailed().causedBy(action));
         return;
     }
 
+    const formId = select(getComposeFormId);
+    const draftId = select(getComposeDraftId);
+    const savingDraft = pendingDraftSaves.get(formId);
     try {
         if (!compressionPending) {
             let posting;
@@ -116,8 +118,10 @@ async function composePostSaga(action: WithContext<ComposePostAction>): Promise<
                 posting = await Node.updatePosting(action, REL_CURRENT, id, postingText);
             }
             await updateMediaCaptions(action, REL_CURRENT, posting.media, captions);
-            dispatch(composePostSucceeded(posting).causedBy(action));
-            loadPostingReferences(action, posting, REL_CURRENT);
+            if (select(getComposeFormId) === formId) {
+                dispatch(composePostSucceeded(posting).causedBy(action));
+                loadPostingReferences(action, posting, REL_CURRENT);
+            }
         } else {
             if (id == null) {
                 await Node.createRemotePosting(
@@ -126,8 +130,16 @@ async function composePostSaga(action: WithContext<ComposePostAction>): Promise<
             } else {
                 await Node.updateRemotePosting(action, REL_HOME, ownerName, id, postingText);
             }
-            dispatch(composePostedAsync(id).causedBy(action));
+            if (select(getComposeFormId) === formId) {
+                dispatch(composePostedAsync(id).causedBy(action));
+            }
             dispatch(flashBox(i18n.t("video-post-being-processed")).causedBy(action));
+        }
+
+        const savedDraft = await savingDraft?.catch(() => null);
+        const submittedDraftId = savedDraft?.id ?? draftId;
+        if (submittedDraftId != null) {
+            dispatch(composeDraftListItemDelete(submittedDraftId, false).causedBy(action));
         }
 
         if (id != null) {
@@ -141,12 +153,17 @@ async function composePostSaga(action: WithContext<ComposePostAction>): Promise<
             }
         }
     } catch (e) {
-        dispatch(composePostFailed().causedBy(action));
+        if (select(getComposeFormId) === formId) {
+            dispatch(composePostFailed().causedBy(action));
+        }
         dispatch(errorThrown(e));
     }
 }
 
 async function composePostedAsyncSaga(action: WithContext<ComposePostedAsyncAction>): Promise<void> {
+    if (!select(isAtComposePage)) {
+        return;
+    }
     const {postingId} = action.payload;
 
     let href = "/timeline";
@@ -164,8 +181,11 @@ async function composePostedAsyncSaga(action: WithContext<ComposePostedAsyncActi
 
 async function composeDraftLoadSaga(action: WithContext<ComposeDraftLoadAction>): Promise<void> {
     const id = select(getComposeDraftId);
+    const formId = select(getComposeFormId);
+    const listVersion = select(getComposeDraftListVersion);
+    const current = () => select(getComposeFormId) === formId && select(getComposeDraftId) === id;
     await mutuallyIntroduced();
-    if (select(getComposeDraftId) !== id) {
+    if (!current()) {
         return;
     }
     if (id == null) {
@@ -175,13 +195,16 @@ async function composeDraftLoadSaga(action: WithContext<ComposeDraftLoadAction>)
 
     try {
         const draft = await Node.getDraft(action, REL_HOME, id, ["draft.not-found"]);
-        if (select(getComposeDraftId) === id) {
-            dispatch(composeDraftLoaded(draft).causedBy(action));
+        if (!current()) {
+            return;
         }
-        dispatch(composeDraftListItemSet(id, draft).causedBy(action));
+        dispatch(composeDraftLoaded(draft).causedBy(action));
+        if (select(getComposeDraftListVersion) === listVersion) {
+            dispatch(composeDraftListItemSet(id, draft).causedBy(action));
+        }
         loadRemoteMediaInDraftAttachments(action, draft.media);
     } catch (e) {
-        if (select(getComposeDraftId) !== id) {
+        if (!current()) {
             return;
         }
         dispatch(composeDraftLoadFailed().causedBy(action));
@@ -196,16 +219,16 @@ async function composeDraftLoadSaga(action: WithContext<ComposeDraftLoadAction>)
 
 async function composeDraftSaveSaga(action: WithContext<ComposeDraftSaveAction>): Promise<void> {
     const {draftId, draftText} = action.payload;
+    const listVersion = select(getComposeDraftListVersion);
     const formId = select(getComposeFormId);
 
     try {
-        let draft;
-        if (draftId == null) {
-            draft = await Node.createDraft(action, REL_HOME, draftText);
-        } else {
-            draft = await Node.updateDraft(action, REL_HOME, draftId, draftText, ["draft.not-found"]);
-        }
-        if (draftText.receiverPostingId == null) {
+        const saving = draftId == null
+            ? Node.createDraft(action, REL_HOME, draftText)
+            : Node.updateDraft(action, REL_HOME, draftId, draftText, ["draft.not-found"]);
+        pendingDraftSaves.set(formId, saving);
+        const draft = await saving;
+        if (draftText.draftType === "new-posting" && select(getComposeDraftListVersion) === listVersion) {
             dispatch(composeDraftListItemSet(draft.id, draft).causedBy(action));
         }
         if (select(getComposeFormId) === formId) {
@@ -218,26 +241,17 @@ async function composeDraftSaveSaga(action: WithContext<ComposeDraftSaveAction>)
         if (!(e instanceof NodeApiError)) {
             dispatch(errorThrown(e));
         }
+    } finally {
+        pendingDraftSaves.delete(formId);
     }
-}
-
-async function composeDraftDeleteSaga(action: WithContext<ComposeDraftDeleteAction>): Promise<void> {
-    const {draftId, editing} = select(state => ({
-        draftId: getComposeDraftId(state),
-        editing: isComposePostingEditing(state)
-    }));
-    if (draftId == null) {
-        return;
-    }
-    await deleteDraft(action, draftId);
-    if (!editing) {
-        dispatch(composeDraftListItemDeleted(draftId, true).causedBy(action));
-    }
-
 }
 
 async function composeDraftListLoadSaga(action: WithContext<ComposeDraftListLoadAction>): Promise<void> {
+    const listVersion = select(getComposeDraftListVersion);
     await mutuallyIntroduced();
+    if (select(getComposeDraftListVersion) !== listVersion) {
+        return;
+    }
     if (action.context.ownerName == null) {
         dispatch(composeDraftListLoadFailed().causedBy(action));
         return;
@@ -245,51 +259,65 @@ async function composeDraftListLoadSaga(action: WithContext<ComposeDraftListLoad
 
     try {
         const drafts = await Node.getDrafts(action, REL_HOME, "new-posting" as const, action.context.ownerName);
-        dispatch(composeDraftListLoaded(drafts).causedBy(action));
+        if (select(getComposeDraftListVersion) === listVersion) {
+            dispatch(composeDraftListLoaded(drafts).causedBy(action));
+        }
     } catch (e) {
-        dispatch(composeDraftListLoadFailed().causedBy(action));
-        dispatch(errorThrown(e));
-    }
-}
-
-async function composeDraftListItemReloadSaga(action: WithContext<ComposeDraftListItemReloadAction>): Promise<void> {
-    try {
-        const draft = await Node.getDraft(action, REL_HOME, action.payload.id, ["draft.not-found"]);
-        dispatch(composeDraftListItemSet(draft.id, draft).causedBy(action));
-    } catch (e) {
-        dispatch(errorThrown(e));
-    }
-}
-
-async function composeDraftListItemDeleteSaga(action: WithContext<ComposeDraftListItemDeleteAction>): Promise<void> {
-    const {id, resetForm} = action.payload;
-
-    try {
-        await deleteDraft(action, id);
-        dispatch(composeDraftListItemDeleted(id, resetForm).causedBy(action));
-    } catch (e) {
-        if (e instanceof NodeApiError) {
-            dispatch(composeDraftListItemDeleted(id, resetForm).causedBy(action));
-        } else {
+        if (select(getComposeDraftListVersion) === listVersion) {
+            dispatch(composeDraftListLoadFailed().causedBy(action));
             dispatch(errorThrown(e));
         }
     }
 }
 
+async function composeDraftListItemReloadSaga(action: WithContext<ComposeDraftListItemReloadAction>): Promise<void> {
+    const listVersion = select(getComposeDraftListVersion);
+    try {
+        const draft = await Node.getDraft(action, REL_HOME, action.payload.id, ["draft.not-found"]);
+        if (select(getComposeDraftListVersion) === listVersion) {
+            dispatch(composeDraftListItemSet(draft.id, draft).causedBy(action));
+        }
+    } catch (e) {
+        if (select(getComposeDraftListVersion) === listVersion) {
+            dispatch(errorThrown(e));
+        }
+    }
+}
+
+async function composeDraftListItemDeleteSaga(action: WithContext<ComposeDraftListItemDeleteAction>): Promise<void> {
+    const {id, resetForm} = action.payload;
+    const listVersion = select(getComposeDraftListVersion);
+
+    try {
+        await deleteDraft(action, id);
+    } catch (e) {
+        if (!(e instanceof NodeApiError)) {
+            dispatch(errorThrown(e));
+            return;
+        }
+    }
+    if (select(getComposeDraftListVersion) === listVersion) {
+        dispatch(composeDraftListItemDeleted(id, resetForm).causedBy(action));
+    }
+}
+
 async function composeUpdateDraftDeleteSaga(action: WithContext<ComposeUpdateDraftDeleteAction>): Promise<void> {
     const id = select(getComposeDraftId);
+    const formId = select(getComposeFormId);
     if (id == null) {
         return;
     }
 
     try {
         await deleteDraft(action, id);
-        dispatch(composeDraftUnset(action.payload.resetForm).causedBy(action));
     } catch (e) {
-        if (e instanceof NodeApiError) {
-            dispatch(composeDraftUnset(action.payload.resetForm).causedBy(action));
-        }
         dispatch(errorThrown(e));
+        if (!(e instanceof NodeApiError)) {
+            return;
+        }
+    }
+    if (select(getComposeFormId) === formId && select(getComposeDraftId) === id) {
+        dispatch(composeDraftUnset(action.payload.resetForm).causedBy(action));
     }
 }
 

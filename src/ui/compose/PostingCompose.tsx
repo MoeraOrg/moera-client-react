@@ -14,7 +14,7 @@ import {
 } from "state/home/selectors";
 import { getSetting } from "state/settings/selectors";
 import { getOwnerName, isAtHomeNode } from "state/node/selectors";
-import { composeConflictClose } from "state/compose/actions";
+import { composeClose, composeConflictClose, composeOpen } from "state/compose/actions";
 import {
     getComposeDraftId,
     getComposeFormId,
@@ -42,17 +42,16 @@ import ComposePreviewDialog from "ui/compose/ComposePreviewDialog";
 import { REL_CURRENT } from "util/rel-node-name";
 import "./PostingCompose.css";
 
-type Props = PostingComposeProps & FormikProps<PostingComposeValues>;
+type OuterProps = PostingComposeProps & FormikProps<PostingComposeValues>;
 
-function PostingComposeInner(props: Props) {
+function PostingComposeInner(props: OuterProps) {
     const {
-        postingId, features, avatarDefault, homeOwnerName, ownerSourceUri, posting, draft, sharedSubject, sharedText,
-        smileysEnabled, values, resetForm
+        autoFocus, maxHeight, postingId, features, avatarDefault, homeOwnerName, ownerSourceUri, draft,
+        sharedSubject, sharedText, smileysEnabled, values, resetForm
     } = props;
 
     const ready = useSelector(isComposeReady);
     const draftId = useSelector(getComposeDraftId);
-    const formId = useSelector(getComposeFormId);
     const atHomeNode = useSelector(isAtHomeNode);
     const postAllowed = features?.post ?? atHomeNode;
     const conflict = useSelector((state: ClientState) => state.compose.conflict);
@@ -70,7 +69,7 @@ function PostingComposeInner(props: Props) {
         resetForm({values});
         setPostWarningClosed(false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [posting, avatarDefault, formId, sharedSubject, sharedText, setPostWarningClosed]); // 'props' are missing on purpose
+    }, [avatarDefault, sharedSubject, sharedText]); // 'props' are missing on purpose
 
     const sourceFormats = features?.sourceFormats ?? [];
     const submitDisabled = !ready || areValuesEmpty(values, features) || !areImagesUploaded(values);
@@ -99,7 +98,7 @@ function PostingComposeInner(props: Props) {
                     <InputField name="subject" title="Title" disabled={!ready}/>
                 }
                 <RichTextField
-                    key={ready ? formId : "loading"}
+                    key={ready ? "ready" : "loading"}
                     name="body"
                     placeholder={t("whats-new")}
                     disabled={!ready || beingPosted}
@@ -112,8 +111,8 @@ function PostingComposeInner(props: Props) {
                     draftMedia={draft?.media}
                     urlsField="bodyUrls"
                     linkPreviewsField="linkPreviews"
-                    autoFocus
-                    maxHeight="max(100vh - 26rem, 10.8em)"
+                    autoFocus={autoFocus}
+                    maxHeight={maxHeight}
                 >
                     <OnlyMobile><ComposeDrafts ready={ready}/></OnlyMobile>
                 </RichTextField>
@@ -127,9 +126,18 @@ function PostingComposeInner(props: Props) {
     );
 }
 
-const PostingComposeForm = withFormik(postingComposeLogic)(PostingComposeInner);
+const PostingComposeOuter = withFormik(postingComposeLogic)(PostingComposeInner);
 
-export default function PostingCompose() {
+interface Props extends Pick<PostingComposeProps, "autoFocus" | "maxHeight"> {
+    standalone?: boolean;
+    initialPostingId?: string | null;
+    initialDraftId?: string | null;
+}
+
+export default function PostingCompose({standalone, initialPostingId, initialDraftId, autoFocus, maxHeight}: Props) {
+    const dispatch = useDispatcher();
+    const mode = useSelector((state: ClientState) => state.compose.mode);
+    const formId = useSelector(getComposeFormId);
     const nodeName = useSelector(getOwnerName);
     const homeOwnerName = useSelector(getHomeOwnerName);
     const gender = useSelector(getHomeOwnerGender);
@@ -196,8 +204,24 @@ export default function PostingCompose() {
         getSetting(state, "posting.body-src-format.default") as SourceFormat
     );
 
+    useEffect(() => {
+        if (!standalone) {
+            dispatch(composeOpen(initialPostingId, initialDraftId));
+            return () => {
+                dispatch(composeClose());
+            };
+        }
+    }, [dispatch, standalone, initialPostingId, initialDraftId]);
+
+    if (mode !== (standalone ? "page" : "embedded")) {
+        return null;
+    }
+
     return (
-        <PostingComposeForm
+        <PostingComposeOuter
+            key={formId}
+            autoFocus={autoFocus}
+            maxHeight={maxHeight}
             nodeName={nodeName}
             homeOwnerName={homeOwnerName}
             gender={gender}

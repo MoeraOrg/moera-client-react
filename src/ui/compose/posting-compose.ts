@@ -51,6 +51,8 @@ export interface ValuesToPostingTextProps {
 }
 
 export interface PostingComposeProps extends ValuesToPostingTextProps {
+    autoFocus?: boolean;
+    maxHeight?: string;
     nodeName: string | null;
     homeOwnerName: string | null;
     avatarDefault: AvatarImage | null;

@@ -50,7 +50,7 @@ export default function ComposePage() {
                 </DesktopBack>
                 <main>
                     <Suspense fallback={<Loading large/>}>
-                        <PostingCompose/>
+                        <PostingCompose standalone autoFocus maxHeight="max(100vh - 26rem, 10.8em)"/>
                     </Suspense>
                 </main>
             </div>

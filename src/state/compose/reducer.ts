@@ -1,9 +1,12 @@
 import * as immutable from 'object-path-immutable';
 
 import { DraftInfo, PostingInfo } from "api";
-import { ComposePostingState, ComposeState, DraftPostingInfo, ExtDraftInfo } from "state/compose/state";
+import {
+    ComposeDraftListState, ComposePostingState, ComposeState, DraftPostingInfo, ExtDraftInfo
+} from "state/compose/state";
 import { ClientAction } from "state/action";
 import { htmlEntities, replaceEmojis, safeHtml } from "util/html";
+import { notNull } from "util/misc";
 
 const emptyPosting: ComposePostingState = {
     postingId: null,
@@ -11,7 +14,6 @@ const emptyPosting: ComposePostingState = {
     loadingPosting: false,
     conflict: false,
     beingPosted: false,
-    posted: false,
     draftId: null,
     draft: null,
     loadingDraft: false,
@@ -22,17 +24,28 @@ const emptyPosting: ComposePostingState = {
     sharedTextType: null,
     sharedTextNoLinkPreviews: false,
     sharedTextLoaded: false,
-    ready: false
+    ready: false,
+    showPreview: false
+};
+
+const emptyDraftList: ComposeDraftListState = {
+    draftListVersion: 0,
+    draftList: [],
+    loadingDraftList: false,
+    loadedDraftList: false,
+    pendingDraftChanges: {}
 };
 
 const initialState: ComposeState = {
     ...emptyPosting,
-    formId: 0,
-    draftList: [],
-    loadingDraftList: false,
-    loadedDraftList: false,
-    showPreview: false
+    ...emptyDraftList,
+    mode: null,
+    formId: 0
 };
+
+function resetComposer(state: ComposeState, mode: ComposeState["mode"]): ComposeState {
+    return {...state, ...emptyPosting, mode, formId: state.formId + 1};
+}
 
 function subjectHtml(subject: string | null | undefined): string | null {
     return subject != null ? replaceEmojis(htmlEntities(subject)) : null;
@@ -51,19 +64,22 @@ function buildDraftInfo(draftInfo: DraftInfo): ExtDraftInfo {
 
 function sortDraftList(draftList: ExtDraftInfo[]): ExtDraftInfo[] {
     return draftList.sort((d1, d2) =>
-        (d2.editedAt ?? d2.createdAt) - (d1.editedAt ?? d2.createdAt));
+        (d2.editedAt ?? d2.createdAt) - (d1.editedAt ?? d1.createdAt));
 }
 
-function appendToDraftList(draftList: ExtDraftInfo[], draftInfo: DraftInfo): ExtDraftInfo[] {
-    const extDraftInfo = buildDraftInfo(draftInfo);
-    const list = draftList.slice();
-    const i = list.findIndex(d => d.id === extDraftInfo.id);
-    if (i >= 0) {
-        list[i] = extDraftInfo;
-    } else {
-        list.push(extDraftInfo);
+function updateDraftList(state: ComposeState, id: string, draft: DraftInfo | null): ComposeState {
+    if (state.loadingDraftList) {
+        return {...state, pendingDraftChanges: {...state.pendingDraftChanges, [id]: draft}};
     }
-    return sortDraftList(list);
+    if (!state.loadedDraftList) {
+        return state;
+    }
+    const draftList = state.draftList.filter(item => item.id !== id);
+    if (draft != null) {
+        draftList.push(buildDraftInfo(draft));
+        sortDraftList(draftList);
+    }
+    return {...state, draftList};
 }
 
 function postingToDraftPosting(posting: PostingInfo): DraftPostingInfo {
@@ -75,27 +91,36 @@ function postingToDraftPosting(posting: PostingInfo): DraftPostingInfo {
 
 export default (state: ComposeState = initialState, action: ClientAction): ComposeState => {
     switch (action.type) {
+        case "OWNER_SWITCH":
+        case "EVENT_NODE_NODE_NAME_CHANGED":
+            return {...state, ...emptyDraftList, draftListVersion: state.draftListVersion + 1};
+
         case "GO_TO_PAGE": {
             if (action.payload.page !== "compose") {
-                return state;
+                return state.mode === "page" ? resetComposer(state, null) : state;
             }
             const {id, draftId, text, textType, subject, noLinkPreviews} = action.payload.details;
-            const istate = immutable.wrap(state)
-                .assign("", emptyPosting)
-                .set("postingId", id)
-                .set("draftId", draftId)
-                .set("formId", state.formId + 1);
+            const next = resetComposer(state, "page");
+            next.postingId = id;
+            next.draftId = draftId;
             if (id == null && draftId == null) {
-                istate.set("sharedSubject", subject);
+                next.sharedSubject = subject;
                 if (text != null) {
-                    istate.set("sharedText", text)
-                        .set("sharedTextType", textType)
-                        .set("sharedTextNoLinkPreviews", noLinkPreviews)
-                        .set("sharedTextLoaded", true);
+                    next.sharedText = text;
+                    next.sharedTextType = textType;
+                    next.sharedTextNoLinkPreviews = noLinkPreviews;
+                    next.sharedTextLoaded = true;
                 }
             }
-            return istate.value();
+            return next;
         }
+
+        case "COMPOSE_OPEN":
+            return {...resetComposer(state, "embedded"), ...action.payload};
+
+        case "COMPOSE_CLOSE":
+            // Navigation may have opened the standalone page before the embedded editor unmounts.
+            return state.mode === "embedded" ? resetComposer(state, null) : state;
 
         case "COMPOSE_POSTING_LOAD":
             return {
@@ -103,13 +128,17 @@ export default (state: ComposeState = initialState, action: ClientAction): Compo
                 loadingPosting: true
             };
 
-        case "COMPOSE_POSTING_LOADED":
+        case "COMPOSE_POSTING_LOADED": {
+            const {posting, draft} = action.payload;
             return {
                 ...state,
-                posting: postingToDraftPosting(action.payload.posting),
+                posting: postingToDraftPosting(posting),
+                draftId: draft?.id ?? null,
+                draft: draft != null ? buildDraftInfo(draft) : null,
                 loadingPosting: false,
                 formId: state.formId + 1
             };
+        }
 
         case "COMPOSE_POSTING_LOAD_FAILED":
             return {
@@ -137,12 +166,6 @@ export default (state: ComposeState = initialState, action: ClientAction): Compo
 
         case "COMPOSE_POST_SUCCEEDED":
         case "COMPOSE_POSTED_ASYNC":
-            return {
-                ...state,
-                beingPosted: false,
-                posted: true
-            };
-
         case "COMPOSE_POST_FAILED":
             return {
                 ...state,
@@ -203,17 +226,24 @@ export default (state: ComposeState = initialState, action: ClientAction): Compo
                 loadingDraftList: true
             };
 
-        case "COMPOSE_DRAFT_LIST_LOADED":
+        case "COMPOSE_DRAFT_LIST_LOADED": {
+            const drafts = {
+                ...Object.fromEntries(action.payload.draftList.map(draft => [draft.id, draft])),
+                ...state.pendingDraftChanges
+            };
             return {
                 ...state,
-                draftList: sortDraftList(action.payload.draftList.map(buildDraftInfo)),
+                draftList: sortDraftList(Object.values(drafts).filter(notNull).map(buildDraftInfo)),
+                pendingDraftChanges: {},
                 loadingDraftList: false,
                 loadedDraftList: true
             };
+        }
 
         case "COMPOSE_DRAFT_LIST_LOAD_FAILED":
             return {
                 ...state,
+                pendingDraftChanges: {},
                 loadingDraftList: false
             };
 
@@ -222,49 +252,22 @@ export default (state: ComposeState = initialState, action: ClientAction): Compo
                 ...state,
                 ...emptyPosting,
                 draftId: action.payload.id,
-                formId: action.payload.id == null ? state.formId + 1 : state.formId,
+                formId: state.formId + 1,
                 ready: action.payload.id == null
             };
 
         case "COMPOSE_DRAFT_LIST_ITEM_SET":
-            if (state.loadedDraftList) {
-                return {
-                    ...state,
-                    draftList: appendToDraftList(state.draftList, action.payload.draft)
-                };
-            } else {
-                return state;
-            }
+            return updateDraftList(state, action.payload.draft.id, action.payload.draft);
 
         case "COMPOSE_DRAFT_LIST_ITEM_DELETED": {
-            if (!state.loadedDraftList && (state.postingId != null || state.draftId !== action.payload.id)) {
-                return state;
+            const {id, resetForm} = action.payload;
+            const next = updateDraftList(state, id, null);
+            if (state.postingId != null || state.draftId !== id) {
+                return next;
             }
-            let result;
-            if (state.postingId == null && state.draftId === action.payload.id) {
-                if (action.payload.resetForm) {
-                    result = {
-                        ...state,
-                        ...emptyPosting,
-                        formId: state.formId + 1,
-                        ready: true
-                    }
-                } else {
-                    result = {
-                        ...state,
-                        draftId: null,
-                        draft: null,
-                    }
-                }
-            } else {
-                result = {
-                    ...state
-                }
-            }
-            if (state.loadedDraftList) {
-                result.draftList = state.draftList.filter(d => d.id !== action.payload.id);
-            }
-            return result;
+            return resetForm || state.loadingDraft
+                ? {...next, ...emptyPosting, formId: state.formId + 1, ready: true}
+                : {...next, draftId: null, draft: null};
         }
 
         case "COMPOSE_DRAFT_UNSET":
