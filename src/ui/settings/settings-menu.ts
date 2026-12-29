@@ -100,6 +100,12 @@ const MENU_ITEMS: Record<SettingsTabId, Sheet[]> = {
                 option("recommendations.frequency"),
                 option("recommendations.safe"),
             ]),
+            chapter("read-later", null, [
+                option("read-later.remind.mode"),
+                option("read-later.remind.after"),
+                option("read-later.remind.until"),
+                option("read-later.delete-outdated"),
+            ]),
         ]),
         sheet("security", [
             chapter("password", null, [

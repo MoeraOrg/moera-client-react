@@ -806,6 +806,7 @@
       "media": "Медиа",
       "password": "Пароль",
       "reactions": "Реакции",
+      "read-later": "Прочитать позже",
       "recommendations": "Рекомендации",
       "sharings": "Репосты",
       "subscribers-and-subscriptions": "Подписчики, подписки и друзья",
@@ -984,6 +985,15 @@
       "push_client_max-number": "Максимальное число клиентов, получающих пуш-уведомления",
       "push_notification_lifetime": "Удалять неполученные пуш-уведомления через",
       "reaction_deleted_lifetime": "Стирать удалённые реакции через",
+      "read-later_delete-outdated": "В конце срока напомнить о посте в последний раз и убрать его из «Прочитать позже»",
+      "read-later_remind_after": "Время до первого напоминания о посте из «Прочитать позже»",
+      "read-later_remind_mode": "Напоминания в «Новостях» о постах из «Прочитать позже»",
+      "read-later_remind_mode-items": {
+        "fixed": "Через равные интервалы",
+        "increasing": "Через возрастающие интервалы",
+        "none": "Выключены"
+      },
+      "read-later_remind_until": "Как долго напоминать о постах из «Прочитать позже»",
       "recommendations_frequency": "Количество рекомендаций",
       "recommendations_frequency-items": {
         "less": "Меньше",

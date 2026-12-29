@@ -806,6 +806,7 @@
       "media": "Медіа",
       "password": "Пароль",
       "reactions": "Реакції",
+      "read-later": "Прочитати пізніше",
       "recommendations": "Рекомендації",
       "sharings": "Репости",
       "subscribers-and-subscriptions": "Підписники, підписки та друзі",
@@ -984,6 +985,15 @@
       "push_client_max-number": "Максимальна кількість клієнтів, які отримують пуш-повідомлення",
       "push_notification_lifetime": "Видаляти неотримані пуш-повідомлення через",
       "reaction_deleted_lifetime": "Стирати видалені реакції через",
+      "read-later_delete-outdated": "Наприкінці строку нагадати про допис востаннє й вилучити його зі списку «Прочитати пізніше»",
+      "read-later_remind_after": "Час до першого нагадування про допис зі списку «Прочитати пізніше»",
+      "read-later_remind_mode": "Нагадування в «Новинах» про дописи зі списку «Прочитати пізніше»",
+      "read-later_remind_mode-items": {
+        "fixed": "Через однакові проміжки часу",
+        "increasing": "Через дедалі більші проміжки часу",
+        "none": "Вимкнено"
+      },
+      "read-later_remind_until": "Як довго нагадувати про дописи зі списку «Прочитати пізніше»",
       "recommendations_frequency": "Кількість рекомендацій",
       "recommendations_frequency-items": {
         "less": "Менше",

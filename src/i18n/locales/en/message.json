@@ -806,6 +806,7 @@
       "media": "Media",
       "password": "Password",
       "reactions": "Reactions",
+      "read-later": "Read Later",
       "recommendations": "Recommendations",
       "sharings": "Reposts",
       "subscribers-and-subscriptions": "Subscribers, Subscriptions and Friends",
@@ -984,6 +985,15 @@
       "push_client_max-number": "Maximal number of clients receiving push notifications",
       "push_notification_lifetime": "Delete not received push notifications after",
       "reaction_deleted_lifetime": "Purge deleted reactions after",
+      "read-later_delete-outdated": "Remove posts from Read Later at the end of the reminder period after one final reminder",
+      "read-later_remind_after": "Time until the first reminder for a Read Later post",
+      "read-later_remind_mode": "Reminders in News for posts saved to Read Later",
+      "read-later_remind_mode-items": {
+        "fixed": "At fixed intervals",
+        "increasing": "At increasing intervals",
+        "none": "Off"
+      },
+      "read-later_remind_until": "How long to show reminders for posts in Read Later",
       "recommendations_frequency": "Number of recommendations",
       "recommendations_frequency-items": {
         "less": "Less",

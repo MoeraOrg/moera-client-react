@@ -806,6 +806,7 @@
       "media": "Media",
       "password": "Hasło",
       "reactions": "Reakcje",
+      "read-later": "Do przeczytania",
       "recommendations": "Rekomendacje",
       "sharings": "Reposty",
       "subscribers-and-subscriptions": "Subskrybenci, subskrypcje i znajomi",
@@ -984,6 +985,15 @@
       "push_client_max-number": "Maksymalna liczba klientów odbierających powiadomienia push",
       "push_notification_lifetime": "Usuń nieodebrane powiadomienia push po",
       "reaction_deleted_lifetime": "Usuń usunięte reakcje po",
+      "read-later_delete-outdated": "Na koniec okresu przypomnień przypomnij o wpisie ostatni raz i usuń go z listy „Do przeczytania”",
+      "read-later_remind_after": "Czas do pierwszego przypomnienia o wpisie z listy „Do przeczytania”",
+      "read-later_remind_mode": "Przypomnienia w Aktualnościach o wpisach z listy „Do przeczytania”",
+      "read-later_remind_mode-items": {
+        "fixed": "W równych odstępach czasu",
+        "increasing": "W coraz większych odstępach czasu",
+        "none": "Wyłączone"
+      },
+      "read-later_remind_until": "Jak długo przypominać o wpisach z listy „Do przeczytania”",
       "recommendations_frequency": "Liczba rekomendacji",
       "recommendations_frequency-items": {
         "less": "Mniej",

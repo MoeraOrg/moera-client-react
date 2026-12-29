@@ -806,6 +806,7 @@
       "media": "מדיה",
       "password": "סיסמה",
       "reactions": "ריאקציות",
+      "read-later": "לקריאה מאוחרת",
       "recommendations": "המלצות",
       "sharings": "פרסומים מחדש",
       "subscribers-and-subscriptions": "מנויים, מינויים וחברים",
@@ -984,6 +985,15 @@
       "push_client_max-number": "מספר מרבי של יישומי לקוח שמקבלים התראות דחיפה",
       "push_notification_lifetime": "למחוק התראות דחיפה שלא התקבלו לאחר",
       "reaction_deleted_lifetime": "למחוק לצמיתות ריאקציות שנמחקו לאחר",
+      "read-later_delete-outdated": "בסיום התקופה לשלוח תזכורת אחרונה ולהסיר את הפוסט מרשימת ״לקריאה מאוחרת״",
+      "read-later_remind_after": "זמן עד לתזכורת הראשונה על פוסט שנשמר לקריאה מאוחרת",
+      "read-later_remind_mode": "תזכורות בחדשות על פוסטים שנשמרו לקריאה מאוחרת",
+      "read-later_remind_mode-items": {
+        "fixed": "במרווחי זמן קבועים",
+        "increasing": "במרווחי זמן הולכים וגדלים",
+        "none": "כבוי"
+      },
+      "read-later_remind_until": "כמה זמן להזכיר פוסטים שנשמרו לקריאה מאוחרת",
       "recommendations_frequency": "כמות ההמלצות",
       "recommendations_frequency-items": {
         "less": "פחות",
