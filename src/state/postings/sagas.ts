@@ -47,6 +47,7 @@ import {
     postingVisitRecorded
 } from "state/postings/actions";
 import { WithContext } from "state/action-types";
+import { isSavedFeed } from "state/feeds/saved-feeds";
 import { getReferencedPostings } from "state/postings/cache";
 import { PostingReference } from "state/postings/state";
 import { storyDeleted } from "state/stories/actions";
@@ -230,32 +231,47 @@ async function postingSaveSaga(action: WithContext<PostingSaveAction>): Promise<
 
 async function postingDeleteSaga(action: WithContext<PostingDeleteAction>): Promise<void> {
     const {id, nodeName, feedName, story} = action.payload;
-    const posting = getPosting(select(), id, nodeName);
-    const feedReferences = posting?.feedReferences ?? [];
-    const moment = getPostingMoment({feedReferences}, "timeline");
+    const state = select();
+    const cached = getPosting(state, id, nodeName);
+    const original = cached != null && cached.receiverName == null;
+    const homeOriginal = original && isHomeNode(state, nodeName);
     try {
-        if (posting != null && posting.receiverName == null) {
+        // A save may have completed before its story-added event reached the client.
+        const posting = homeOriginal ? await Node.getPosting(action, nodeName, id) : cached;
+        const feedReferences = posting?.feedReferences ?? [];
+        const moment = getPostingMoment({feedReferences}, "timeline");
+        const keepSaved = homeOriginal && feedReferences.some(ref => isSavedFeed(ref.feedName));
+        if (original && !keepSaved) {
             await Node.deletePosting(action, nodeName, id);
             dispatch(postingDeleted(id, [], nodeName, moment).causedBy(action));
             return;
         }
 
-        if (story != null) {
+        if (keepSaved && posting?.operations?.view !== "private") {
+            // Republish lets the node admin change visibility even when another user authored the original.
+            await Node.republishPosting(action, nodeName, id, {postingView: "private", publications: []});
+            dispatch(postingOperationsUpdated(id, nodeName, {...posting?.operations, view: "private"}).causedBy(action));
+        }
+
+        const feeds = keepSaved ? ["timeline", "news"] : ["timeline"];
+        let remainingReferences = feedReferences;
+        if (story != null && (!keepSaved || feedName == null || !feeds.includes(feedName))) {
             await Node.deleteStory(action, nodeName, story.id);
             if (feedName != null) {
                 dispatch(storyDeleted(nodeName, story, feedName, id).causedBy(action));
             }
+            remainingReferences = remainingReferences.filter(ref => ref.storyId !== story.id);
         }
 
-        await Node.deleteFeedStories(action, nodeName, "timeline", null, null, null, id, null, false);
-        for (const ref of feedReferences) {
-            if (ref.feedName === "timeline" && ref.storyId !== story?.id) {
-                dispatch(storyDeleted(nodeName, {...ref, id: ref.storyId}, ref.feedName, id).causedBy(action));
+        for (const feed of feeds) {
+            await Node.deleteFeedStories(action, nodeName, feed, null, null, null, id, null, false);
+            for (const ref of remainingReferences) {
+                if (ref.feedName === feed) {
+                    dispatch(storyDeleted(nodeName, {...ref, id: ref.storyId}, feed, id).causedBy(action));
+                }
             }
+            remainingReferences = remainingReferences.filter(ref => ref.feedName !== feed);
         }
-        const remainingReferences = feedReferences.filter(
-            ref => ref.feedName !== "timeline" && ref.storyId !== story?.id
-        );
         dispatch(postingDeleted(id, remainingReferences, nodeName, moment).causedBy(action));
     } catch (e) {
         dispatch(postingDeleteFailed(id, nodeName).causedBy(action));

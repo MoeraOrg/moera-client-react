@@ -17,7 +17,10 @@ import { collectTriggers, invokeTriggers } from "state/trigger";
 import { MinimalStoryInfo } from "ui/types";
 
 jest.mock("api", () => ({
-    Node: {deletePosting: jest.fn(), deleteStory: jest.fn(), deleteStories: jest.fn(), deleteFeedStories: jest.fn()}
+    Node: {
+        getPosting: jest.fn(), deletePosting: jest.fn(), republishPosting: jest.fn(), deleteStory: jest.fn(),
+        deleteStories: jest.fn(), deleteFeedStories: jest.fn()
+    }
 }));
 jest.mock("state/store-sagas", () => ({dispatch: jest.fn(), select: jest.fn()}));
 jest.mock("ui/browser", () => ({}));
@@ -99,6 +102,7 @@ beforeEach(() => {
         }
     } as unknown as ClientState;
     selected.mockImplementation((selector?: (state: ClientState) => unknown) => selector ? selector(state) : state);
+    jest.mocked(Node.getPosting).mockResolvedValue(posting);
     dispatched.mockImplementation(applyAction);
 });
 
@@ -117,7 +121,7 @@ test.each([
     feedName, receiverName
 }) => {
     if (receiverName === nodeName) {
-        useOwnOriginal();
+        useHomeNode();
     }
     posting.receiverName = receiverName;
     posting.receiverPostingId = "original-post";
@@ -249,10 +253,112 @@ test("a bulk failure preserves undeleted stories after deleting the selected sto
     expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN", payload: {e: error}}));
 });
 
-function useOwnOriginal(): void {
+function useHomeNode(): void {
     state.home.owner.name = nodeName;
     context.homeOwnerNameOrUrl = nodeName;
 }
+
+function saveIn(feedName: string): void {
+    const storyId = `saved-${feedName}`;
+    posting.feedReferences!.push({feedName, storyId, publishedAt: 700, moment: 700});
+    state.feeds[nodeName]![feedName] = {
+        ...emptyFeed,
+        after: 0,
+        stories: [{
+            id: storyId, storyType: "posting-added", postingId: posting.id,
+            createdAt: 700, publishedAt: 700, moment: 700, read: feedName === "favorites"
+        }],
+        status: {...emptyFeed.status, total: 1}
+    };
+}
+
+test.each([
+    {feedName: "timeline", ownerName: nodeName, saved: ["favorites"]},
+    {feedName: "news", ownerName: nodeName, saved: ["read-later"]},
+    {feedName: "timeline", ownerName: nodeName, saved: ["favorites", "read-later"]},
+    {feedName: "timeline", ownerName: "alice_0", saved: ["favorites", "read-later"]}
+])("removing a home original by $ownerName from $feedName preserves $saved", async ({feedName, ownerName, saved}) => {
+    useHomeNode();
+    posting.ownerName = ownerName;
+    posting.operations = {view: "public", addComment: "signed"};
+    saved.forEach(saveIn);
+    const savedFeeds = saved.map(name => state.feeds[nodeName]![name]);
+    const ref = posting.feedReferences!.find(ref => ref.feedName === feedName)!;
+
+    await deletePosting(feedName, {id: ref.storyId, publishedAt: ref.publishedAt, moment: ref.moment});
+
+    expect(Node.deletePosting).not.toHaveBeenCalled();
+    expect(Node.republishPosting).toHaveBeenCalledWith(expect.anything(), nodeName, posting.id, {
+        postingView: "private", publications: []
+    });
+    expect(Node.deleteStory).not.toHaveBeenCalled();
+    expect(jest.mocked(Node.deleteFeedStories).mock.calls.map(call => call[2])).toEqual(["timeline", "news"]);
+    expect(storyIds("timeline")).toEqual(["timeline-unrelated"]);
+    expect(storyIds("news")).toEqual(["news-unrelated"]);
+    expect(saved.map(name => state.feeds[nodeName]![name])).toEqual(savedFeeds);
+    expect(state.postings[nodeName]?.[posting.id]).toMatchObject({
+        deleting: false,
+        posting: {
+            operations: {view: "private", addComment: "signed"},
+            earliestPublishedAt: null,
+            feedReferences: posting.feedReferences!.filter(ref => ref.feedName !== "timeline" && ref.feedName !== "news")
+        }
+    });
+});
+
+test("preserves a save that the home node has not yet reported to the client", async () => {
+    useHomeNode();
+    const saved = {feedName: "favorites", storyId: "star", publishedAt: 700, moment: 700};
+    const current = {...posting, feedReferences: [...posting.feedReferences!, saved]};
+    jest.mocked(Node.getPosting).mockResolvedValueOnce(current);
+
+    await deletePosting("timeline", {id: "original", publishedAt: 100, moment: 100});
+
+    expect(Node.deletePosting).not.toHaveBeenCalled();
+    expect(state.postings[nodeName]?.[posting.id]?.posting).toMatchObject({
+        operations: {view: "private"},
+        feedReferences: expect.arrayContaining([saved])
+    });
+});
+
+test("keeps all publications when a saved original cannot be made private", async () => {
+    useHomeNode();
+    saveIn("favorites");
+    const error = new Error("offline");
+    jest.mocked(Node.republishPosting).mockRejectedValueOnce(error);
+
+    await deletePosting("timeline", {id: "original", publishedAt: 100, moment: 100});
+
+    expect(Node.deletePosting).not.toHaveBeenCalled();
+    expect(Node.deleteStory).not.toHaveBeenCalled();
+    expect(Node.deleteFeedStories).not.toHaveBeenCalled();
+    expect(state.postings[nodeName]?.[posting.id]).toMatchObject({deleting: false, posting});
+    expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN", payload: {e: error}}));
+});
+
+test("keeps the saved post and the news stories when only timeline removal succeeds", async () => {
+    useHomeNode();
+    saveIn("read-later");
+    posting.operations = {view: "private"};
+    const error = new Error("offline");
+    jest.mocked(Node.deleteFeedStories)
+        .mockResolvedValueOnce({errorCode: "ok", message: "OK"})
+        .mockRejectedValueOnce(error);
+
+    await deletePosting("timeline", {id: "original", publishedAt: 100, moment: 100});
+
+    expect(Node.republishPosting).not.toHaveBeenCalled();
+    expect(Node.deletePosting).not.toHaveBeenCalled();
+    expect(storyIds("timeline")).toEqual(["timeline-unrelated"]);
+    expect(storyIds("news")).toEqual(["news-1", "news-2", "news-unrelated"]);
+    expect(storyIds("read-later")).toEqual(["saved-read-later"]);
+    expect(state.postings[nodeName]?.[posting.id]).toMatchObject({
+        deleting: false,
+        posting: {feedReferences: posting.feedReferences!.filter(ref => ref.feedName !== "timeline")}
+    });
+    expect(dispatched).not.toHaveBeenCalledWith(expect.objectContaining({type: "POSTING_DELETED"}));
+    expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN", payload: {e: error}}));
+});
 
 test.each([
     ["home", false], ["home", true], [nodeName, false], [nodeName, true]
@@ -292,7 +398,7 @@ test.each([
 });
 
 test("a failure deleting an own original preserves all stories and clears the deleting flag", async () => {
-    useOwnOriginal();
+    useHomeNode();
     const error = new Error("offline");
     jest.mocked(Node.deletePosting).mockRejectedValue(error);
 
