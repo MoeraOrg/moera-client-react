@@ -56,8 +56,21 @@
 ## Documents
 
 1. Keep all project documentation under `doc/`. Do not create documentation files in `docs/` or elsewhere.
-2. Use directories like `doc/plans/` or `doc/specs/`. Do not use `doc/superpowers/`, because this is plugin-specific.
-3. Format all documents with a maximum line length of 120 characters.
+2. Format all documents with a maximum line length of 120 characters.
+3. `doc/architecture.md` is the entry point to the architecture documentation. Put detailed architecture descriptions
+   in the most specific chapter under `doc/architecture/` and update the entry point when adding or renaming a chapter.
+4. On each significant change in the code, update the affected architecture chapter in the same change.
+5. Before every documentation creation or update, read and apply the `document-architecture` skill. This includes
+   small additions and documentation updates made as part of a code change.
+6. Keep documentation concise: explain responsibilities, boundaries, invariants, important workflows, and failure or
+   recovery guarantees. Link to code instead of reproducing fields, methods, constants, algorithm details, or class and
+   test catalogs, unless those details are necessary to explain an architectural constraint.
+7. Give each topic one primary home in the most specific chapter. Replace repeated explanations with links; avoid
+   duplicate overviews and descriptions of the same mechanism across chapters.
+8. Split chapters that mix distinct responsibilities or become difficult to navigate. Merge overlapping sections and
+   introductions; do not create extra chapters merely to move text or match a template.
+9. When extending documentation, revise and simplify the affected section rather than append feature-by-feature notes.
+   Remove stale or redundant text while preserving important invariants, transaction boundaries, and failure behavior.
 
 # Commit messages
 
