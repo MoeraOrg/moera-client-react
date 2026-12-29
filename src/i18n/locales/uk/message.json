@@ -209,6 +209,8 @@
   "delete-message": "Ви дійсно бажаєте видалити це повідомлення?",
   "delete-more-reposts": "Видалити ще {count} {count, plural, one {репост} few {репости} many {репостів} other {репосту}}",
   "delete-post": "Ви дійсно бажаєте видалити пост \"{heading}\"?",
+  "delete-post-from-favorites": "Цей пост є лише в обраному. Вилучивши його звідти, ви видалите сам пост.",
+  "delete-post-from-read-later": "Цей пост є лише у списку «Прочитати пізніше». Вилучивши його зі списку, ви видалите сам пост.",
   "delete-post-with-reposts": "Ви дійсно бажаєте видалити пост \"{heading}\"? Ще {count} {count, plural, one {репост} few {репости} many {репостів} other {репосту}} також буде видалено",
   "deleting": "Видалення...",
   "deny-comments": "Заборонити коментарі",

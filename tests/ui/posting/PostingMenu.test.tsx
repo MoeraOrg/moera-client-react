@@ -129,6 +129,53 @@ describe("posting menu", () => {
         });
     });
 
+    test.each([
+        {feedName: "favorites", dir: "ltr"},
+        {feedName: "read-later", dir: "rtl"}
+    ])("confirms removing the only story of a home original from $feedName", ({feedName, dir}) => {
+        container.dir = dir;
+        posting.feedReferences = [{feedName, storyId: story.id, publishedAt: story.publishedAt, moment: story.moment}];
+        renderMenu(feedName);
+
+        expect(clickItem(`remove-from-${feedName}`)).toMatchObject({
+            type: "CONFIRM_BOX",
+            payload: {attributes: {
+                message: `delete-post-from-${feedName}`,
+                yes: "delete",
+                no: "cancel",
+                variant: "danger",
+                onYes: {
+                    type: "STORY_DELETE",
+                    payload: {nodeName: REL_HOME, story, feedName, postingId: posting.id}
+                }
+            }}
+        });
+    });
+
+    test("removes a saved story without confirmation when the original stays in another feed", () => {
+        posting.feedReferences = [
+            {feedName: "news", storyId: "news-story", publishedAt: 100, moment: 100},
+            {feedName: "favorites", storyId: "star", publishedAt: 200, moment: 200}
+        ];
+        renderMenu(null, null);
+
+        expect(clickItem("remove-from-favorites")).toMatchObject({
+            type: "STORY_DELETE",
+            payload: {nodeName: REL_HOME, story: {id: "star"}, feedName: "favorites", postingId: posting.id}
+        });
+    });
+
+    test("removes the last saved story of a remote post without confirmation", () => {
+        posting.receiverName = "alice_0";
+        posting.receiverPostingId = "original-id";
+        posting.feedReferences = [{feedName: "read-later", storyId: story.id, publishedAt: 200, moment: 200}];
+        renderMenu("read-later");
+
+        expect(clickItem("remove-from-read-later")).toMatchObject({
+            type: "STORY_DELETE", payload: {nodeName: REL_HOME, story, feedName: "read-later", postingId: posting.id}
+        });
+    });
+
     test("removes just the selected story when the posting is in both saved feeds", () => {
         posting.feedReferences = [
             {feedName: "favorites", storyId: "star", publishedAt: 100, moment: 100},
@@ -219,7 +266,7 @@ describe("posting menu", () => {
                 {nodeName: "me_0", postingId: "copy"}
             ]}},
             me_0: {copy: {posting: {
-                id: "copy",
+                id: "copy", receiverName: "alice_0", receiverPostingId: posting.id,
                 feedReferences: [{feedName: "favorites", storyId: "my-star", publishedAt: 100, moment: 100}]
             }}}
         };

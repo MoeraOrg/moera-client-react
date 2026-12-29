@@ -94,6 +94,12 @@ pl: e-mail
 ru: электронная почта
 uk: електронна пошта
 
+en: Favorites
+he: מועדפים
+pl: Ulubione
+ru: Избранное
+uk: Обране
+
 en: feed
 he: פיד
 pl: kanał
@@ -189,6 +195,12 @@ he: ריאקציה
 pl: reakcja
 ru: реакция
 uk: реакція
+
+en: Read Later
+he: לקריאה מאוחרת
+pl: Do przeczytania
+ru: Прочитать позже
+uk: Прочитати пізніше
 
 en: recommendation
 he: המלצה

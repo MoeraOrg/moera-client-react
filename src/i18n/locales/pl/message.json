@@ -209,6 +209,8 @@
   "delete-message": "Czy na pewno chcesz usunąć tę wiadomość?",
   "delete-more-reposts": "Usuń jeszcze {count} {count, plural, one {repost} few {reposty} many {repostów} other {reposta}}",
   "delete-post": "Czy na pewno chcesz usunąć post „{heading}”?",
+  "delete-post-from-favorites": "Ten post jest tylko w ulubionych. Jeśli go stamtąd usuniesz, zniknie całkowicie.",
+  "delete-post-from-read-later": "Ten post jest tylko na liście „Do przeczytania”. Jeśli usuniesz go z listy, zniknie całkowicie.",
   "delete-post-with-reposts": "Czy na pewno chcesz usunąć post „{heading}”? Jeszcze {count} {count, plural, one {repost zostanie również usunięty} few {reposty zostaną również usunięte} many {repostów zostanie również usuniętych} other {reposta zostanie również usunięte}}",
   "deleting": "Usuwanie...",
   "deny-comments": "Zabroń komentarzy",

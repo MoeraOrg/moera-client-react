@@ -35,7 +35,7 @@ import { commentsShowInvisibleSet } from "state/detailedposting/actions";
 import { hasInvisibleComments, isCommentsShowInvisible } from "state/detailedposting/selectors";
 import { openSheriffOrderDialog, sheriffOrderDelete } from "state/sherifforderdialog/actions";
 import { recommendationAllow, recommendationDont } from "state/feeds/actions";
-import { isSavedFeed } from "state/feeds/saved-feeds";
+import { isSavedFeed, SavedFeedName } from "state/feeds/saved-feeds";
 import { nodeCardPrepare } from "state/nodecards/actions";
 import { getNodeCard } from "state/nodecards/selectors";
 import { useDispatcher } from "ui/hook";
@@ -155,12 +155,6 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
         }
     };
 
-    const onRemoveFromFavorites = () => {
-        if (homePosting != null && favoritesStory != null) {
-            dispatch(storyDelete(REL_HOME, favoritesStory, "favorites", homePosting.id));
-        }
-    };
-
     const onAddToReadLater = () => {
         if (homePosting != null) {
             dispatch(postingSave(homePosting.id, REL_HOME, "read-later"));
@@ -169,11 +163,30 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
         }
     };
 
-    const onRemoveFromReadLater = () => {
-        if (homePosting != null && readLaterStory != null) {
-            dispatch(storyDelete(REL_HOME, readLaterStory, "read-later", homePosting.id));
+    const onRemoveFromSaved = (savedFeed: SavedFeedName, savedStory: MinimalStoryInfo | null, messageKey: string) => {
+        if (homePosting == null || savedStory == null) {
+            return;
+        }
+        const remove = storyDelete(REL_HOME, savedStory, savedFeed, homePosting.id);
+        const hasOtherStories = homePosting.feedReferences?.some(ref => ref.storyId !== savedStory.id);
+        if (homePosting.receiverName == null && !hasOtherStories) {
+            dispatch(confirmBox({
+                message: t(messageKey),
+                yes: t("delete"),
+                no: t("cancel"),
+                onYes: remove,
+                variant: "danger"
+            }));
+        } else {
+            dispatch(remove);
         }
     };
+
+    const onRemoveFromFavorites = () =>
+        onRemoveFromSaved("favorites", favoritesStory, "delete-post-from-favorites");
+
+    const onRemoveFromReadLater = () =>
+        onRemoveFromSaved("read-later", readLaterStory, "delete-post-from-read-later");
 
     const onDelete = () => {
         const repostsLeft = (posting.feedReferences?.filter(r => r.feedName === "timeline") ?? []).length - 1;

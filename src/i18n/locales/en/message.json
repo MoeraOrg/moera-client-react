@@ -209,6 +209,8 @@
   "delete-message": "Do you really want to delete this message?",
   "delete-more-reposts": "Delete {count} more {count, plural, one {repost} other {reposts}}",
   "delete-post": "Do you really want to delete the post \"{heading}\"?",
+  "delete-post-from-favorites": "This is the only copy of this post. Removing it from Favorites will delete the post itself.",
+  "delete-post-from-read-later": "This is the only copy of this post. Removing it from Read Later will delete the post itself.",
   "delete-post-with-reposts": "Do you really want to delete the post \"{heading}\"? {count} more {count, plural, one {repost} other {reposts}} will also be deleted",
   "deleting": "Deleting...",
   "deny-comments": "Deny comments",

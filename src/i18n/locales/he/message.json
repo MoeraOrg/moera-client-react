@@ -209,6 +209,8 @@
   "delete-message": "באמת למחוק את ההודעה הזאת?",
   "delete-more-reposts": "למחוק עוד {count} {count, plural, one {פרסום מחדש} two {פרסומים מחדש} other {פרסומים מחדש}}",
   "delete-post": "באמת למחוק את הפוסט ״{heading}״?",
+  "delete-post-from-favorites": "הפוסט הזה נמצא רק במועדפים. הסרתו משם תמחק את הפוסט עצמו.",
+  "delete-post-from-read-later": "הפוסט הזה נמצא רק ברשימה ״לקריאה מאוחרת״. הסרתו מהרשימה תמחק את הפוסט עצמו.",
   "delete-post-with-reposts": "באמת למחוק את הפוסט ״{heading}״? גם {count} {count, plural, one {פרסום מחדש נוסף יימחק} two {פרסומים מחדש נוספים יימחקו} other {פרסומים מחדש נוספים יימחקו}}",
   "deleting": "מוחקים…",
   "deny-comments": "לאסור תגובות",
