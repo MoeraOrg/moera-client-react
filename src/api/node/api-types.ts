@@ -800,6 +800,12 @@ export interface ReactionOverride {
     majorOperations?: ReactionOperations | null;
 }
 
+export interface ReadLaterInfo {
+    storyId?: string | null;
+    moment?: number | null;
+    savedAt: number;
+}
+
 export interface RecommendedPostingInfo {
     nodeName: string;
     postingId: string;
@@ -1283,6 +1289,10 @@ export interface StoryAttributes {
     satisfied?: boolean | null;
     externalSourceUri?: string[] | null;
     operations?: StoryOperations | null;
+}
+
+export interface StoryReadLaterSettings {
+    enableReminders: boolean;
 }
 
 export interface StorySummaryBlocked {
@@ -2053,6 +2063,7 @@ export interface StoryInfoBase<B> {
     viewed?: boolean | null;
     read?: boolean | null;
     satisfied?: boolean | null;
+    readLater?: ReadLaterInfo | null;
     summaryNodeName?: string | null;
     summaryFullName?: string | null;
     summarySourceUri?: string | null;

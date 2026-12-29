@@ -14,6 +14,7 @@ import {
     GrantInfo,
     PrivateMediaFileInfo,
     ReactionInfo,
+    ReadLaterInfo,
     SharingInfo,
     SheriffComplaintGroupInfo,
     SheriffComplaintInfo,
@@ -433,6 +434,7 @@ export interface StoryAddedEvent extends BaseEvent<"STORY_ADDED"> {
     summaryAvatar?: AvatarImage | null;
     summary?: string | null;
     summaryData?: StorySummaryData | null;
+    readLater?: ReadLaterInfo | null;
     remoteNodeName?: string | null;
     remoteFullName?: string | null;
     remoteSourceUri?: string | null;
@@ -470,6 +472,7 @@ export interface StoryUpdatedEvent extends BaseEvent<"STORY_UPDATED"> {
     summaryAvatar?: AvatarImage | null;
     summary?: string | null;
     summaryData?: StorySummaryData | null;
+    readLater?: ReadLaterInfo | null;
     remoteNodeName?: string | null;
     remoteFullName?: string | null;
     remoteSourceUri?: string | null;

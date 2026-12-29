@@ -1755,6 +1755,18 @@ export const EVENT_SCHEMAS = {
                         }
                     ]
                 },
+                "readLater": {
+                    anyOf: [
+                        {
+                            $ref: "node#/definitions/ReadLaterInfo",
+                            type: "object",
+                            nullable: true
+                        },
+                        {
+                            type: "null"
+                        }
+                    ]
+                },
                 "remoteNodeName": {
                     type: "string",
                     nullable: true
@@ -1924,6 +1936,18 @@ export const EVENT_SCHEMAS = {
                     anyOf: [
                         {
                             $ref: "node#/definitions/StorySummaryData",
+                            type: "object",
+                            nullable: true
+                        },
+                        {
+                            type: "null"
+                        }
+                    ]
+                },
+                "readLater": {
+                    anyOf: [
+                        {
+                            $ref: "node#/definitions/ReadLaterInfo",
                             type: "object",
                             nullable: true
                         },

@@ -2101,6 +2101,27 @@ export const NODE_API_SCHEMAS = {
             }
         },
 
+        ReadLaterInfo: {
+            type: "object",
+            properties: {
+                "storyId": {
+                    type: "string",
+                    nullable: true
+                },
+                "moment": {
+                    type: "integer",
+                    nullable: true
+                },
+                "savedAt": {
+                    type: "integer"
+                },
+            },
+            required: [
+                "savedAt",
+            ],
+            additionalProperties: false
+        },
+
         RecommendedPostingInfo: {
             type: "object",
             properties: {
@@ -3158,6 +3179,19 @@ export const NODE_API_SCHEMAS = {
                 "total",
                 "totalInPast",
                 "totalInFuture",
+            ],
+            additionalProperties: false
+        },
+
+        StoryReadLaterSettings: {
+            type: "object",
+            properties: {
+                "enableReminders": {
+                    type: "boolean"
+                },
+            },
+            required: [
+                "enableReminders",
             ],
             additionalProperties: false
         },
@@ -5863,6 +5897,18 @@ export const NODE_API_SCHEMAS = {
                 "satisfied": {
                     type: "boolean",
                     nullable: true
+                },
+                "readLater": {
+                    anyOf: [
+                        {
+                            $ref: "node#/definitions/ReadLaterInfo",
+                            type: "object",
+                            nullable: true
+                        },
+                        {
+                            type: "null"
+                        }
+                    ]
                 },
                 "summaryNodeName": {
                     type: "string",

@@ -2189,6 +2189,28 @@ export async function deleteStory(
     });
 }
 
+export async function getStoryReadLaterSettings(
+    caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, id: string,
+    errorFilter: ErrorFilter = false, auth: true | string = true
+): Promise<API.StoryReadLaterSettings> {
+
+    const location = ut`/stories/${id}/read-later`;
+    return callApi<API.StoryReadLaterSettings>({
+        caller, nodeName, method: "GET", location, auth, schema: "StoryReadLaterSettings", errorFilter
+    });
+}
+
+export async function updateStoryReadLaterSettings(
+    caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, id: string,
+    settings: API.StoryReadLaterSettings, errorFilter: ErrorFilter = false, auth: true | string = true
+): Promise<API.Result> {
+
+    const location = ut`/stories/${id}/read-later`;
+    return callApi<API.Result>({
+        caller, nodeName, method: "PUT", location, body: settings, auth, schema: "Result", errorFilter
+    });
+}
+
 export async function getSubscribers(
     caller: WithContext<ClientAction> | null, nodeName: RelNodeName | string, remoteNodeName: string | null = null,
     type: API.SubscriptionType | null = null, feedName: string | null = null, entryId: string | null = null,
