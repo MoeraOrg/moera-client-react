@@ -1124,7 +1124,7 @@
   "this-year": "В этом году",
   "three-months-ago": "3 месяца назад",
   "time": {
-    "ago": "назад",
+    "ago": "{time}\u00a0назад",
     "day": {
       "short": "дн"
     },
@@ -1260,6 +1260,8 @@
   "you-friends": "Вы друзья",
   "you-havent-posted-anything": "Вы пока ничего не написали",
   "you-no-longer-subscribed": "Вы больше не подписаны",
+  "you-saved-post-for-later": "Вы отложили этот пост {when}, чтобы прочесть его позже",
+  "you-saved-post-for-later-final": "Вы отложили этот пост {when}, чтобы прочесть его позже. Пост удалён из списка, это последнее напоминание",
   "you-shared-post": "Вы поделились постом. Скоро он появится в вашем блоге.",
   "your-comment-published-once-approved": "Ваш комментарий будет опубликован после одобрения автором поста",
   "your-email-address-confirmed": "Ваш адрес электронной почты успешно подтверждён",

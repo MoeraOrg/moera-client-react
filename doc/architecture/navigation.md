@@ -53,6 +53,10 @@ to English. [Settings](runtime.md#settings-ownership) can override that choice. 
 stylesheet. Only the latest language request can switch styles after an asynchronous load. If its stylesheet
 fails, the opposite stylesheet is enabled while the document keeps the requested direction.
 
+[Elapsed time](../../src/i18n/time.ts) uses project abbreviations and nonbreaking spaces in compact labels.
+The translation controls the position of the relative marker in these labels. Full relative phrases use
+`Intl.RelativeTimeFormat` for the UI language.
+
 Use logical CSS properties and Bootstrap start/end utilities for layout. Register reading-direction symbols
 in [`directionalIcons`](../../src/ui/material-symbols/index.tsx). In the
 [lightbox](../../src/ui/lightbox/LightboxWindow.tsx) physical left and right map to different neighbors in RTL.

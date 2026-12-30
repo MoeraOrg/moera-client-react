@@ -1124,7 +1124,7 @@
   "this-year": "This year",
   "three-months-ago": "3 months ago",
   "time": {
-    "ago": "ago",
+    "ago": "{time}\u00a0ago",
     "day": {
       "short": "d"
     },
@@ -1260,6 +1260,8 @@
   "you-friends": "You are friends",
   "you-havent-posted-anything": "You haven't posted anything yet",
   "you-no-longer-subscribed": "You are no longer subscribed",
+  "you-saved-post-for-later": "You saved this post {when} to read later",
+  "you-saved-post-for-later-final": "You saved this post {when} to read later. The post has been removed from the list. This is your final reminder",
   "you-shared-post": "You shared the post. It will soon appear in your blog.",
   "your-comment-published-once-approved": "Your comment will be published once the post author approves it",
   "your-email-address-confirmed": "Your e-mail address is successfully confirmed",

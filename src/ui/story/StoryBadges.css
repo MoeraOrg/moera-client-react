@@ -1,11 +1,15 @@
 .posting .badges-line {
-    font-size: .8rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5em;
+    font-size: 1.1rem;
     margin-bottom: .75rem;
+    margin-inline-end: 2.5rem;
 }
 
 .posting .badges-line .pinned {
     padding-inline-start: .3em;
-    margin-inline-end: .5em;
 }
 
 .posting .badges-line .recommended {

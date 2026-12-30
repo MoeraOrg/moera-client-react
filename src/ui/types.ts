@@ -1,4 +1,4 @@
-import { PrincipalValue } from "api";
+import { PrincipalValue, ReadLaterInfo } from "api";
 
 export type NameDisplayMode = "name" | "full-name" | "both";
 
@@ -6,6 +6,7 @@ export interface MinimalStoryInfo {
     id: string;
     publishedAt: number;
     pinned?: boolean | null;
+    readLater?: ReadLaterInfo | null;
     viewed?: boolean | null;
     moment: number;
     operations?: {

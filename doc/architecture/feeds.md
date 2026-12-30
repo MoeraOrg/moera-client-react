@@ -48,6 +48,11 @@ local post or pick up a remote one. A successful request can precede its story e
 [posting menu](../../src/ui/posting/PostingMenu.tsx) can query home for a copy, treating a missing copy as
 an ordinary lookup miss. [Removing a save](../../src/state/stories/sagas.ts) deletes the individual story.
 
+The feed and [detail view](../../src/ui/detailedposting/DetailedPosting.tsx) show a
+[Read Later badge](../../src/ui/story/ReadLaterBadge.tsx) only when the supplied story carries a reminder.
+The badge shows the time since the original save and links to the saved story at its `moment`.
+Without a `moment`, it shows a final reminder explaining that the post has left the list and omits the link.
+
 Before deleting a home original, `postingDeleteSaga` fetches fresh feed references to catch pending saves.
 With a saved reference, it makes the post private if needed before removing timeline and news publications.
 Without a save it can delete the original. For a picked copy, removal acts on local publications.

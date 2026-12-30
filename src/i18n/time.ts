@@ -3,48 +3,63 @@ import {
     differenceInMinutes,
     differenceInHours,
     differenceInDays,
-    differenceInWeeks,
     differenceInMonths,
-    differenceInYears,
+    differenceInYears
 } from 'date-fns';
 
-interface DistanceFormatOptions {
-    ago?: boolean;
-}
+type DistanceFormatOptions =
+    | {mode: "short" | "short-ago"}
+    | {mode: "long-ago", language: string};
 
-export function tDistanceToNow(past: Date, t: TFunction, options: DistanceFormatOptions = {}): string {
-    const suffix = options.ago ? "\xa0" + t("time.ago") : "";
-    const now = new Date();
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
 
-    if (now.getTime() - past.getTime() < 60_000) {
-        return t("time.now") + suffix;
+export function tDistanceToNow(
+    past: Date, t: TFunction, options: DistanceFormatOptions = {mode: "short"}
+): string {
+    const distance = distanceToNow(past, options.mode !== "long-ago");
+    if (distance == null) {
+        return t("time.now");
     }
 
+    const {count, unit} = distance;
+    if (options.mode === "long-ago") {
+        let format = relativeFormats.get(options.language);
+        if (format == null) {
+            format = new Intl.RelativeTimeFormat(options.language);
+            relativeFormats.set(options.language, format);
+        }
+        return format.format(-count, unit);
+    }
+
+    const time = `${count}\xa0${t(`time.${unit}.short`)}`;
+    return options.mode === "short-ago" ? t("time.ago", {time}) : time;
+}
+
+function distanceToNow(past: Date, compact: boolean): {count: number, unit: Intl.RelativeTimeFormatUnit} | null {
+    const now = new Date();
     const minutes = differenceInMinutes(now, past);
+    if (minutes < 1) {
+        return null;
+    }
     if (minutes < 60) {
-        return `${minutes}\xa0${t("time.minute.short")}` + suffix;
+        return {count: minutes, unit: "minute"};
     }
 
     const hours = differenceInHours(now, past);
-    if (hours < 24) {
-        return `${hours}\xa0${t("time.hour.short")}` + suffix;
-    }
-
     const days = differenceInDays(now, past);
-    if (days < 14) {
-        return `${days}\xa0${t("time.day.short")}` + suffix;
+    if (days < 1 || (compact && hours < 24)) {
+        return {count: hours, unit: "hour"};
+    }
+    if (days < (compact ? 14 : 7)) {
+        return {count: days, unit: "day"};
     }
 
-    const weeks = differenceInWeeks(now, past);
-    if (weeks < 5) {
-        return `${weeks}\xa0${t("time.week.short")}` + suffix;
-    }
-
+    const weeks = Math.floor(days / 7);
     const months = differenceInMonths(now, past);
-    if (months < 12) {
-        return `${months}\xa0${t("time.month.short")}` + suffix;
+    if (months < 1 || (compact && weeks < 5)) {
+        return {count: weeks, unit: "week"};
     }
 
     const years = differenceInYears(now, past);
-    return `${years}\xa0${t("time.year.short")}` + suffix;
+    return years > 0 ? {count: years, unit: "year"} : {count: months, unit: "month"};
 }

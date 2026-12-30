@@ -59,7 +59,11 @@ export default function FeedPosting({nodeName, posting, feedName, story}: FeedPo
     return (
         <>
             <PostingMenu posting={posting} feedName={feedName} story={story}/>
-            <StoryBadges pinned={story.pinned} recommended={!recommendedOnly && posting.recommended}/>
+            <StoryBadges
+                pinned={story.pinned}
+                recommended={!recommendedOnly && posting.recommended}
+                readLater={story.readLater}
+            />
             <div className="owner-line">
                 <PostingAvatar posting={posting}/>
                 <div className="owner-info">

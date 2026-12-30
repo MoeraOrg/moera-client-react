@@ -97,7 +97,7 @@ export default function NodeCard({nodeName, fullName, sourceUri, avatar, avatarN
                             {tinyScreen ? ", " : `, ${t("last-post")} `}
                             <time dateTime={formatISO(storiesLastDate)}
                                   title={format(storiesLastDate, "dd-MM-yyyy HH:mm")}>
-                                {tDistanceToNow(storiesLastDate, t, {ago: !tinyScreen})}
+                                {tDistanceToNow(storiesLastDate, t, {mode: tinyScreen ? "short" : "short-ago"})}
                             </time>
                         </>
                     }

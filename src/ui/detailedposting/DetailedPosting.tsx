@@ -68,7 +68,7 @@ export default function DetailedPosting({feedName, story, posting, deleting}: Pr
     return (
         <main className="posting entry mt-2">
             <PostingMenu posting={posting} feedName={feedName} story={story} detailed/>
-            <StoryBadges pinned={story != null && story.pinned} recommended={posting.recommended}/>
+            <StoryBadges pinned={story?.pinned} recommended={posting.recommended} readLater={story?.readLater}/>
             <div className="owner-line">
                 <PostingAvatar posting={posting}/>
                 <div className="owner-info">

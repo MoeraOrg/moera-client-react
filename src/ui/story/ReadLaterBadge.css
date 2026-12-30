@@ -1,0 +1,14 @@
+.posting .badges-line .read-later {
+    background-color: var(--bs-gray-200);
+
+    --bs-badge-color: var(--bs-gray-800);
+    --bs-badge-font-size: .8em;
+    --bs-badge-font-weight: 500;
+
+    text-align: start;
+    white-space: normal;
+}
+
+.posting .badges-line .read-later svg {
+    vertical-align: -.2em;
+}

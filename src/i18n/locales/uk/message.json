@@ -1124,7 +1124,7 @@
   "this-year": "Цього року",
   "three-months-ago": "3 місяці тому",
   "time": {
-    "ago": "тому",
+    "ago": "{time}\u00a0тому",
     "day": {
       "short": "дн"
     },
@@ -1260,6 +1260,8 @@
   "you-friends": "Ви друзі",
   "you-havent-posted-anything": "Ви ще нічого не написали",
   "you-no-longer-subscribed": "Ви більше не підписані",
+  "you-saved-post-for-later": "Ви відклали цей пост {when}, щоб прочитати його пізніше",
+  "you-saved-post-for-later-final": "Ви відклали цей пост {when}, щоб прочитати його пізніше. Пост вилучено зі списку, це останнє нагадування",
   "you-shared-post": "Ви поділилися дописом. Незабаром він з'явиться у вашому блозі.",
   "your-comment-published-once-approved": "Ваш коментар буде опубліковано, коли автор поста його затвердить",
   "your-email-address-confirmed": "Вашу електронну адресу успішно підтверджено",

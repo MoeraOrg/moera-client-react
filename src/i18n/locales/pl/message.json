@@ -1124,7 +1124,7 @@
   "this-year": "W tym roku",
   "three-months-ago": "3 miesiące temu",
   "time": {
-    "ago": "temu",
+    "ago": "{time}\u00a0temu",
     "day": {
       "short": "d"
     },
@@ -1260,6 +1260,8 @@
   "you-friends": "Jesteście znajomymi",
   "you-havent-posted-anything": "Jeszcze nic nie opublikowałeś",
   "you-no-longer-subscribed": "Nie jesteś już subskrybentem",
+  "you-saved-post-for-later": "{when} ten post trafił na Twoją listę „Do przeczytania”",
+  "you-saved-post-for-later-final": "{when} ten post trafił na Twoją listę „Do przeczytania”. Post został usunięty z listy. To ostatnie przypomnienie",
   "you-shared-post": "Post został udostępniony. Wkrótce pojawi się na Twoim blogu.",
   "your-comment-published-once-approved": "Twój komentarz zostanie opublikowany, gdy autor wpisu go zatwierdzi",
   "your-email-address-confirmed": "Twój adres e-mail został pomyślnie potwierdzony",
