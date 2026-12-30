@@ -46,7 +46,9 @@ The [refresh tests](../../tests/state/feeds/sagas.test.ts) cover private feeds a
 Favorites and read-later are home feeds. [Saving](../../src/state/postings/sagas.ts) asks home to republish a
 local post or pick up a remote one. A successful request can precede its story event. The
 [posting menu](../../src/ui/posting/PostingMenu.tsx) can query home for a copy, treating a missing copy as
-an ordinary lookup miss. [Removing a save](../../src/state/stories/sagas.ts) deletes the individual story.
+an ordinary lookup miss. [Removal and reminder changes](../../src/state/stories/sagas.ts) target the individual
+saved story. Outside Read Later the menu gets its ID and reminder preference from the home posting's feed
+references. A successful change updates both the cached story and its reference.
 
 The feed and [detail view](../../src/ui/detailedposting/DetailedPosting.tsx) show a
 [Read Later badge](../../src/ui/story/ReadLaterBadge.tsx) only when the supplied story carries a reminder.

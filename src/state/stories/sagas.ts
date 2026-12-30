@@ -16,6 +16,8 @@ import {
     StoryOperationsUpdateAction,
     StoryPinningUpdateAction,
     StoryReadingUpdateAction,
+    StoryRemindersUpdateAction,
+    storyRemindersUpdated,
     StorySatisfyAction,
     StoryTypeBlockAction,
     storyUpdated,
@@ -32,6 +34,7 @@ import { deserializeSheriffs, serializeSheriffs } from "util/sheriff";
 
 export default [
     saga("STORY_PINNING_UPDATE", null, storyPinningUpdateSaga),
+    saga("STORY_REMINDERS_UPDATE", payload => payload.id, storyRemindersUpdateSaga),
     saga("STORY_OPERATIONS_UPDATE", payload => payload.id, storyOperationsUpdateSaga),
     saga("STORY_VIEWING_UPDATE", null, storyViewingUpdateSaga),
     saga("STORY_READING_UPDATE", null, storyReadingUpdateSaga),
@@ -49,6 +52,16 @@ async function storyPinningUpdateSaga(action: WithContext<StoryPinningUpdateActi
     try {
         const story = await Node.updateStory(action, REL_CURRENT, id, {pinned});
         dispatch(storyUpdated(REL_CURRENT, story).causedBy(action));
+    } catch (e) {
+        dispatch(errorThrown(e));
+    }
+}
+
+async function storyRemindersUpdateSaga(action: WithContext<StoryRemindersUpdateAction>): Promise<void> {
+    const {id, enableReminders} = action.payload;
+    try {
+        await Node.updateStoryReadLaterSettings(action, REL_HOME, id, {enableReminders});
+        dispatch(storyRemindersUpdated(action.payload).causedBy(action));
     } catch (e) {
         dispatch(errorThrown(e));
     }

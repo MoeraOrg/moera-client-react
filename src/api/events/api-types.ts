@@ -434,6 +434,7 @@ export interface StoryAddedEvent extends BaseEvent<"STORY_ADDED"> {
     summaryAvatar?: AvatarImage | null;
     summary?: string | null;
     summaryData?: StorySummaryData | null;
+    enableReminders?: boolean | null;
     readLater?: ReadLaterInfo | null;
     remoteNodeName?: string | null;
     remoteFullName?: string | null;
@@ -472,6 +473,7 @@ export interface StoryUpdatedEvent extends BaseEvent<"STORY_UPDATED"> {
     summaryAvatar?: AvatarImage | null;
     summary?: string | null;
     summaryData?: StorySummaryData | null;
+    enableReminders?: boolean | null;
     readLater?: ReadLaterInfo | null;
     remoteNodeName?: string | null;
     remoteFullName?: string | null;

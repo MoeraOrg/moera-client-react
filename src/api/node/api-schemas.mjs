@@ -952,6 +952,10 @@ export const NODE_API_SCHEMAS = {
                 "storyId": {
                     type: "string"
                 },
+                "enableReminders": {
+                    type: "boolean",
+                    nullable: true
+                },
                 "operations": {
                     anyOf: [
                         {
@@ -5895,6 +5899,10 @@ export const NODE_API_SCHEMAS = {
                     nullable: true
                 },
                 "satisfied": {
+                    type: "boolean",
+                    nullable: true
+                },
+                "enableReminders": {
                     type: "boolean",
                     nullable: true
                 },

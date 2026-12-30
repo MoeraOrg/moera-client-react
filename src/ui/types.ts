@@ -6,6 +6,7 @@ export interface MinimalStoryInfo {
     id: string;
     publishedAt: number;
     pinned?: boolean | null;
+    enableReminders?: boolean | null;
     readLater?: ReadLaterInfo | null;
     viewed?: boolean | null;
     moment: number;

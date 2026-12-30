@@ -436,6 +436,7 @@ export interface FeedReference {
     pinned?: boolean | null;
     moment: number;
     storyId: string;
+    enableReminders?: boolean | null;
     operations?: StoryOperations | null;
 }
 
@@ -2063,6 +2064,7 @@ export interface StoryInfoBase<B> {
     viewed?: boolean | null;
     read?: boolean | null;
     satisfied?: boolean | null;
+    enableReminders?: boolean | null;
     readLater?: ReadLaterInfo | null;
     summaryNodeName?: string | null;
     summaryFullName?: string | null;

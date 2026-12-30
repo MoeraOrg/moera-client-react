@@ -1755,6 +1755,10 @@ export const EVENT_SCHEMAS = {
                         }
                     ]
                 },
+                "enableReminders": {
+                    type: "boolean",
+                    nullable: true
+                },
                 "readLater": {
                     anyOf: [
                         {
@@ -1943,6 +1947,10 @@ export const EVENT_SCHEMAS = {
                             type: "null"
                         }
                     ]
+                },
+                "enableReminders": {
+                    type: "boolean",
+                    nullable: true
                 },
                 "readLater": {
                     anyOf: [

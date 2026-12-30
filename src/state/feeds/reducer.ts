@@ -502,6 +502,16 @@ export default (state: FeedsState = initialState, action: WithContext<ClientActi
                 .value();
         }
 
+        case "STORY_REMINDERS_UPDATED": {
+            const {id, enableReminders} = action.payload;
+            const nodeName = action.context.homeOwnerNameOrUrl;
+            const stories = state[nodeName]?.["read-later"]?.stories;
+            const index = stories?.findIndex(story => story.id === id) ?? -1;
+            return index >= 0
+                ? immutable.set(state, [nodeName, "read-later", "stories", index, "enableReminders"], enableReminders)
+                : state;
+        }
+
         case "STORY_READING_UPDATE": {
             let {nodeName, feedName, id, read} = action.payload;
             nodeName = absoluteNodeName(nodeName, action.context);

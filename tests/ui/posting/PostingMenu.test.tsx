@@ -115,6 +115,55 @@ describe("posting menu", () => {
         expect(mockDispatch).not.toHaveBeenCalled();
     });
 
+    test.each(["ltr", "rtl"])("toggles reminders on the current Read Later story (%s)", dir => {
+        container.dir = dir;
+        renderMenu("read-later", {...story, enableReminders: true});
+        expect(findButton("enable-reminders")).toBeUndefined();
+        expect(clickItem("disable-reminders")).toMatchObject({
+            type: "STORY_REMINDERS_UPDATE", payload: {id: story.id, postingId: posting.id, enableReminders: false}
+        });
+
+        renderMenu("read-later", {...story, enableReminders: false});
+        expect(findButton("disable-reminders")).toBeUndefined();
+        expect(clickItem("enable-reminders")).toMatchObject({
+            type: "STORY_REMINDERS_UPDATE", payload: {id: story.id, postingId: posting.id, enableReminders: true}
+        });
+    });
+
+    test("uses the current save for a news reminder and hides the toggle after removal", () => {
+        const reminder = {...story, readLater: {savedAt: 100, storyId: "old-save", moment: 100}};
+        renderMenu("news", reminder);
+        expect(findButton("enable-reminders")).toBeUndefined();
+        expect(findButton("disable-reminders")).toBeUndefined();
+
+        posting.feedReferences = [
+            {feedName: "read-later", storyId: "new-save", publishedAt: 300, moment: 300, enableReminders: false}
+        ];
+        renderMenu("news", reminder);
+        expect(clickItem("enable-reminders")).toMatchObject({
+            type: "STORY_REMINDERS_UPDATE", payload: {id: "new-save", postingId: posting.id, enableReminders: true}
+        });
+    });
+
+    test("uses the home story and home posting ID on the remote original's page", () => {
+        mockState.home.owner.name = "me_0";
+        mockState.node.owner.name = "alice_0";
+        mockState.node.root = {location: "https://alice", api: "https://alice/moera/api"};
+        mockState.postings = {
+            alice_0: {[posting.id]: {posting, picked: [{nodeName: "me_0", postingId: "copy"}]}},
+            me_0: {copy: {posting: {
+                id: "copy",
+                feedReferences: [
+                    {feedName: "read-later", storyId: "save", publishedAt: 200, moment: 200, enableReminders: true}
+                ]
+            }}}
+        };
+        renderMenu(null, null);
+        expect(clickItem("disable-reminders")).toMatchObject({
+            type: "STORY_REMINDERS_UPDATE", payload: {id: "save", postingId: "copy", enableReminders: false}
+        });
+    });
+
     test("saves the home copy even after the remote original has been deleted", () => {
         posting.receiverName = "alice_0";
         posting.receiverPostingId = "original-id";

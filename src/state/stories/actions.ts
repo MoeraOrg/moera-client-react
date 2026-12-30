@@ -10,6 +10,22 @@ export type StoryPinningUpdateAction = ActionWithPayload<"STORY_PINNING_UPDATE",
 export const storyPinningUpdate = (id: string, pinned: boolean): StoryPinningUpdateAction =>
     actionWithPayload("STORY_PINNING_UPDATE", {id, pinned});
 
+interface StoryRemindersPayload {
+    id: string;
+    postingId: string;
+    enableReminders: boolean;
+}
+
+export type StoryRemindersUpdateAction = ActionWithPayload<"STORY_REMINDERS_UPDATE", StoryRemindersPayload>;
+export const storyRemindersUpdate = (
+    id: string, postingId: string, enableReminders: boolean
+): StoryRemindersUpdateAction =>
+    actionWithPayload("STORY_REMINDERS_UPDATE", {id, postingId, enableReminders});
+
+export type StoryRemindersUpdatedAction = ActionWithPayload<"STORY_REMINDERS_UPDATED", StoryRemindersPayload>;
+export const storyRemindersUpdated = (payload: StoryRemindersPayload): StoryRemindersUpdatedAction =>
+    actionWithPayload("STORY_REMINDERS_UPDATED", payload);
+
 export type StoryOperationsUpdateAction = ActionWithPayload<"STORY_OPERATIONS_UPDATE", {
     id: string;
     nodeName: RelNodeName | string;
@@ -117,6 +133,8 @@ export const reminderSheriffAllow = (): ReminderSheriffAllowAction =>
 
 export type StoriesAnyAction =
     StoryPinningUpdateAction
+    | StoryRemindersUpdateAction
+    | StoryRemindersUpdatedAction
     | StoryOperationsUpdateAction
     | StoryViewingUpdateAction
     | StoryReadingUpdateAction

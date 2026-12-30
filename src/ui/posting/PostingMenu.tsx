@@ -16,7 +16,7 @@ import {
     postingPickedLoad,
     postingSave
 } from "state/postings/actions";
-import { storyDelete, storyPinningUpdate } from "state/stories/actions";
+import { storyDelete, storyPinningUpdate, storyRemindersUpdate } from "state/stories/actions";
 import { openChangeDateDialog } from "state/changedatedialog/actions";
 import { openSourceDialog } from "state/sourcedialog/actions";
 import { entryCopyText } from "state/entrycopytextdialog/actions";
@@ -113,6 +113,7 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
     const readLaterStory = atHome && feedName === "read-later" && story != null
         ? story
         : getMinimalPostingStory(homePosting, "read-later");
+    const remindersEnabled = readLaterStory?.enableReminders ?? true;
 
     useEffect(() => {
         if (homeOwnerName != null && ownerName != null && !ownPosting) {
@@ -187,6 +188,12 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
 
     const onRemoveFromReadLater = () =>
         onRemoveFromSaved("read-later", readLaterStory, "delete-post-from-read-later");
+
+    const onToggleReminders = () => {
+        if (readLaterStory != null && homePosting != null) {
+            dispatch(storyRemindersUpdate(readLaterStory.id, homePosting.id, !remindersEnabled));
+        }
+    };
 
     const onDelete = () => {
         const repostsLeft = (posting.feedReferences?.filter(r => r.feedName === "timeline") ?? []).length - 1;
@@ -349,6 +356,13 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
                 nodeName: REL_CURRENT,
                 href: postingHref,
                 onClick: onRemoveFromReadLater,
+                show: postingSaveable && readLaterStory != null
+            },
+            {
+                title: remindersEnabled ? t("disable-reminders") : t("enable-reminders"),
+                nodeName: REL_CURRENT,
+                href: postingHref,
+                onClick: onToggleReminders,
                 show: postingSaveable && readLaterStory != null
             },
             {

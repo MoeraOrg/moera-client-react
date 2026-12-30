@@ -8,13 +8,18 @@ import sagas from "state/postings/sagas";
 import postingTriggers from "state/postings/triggers";
 import { ClientState } from "state/state";
 import { dispatch } from "state/store-sagas";
-import { storyAdded, storyDelete, storyDeleted } from "state/stories/actions";
+import {
+    storyAdded, storyDelete, storyDeleted, storyRemindersUpdate, storyRemindersUpdated
+} from "state/stories/actions";
 import storySagas from "state/stories/sagas";
 import { collectTriggers, invokeTriggers } from "state/trigger";
 import { REL_HOME } from "util/rel-node-name";
 
 jest.mock("api", () => ({
-    Node: {republishPosting: jest.fn(), republishRemotePosting: jest.fn(), deleteStory: jest.fn()}
+    Node: {
+        republishPosting: jest.fn(), republishRemotePosting: jest.fn(), deleteStory: jest.fn(),
+        updateStoryReadLaterSettings: jest.fn()
+    }
 }));
 jest.mock("state/store-sagas", () => ({
     dispatch: jest.fn(),
@@ -35,6 +40,7 @@ const mockState = {
 } as unknown as ClientState;
 const save = sagas.find(entry => entry.action === "POSTING_SAVE")!.saga;
 const remove = storySagas.find(entry => entry.action === "STORY_DELETE")!.saga;
+const updateReminders = storySagas.find(entry => entry.action === "STORY_REMINDERS_UPDATE")!.saga;
 const story: StoryInfo = {
     id: "star", feedName: "favorites", storyType: "posting-added", postingId: "copy",
     remoteNodeName: "alice_0", remotePostingId: "original", createdAt: 42, publishedAt: 42, moment: 42
@@ -101,6 +107,39 @@ test("does not load a copy from another node's saved feed when viewing the origi
     const store = {getState: () => state, dispatch: jest.fn()};
     invokeTriggers(collectTriggers(postingTriggers), {...storyAdded("bob_0", story), context}, store);
     expect(store.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({type: "POSTING_LOAD"}));
+});
+
+test.each([false, true])("sets reminders to %s on the home save and updates both caches", async enableReminders => {
+    const action = {...storyRemindersUpdate("saved", "copy", enableReminders), context};
+    await updateReminders(action);
+
+    expect(Node.updateStoryReadLaterSettings).toHaveBeenCalledWith(action, REL_HOME, "saved", {enableReminders});
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({
+        type: "STORY_REMINDERS_UPDATED", payload: action.payload, cause: action
+    }));
+    const updated = {...storyRemindersUpdated(action.payload), context};
+    const saved = {...story, id: "saved", feedName: "read-later", enableReminders: !enableReminders};
+    const feeds = {me_0: {"read-later": {...emptyFeed, stories: [saved]}}};
+    expect(feedsReducer(feeds, updated).me_0?.["read-later"]?.stories).toEqual([{...saved, enableReminders}]);
+    const other = {feedName: "favorites", storyId: "star", moment: 42, publishedAt: 42};
+    const ref = {
+        feedName: "read-later", storyId: saved.id, moment: 42, publishedAt: 42, enableReminders: !enableReminders
+    };
+    const postings = {
+        me_0: {copy: {posting: {feedReferences: [other, ref]}}}
+    } as unknown as ClientState["postings"];
+    expect(postingsReducer(postings, updated).me_0?.copy?.posting?.feedReferences)
+        .toEqual([other, {...ref, enableReminders}]);
+    expect(feedsReducer({}, updated)).toEqual({});
+    expect(postingsReducer({}, updated)).toEqual({});
+});
+
+test("reports a failed reminder update without changing the save", async () => {
+    const error = new Error("offline");
+    jest.mocked(Node.updateStoryReadLaterSettings).mockRejectedValueOnce(error);
+    await updateReminders({...storyRemindersUpdate("saved", "copy", false), context});
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: "ERROR_THROWN", payload: {e: error}}));
 });
 
 test("removing a favorite deletes just its home story and preserves the read-later reference", async () => {

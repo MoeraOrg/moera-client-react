@@ -178,6 +178,19 @@ export default (state: PostingsState = initialState, action: WithContext<ClientA
             return state;
         }
 
+        case "STORY_REMINDERS_UPDATED": {
+            const {id, postingId, enableReminders} = action.payload;
+            const nodeName = action.context.homeOwnerNameOrUrl;
+            const refs = state[nodeName]?.[postingId]?.posting?.feedReferences;
+            const index = refs?.findIndex(ref => ref.storyId === id) ?? -1;
+            if (index < 0) {
+                return state;
+            }
+            return immutable.set(
+                state, [nodeName, postingId, "posting", "feedReferences", index, "enableReminders"], enableReminders
+            );
+        }
+
         case "STORY_DELETED": {
             const {story: {id}, postingId} = action.payload;
             const nodeName = absoluteNodeName(action.payload.nodeName, action.context);
