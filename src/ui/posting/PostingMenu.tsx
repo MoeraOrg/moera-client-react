@@ -373,14 +373,14 @@ function PostingMenuItems({posting, feedName, story, detailed}: Props) {
                 nodeName: REL_CURRENT,
                 href: postingHref,
                 onClick: onDontRecommend,
-                show: homeOwnerName != null && !subscribed && !blocked && !notRecommended
+                show: homeOwnerName != null && !ownPosting && !subscribed && !blocked && !notRecommended
             },
             {
                 title: t("allow-recommend"),
                 nodeName: REL_CURRENT,
                 href: postingHref,
                 onClick: onAllowRecommend,
-                show: homeOwnerName != null && !subscribed && !blocked && notRecommended
+                show: homeOwnerName != null && !ownPosting && !subscribed && !blocked && notRecommended
             },
             {
                 title: t("tune-recommendations"),
