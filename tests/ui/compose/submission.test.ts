@@ -9,6 +9,7 @@ import { ActionContext, WithContext } from "state/action-types";
 import { composeDraftLoaded, composeDraftSaved } from "state/compose/actions";
 import composeReducer from "state/compose/reducer";
 import composeSagas from "state/compose/sagas";
+import { DraftPostingInfo } from "state/compose/state";
 import { commentDraftSaved, commentRepliedToSet, commentsReceiverSwitched } from "state/detailedposting/actions";
 import detailedReducer from "state/detailedposting/reducer";
 import detailedSagas from "state/detailedposting/sagas";
@@ -158,6 +159,17 @@ function withMedia(uncompressed: boolean, caption = "caption", id = "image") {
     });
     return new RichTextValue("Hello", "plain-text", [media]);
 }
+
+test("editing a Markdown post preserves its format without changing the plain text default", async () => {
+    const posting = {id: "post", bodySrc: {text: "Hello"}, bodySrcFormat: "markdown"} as DraftPostingInfo;
+    renderForm("posting", {postingId: posting.id, posting});
+    await edit("body", new RichTextValue("Edited", "markdown"));
+
+    expect(await submit()).toMatchObject({
+        payload: {postingText: {bodySrcFormat: "markdown"}, postingSourceText: {bodySrcFormat: "markdown"}}
+    });
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({type: "SETTINGS_UPDATE"}));
+});
 
 test("a public draft opened as a private note stays private on autosave and submission", async () => {
     dispatch(composeDraftLoaded({

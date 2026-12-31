@@ -4,7 +4,6 @@ import deepEqual from 'react-fast-compare';
 
 import {
     AvatarImage,
-    CLIENT_SETTINGS_PREFIX,
     FeedReference,
     MediaToAttach,
     PostingFeatures,
@@ -19,7 +18,6 @@ import type { SharedTextType } from "api/android/types";
 import { dispatch } from "state/store-sagas";
 import { composePost } from "state/compose/actions";
 import { DraftPostingInfo, ExtDraftInfo } from "state/compose/state";
-import { settingsUpdate } from "state/settings/actions";
 import {
     attachmentsToMedia,
     bodyToLinkPreviews,
@@ -461,17 +459,6 @@ export const postingComposeLogic = {
             {hideComments: values.hideCommentsDefault},
             values.idempotencyKey
         ));
-        let settings = [];
-        if (values.bodyFormat.trim() !== formik.props.sourceFormatDefault) {
-            settings.push({
-                name: CLIENT_SETTINGS_PREFIX + "posting.body-src-format.default",
-                value: values.bodyFormat.trim()
-            });
-        }
-        if (settings.length > 0) {
-            dispatch(settingsUpdate(settings));
-        }
-
         formik.setSubmitting(false);
     }
 
