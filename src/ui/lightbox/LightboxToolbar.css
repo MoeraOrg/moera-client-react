@@ -31,6 +31,9 @@
     grid-auto-flow: column;
     grid-auto-columns: max-content;
     justify-content: end;
+    padding-inline-end: 0;
+    border-end-end-radius: 0;
+    border-start-end-radius: 0;
 }
 
 .lightbox-toolbar-item {
