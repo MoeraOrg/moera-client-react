@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { fromUnixTime } from 'date-fns';
 
 import { ReadLaterInfo } from "api";
@@ -30,7 +30,8 @@ export default function ReadLaterBadge({readLater}: Props) {
     } else {
         return (
             <span className="read-later badge">
-                <Icon icon={msSchedule} size={14}/>{" "}{t("you-saved-post-for-later-final", {when})}
+                <Icon icon={msSchedule} size={14}/>{" "}
+                <Trans i18nKey="you-saved-post-for-later-final" values={{when}} components={{b: <b/>}}/>
             </span>
         );
     }

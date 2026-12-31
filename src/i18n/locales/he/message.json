@@ -1263,7 +1263,7 @@
   "you-havent-posted-anything": "עדיין לא פרסמת כלום",
   "you-no-longer-subscribed": "אין לך עוד מינוי",
   "you-saved-post-for-later": "{when} שמרת את הפוסט הזה לקריאה מאוחרת",
-  "you-saved-post-for-later-final": "{when} שמרת את הפוסט הזה לקריאה מאוחרת. הפוסט הוסר מהרשימה. זו התזכורת האחרונה",
+  "you-saved-post-for-later-final": "{when} שמרת את הפוסט הזה לקריאה מאוחרת. <b>הפוסט הוסר מהרשימה. זו התזכורת האחרונה</b>",
   "you-shared-post": "שיתפת את הפוסט. הוא יופיע בקרוב בבלוג שלך.",
   "your-comment-published-once-approved": "התגובה שלך תפורסם לאחר שמחבר הפוסט יאשר אותה",
   "your-email-address-confirmed": "כתובת הדוא״ל שלך אומתה",
