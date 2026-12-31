@@ -145,6 +145,9 @@ async function submit() {
     const key = currentKey();
     await act(async () => form.current!.submitForm());
     const [action] = jest.mocked(dispatch).mock.calls.at(-1)!;
+    if (action.type !== "COMPOSE_POST" && action.type !== "COMMENT_POST") {
+        throw new Error(`Unexpected submission action: ${action.type}`);
+    }
     expect(action).toMatchObject({payload: {idempotencyKey: key}});
     return action;
 }

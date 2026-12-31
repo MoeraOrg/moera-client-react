@@ -57,6 +57,11 @@ different preferred languages from overwriting one another on load. See the
 
 ## Production assets and updates
 
+The [build](../../package.json) runs type checking and linting before Webpack bundles the client.
+The `@typescript/native` alias supplies TypeScript 7's `tsc` for [type checking](../../tsconfig.json).
+The `typescript` alias provides the TypeScript 6 API required by [typescript-eslint](../../eslint.config.mjs).
+[Babel](../../babel.config.js) strips the types when Webpack generates JavaScript.
+
 The [production script](../../deploy-production) uploads the static build to a versioned S3 path, selects
 that path as the CloudFront origin and requests invalidation. The [edge handler](../../aws/universalUrl.js)
 routes root and universal URLs to `index.html`. For a link with an explicit node host it can instead redirect
