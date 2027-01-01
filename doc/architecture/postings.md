@@ -16,7 +16,9 @@ metadata. Use [`isPostingCached`](../../src/state/postings/selectors.ts) to chec
 [`LinkedPosting`](../../src/ui/entry/LinkedPosting.tsx) uses `getPickedPosting` to look for the original first,
 then a copy on the home node, then a copy on the parent posting's node. It skips entries without content.
 Attachments and the gallery use the selected posting's node. Compact views and links with no available content
-use the preview embedded in the body if it identifies the owner. A later load of the original takes precedence.
+use the preview embedded in the body if it identifies the owner. Preview generation and full postings use
+the [original's first publication date](../../src/state/postings/selectors.ts), falling back to creation time
+when unknown.
 
 ## Loading linked postings
 

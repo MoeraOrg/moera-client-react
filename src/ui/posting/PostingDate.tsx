@@ -1,9 +1,10 @@
 import React from 'react';
 
 import { PostingInfo } from "api";
-import { REL_CURRENT } from "util/rel-node-name";
+import { getPostingPublishedAt } from "state/postings/selectors";
 import PostingUpdated from "ui/posting/PostingUpdated";
 import StoryDate from "ui/story/StoryDate";
+import { REL_CURRENT } from "util/rel-node-name";
 import { ut } from "util/url";
 
 interface Props {
@@ -12,8 +13,7 @@ interface Props {
 
 export default function PostingDate({posting}: Props) {
     const createdAt = posting.receiverCreatedAt ?? posting.createdAt;
-    const publishedAt = (posting.receiverName != null ? posting.receiverPublishedAt : posting.earliestPublishedAt)
-        ?? createdAt;
+    const publishedAt = getPostingPublishedAt(posting);
     const editedAt = posting.receiverEditedAt ?? posting.editedAt;
     // A downloaded copy may only have the latest revision of the original post.
     const originalEdited = posting.receiverCreatedAt != null && posting.receiverEditedAt != null

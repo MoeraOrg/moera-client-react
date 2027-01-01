@@ -49,7 +49,8 @@ beforeEach(() => {
         },
         heading: "Posting heading",
         body: {text: "Posting body"},
-        createdAt: 1234
+        createdAt: 1234,
+        earliestPublishedAt: 2345
     } as PostingInfo;
     getPosting.mockResolvedValue(posting);
     createPreview.mockResolvedValue({url: "https://canonical.example", title: "Web page"});
@@ -69,7 +70,7 @@ test.each([
     expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({
         type: "LINK_PREVIEW_LOADED",
         payload: {url, info: expect.objectContaining({
-            url, description: posting.heading, publishedAt: posting.createdAt,
+            url, description: posting.heading, publishedAt: posting.earliestPublishedAt,
             ownerName: posting.ownerName, ownerFullName: posting.ownerFullName,
             ownerSourceUri: posting.ownerSourceUri, ownerGender: posting.ownerGender,
             ownerAvatar: {
@@ -97,7 +98,24 @@ test("fetches an uncached posting from its node and caches it", async () => {
         type: "POSTING_SET", payload: expect.objectContaining({posting, nodeName: "alice_2"})
     }));
     expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({
-        type: "LINK_PREVIEW_LOADED", payload: {url, info: expect.objectContaining({ownerName: "author_0"})}
+        type: "LINK_PREVIEW_LOADED",
+        payload: {url, info: expect.objectContaining({ownerName: "author_0", publishedAt: posting.earliestPublishedAt})}
+    }));
+});
+
+test.each([
+    {receiverPublishedAt: 900, expected: 900},
+    {receiverPublishedAt: null, expected: 800}
+])("uses the original date for a repost with receiverPublishedAt=$receiverPublishedAt", async ({
+    receiverPublishedAt, expected
+}) => {
+    const url = "https://moera.page/@alice/~/post/post-1";
+    Object.assign(posting, {receiverName: "author_0", receiverCreatedAt: 800, receiverPublishedAt});
+
+    await load(url).finished;
+
+    expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({
+        type: "LINK_PREVIEW_LOADED", payload: {url, info: expect.objectContaining({publishedAt: expected})}
     }));
 });
 
@@ -108,7 +126,7 @@ test("handles missing optional owner data and an empty heading", async () => {
 
     expect(dispatched).toHaveBeenCalledWith(expect.objectContaining({
         type: "LINK_PREVIEW_LOADED", payload: expect.objectContaining({
-            info: expect.objectContaining({ownerName: "alice_0", description: ""})
+            info: expect.objectContaining({ownerName: "alice_0", description: "", publishedAt: posting.createdAt})
         })
     }));
 });

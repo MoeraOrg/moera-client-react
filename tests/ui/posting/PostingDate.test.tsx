@@ -7,8 +7,11 @@ import { PostingInfo } from "api";
 import PostingDate from "ui/posting/PostingDate";
 
 jest.mock("react-i18next", () => ({useTranslation: () => ({t: (key: string) => key, i18n: {language: "en"}})}));
+jest.mock("i18n", () => ({}));
 jest.mock("state/settings/selectors", () => ({getSetting: () => false}));
+jest.mock("ui/browser", () => ({}));
 jest.mock("ui/navigation/Jump", () => ({children}: PropsWithChildren) => children);
+jest.mock("util/media-images", () => ({}));
 
 const store = createStore(() => ({}));
 const originalCreatedAt = Date.parse("2024-04-30T22:00:00Z") / 1000;

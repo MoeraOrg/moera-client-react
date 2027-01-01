@@ -122,6 +122,11 @@ export function getPostingCommentAddedInstantBlockId(
         ?.find(bi => bi.storyType === "comment-added")?.id ?? null;
 }
 
+export function getPostingPublishedAt(posting: PostingInfo): number {
+    return (posting.receiverName != null ? posting.receiverPublishedAt : posting.earliestPublishedAt)
+        ?? posting.receiverCreatedAt ?? posting.createdAt;
+}
+
 export function getPostingMoment(posting: Pick<PostingInfo, "feedReferences">, feedName: string): number | null {
     const ref = getPostingFeedReference(posting, feedName);
     return ref ? ref.moment : null;

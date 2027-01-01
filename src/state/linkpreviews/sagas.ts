@@ -15,7 +15,7 @@ import { remoteMediaLoaded } from "state/remotemedia/actions";
 import { getLinkPreviewInfo } from "state/linkpreviews/selectors";
 import { ExtLinkPreviewInfo } from "state/linkpreviews/state";
 import { postingSet } from "state/postings/actions";
-import { getPosting } from "state/postings/selectors";
+import { getPosting, getPostingPublishedAt } from "state/postings/selectors";
 import { loadPostingReferences } from "state/postings/sagas";
 import { localMediaToLeasedRemoteMediaInfo } from "ui/control/richtexteditor";
 import { REL_HOME } from "util/rel-node-name";
@@ -53,7 +53,7 @@ async function linkPreviewLoadSaga(action: WithContext<LinkPreviewLoadAction>): 
                 ownerGender: posting.ownerGender,
                 ownerAvatar,
                 description: posting.heading,
-                publishedAt: posting.createdAt
+                publishedAt: getPostingPublishedAt(posting)
             };
         } else {
             info = await Node.createLinkPreview(action, REL_HOME, url);
