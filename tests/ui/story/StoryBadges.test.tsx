@@ -25,11 +25,13 @@ test.each([undefined, null])("omits the badge line when readLater is %p", readLa
 test.each([undefined, null])("shows the final reminder without a link for moment %p", async moment => {
     await i18n.changeLanguage("ru");
     jest.useFakeTimers({now: new Date("2026-06-15T12:00:00")});
-    const markup = renderToStaticMarkup(
+    const container = document.createElement("div");
+    container.innerHTML = renderToStaticMarkup(
         <Provider store={store}><StoryBadges readLater={{savedAt, moment}}/></Provider>
     );
-    expect(markup).not.toContain("<a ");
-    expect(markup).toContain(
+
+    expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector(".read-later")?.textContent).toContain(
         "Вы отложили этот пост 3 месяца назад, чтобы прочесть его позже. "
         + "Пост удалён из списка, это последнее напоминание"
     );
